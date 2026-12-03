@@ -1,0 +1,13 @@
+import { useDashboard } from '../context/DashboardContext';
+
+export default function StatsPanel() {
+  const { totalChannels, favs, recentVisible, totalCategories } = useDashboard();
+  return (
+    <div id="statsPanel">
+      <div className="stat-box"><span>{totalChannels}</span><small>Channels</small></div>
+      <div className="stat-box"><span>{favs.length}</span><small>Favorites</small></div>
+      <div className="stat-box"><span>{recentVisible.length}</span><small>Recent</small></div>
+      <div className="stat-box"><span>{totalCategories}</span><small>Categories</small></div>
+    </div>
+  );
+}

@@ -1,0 +1,29 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0f0f0f;
+  --card: #1f1f1f;
+  --text: #fff;
+  --accent: #ff0000;
+}
+
+body.light {
+  --bg: #f2f2f2;
+  --card: #ffffff;
+  --text: #111;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  transition: background 0.3s, color 0.3s;
+  padding-top: 86px;
+  padding-bottom: 20px;
+}

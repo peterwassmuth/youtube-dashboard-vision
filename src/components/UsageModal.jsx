@@ -1,0 +1,157 @@
+import useFontSize from '../hooks/useFontSize';
+import { useDashboard } from '../context/DashboardContext';
+import Modal from './Modal';
+
+const SECTIONS = [
+  {
+    icon: '🏠',
+    title: 'Home',
+    description: 'Shows all your channels organized by category. This is the default view when you open the dashboard.',
+    usage: 'Click this button to return to the full channel list at any time.'
+  },
+  {
+    icon: '⭐',
+    title: 'Favorites',
+    description: 'Shows only channels you have marked as favorites. Useful for quick access to your most-watched channels.',
+    usage: 'To favorite a channel, click the ☆ star icon on any channel card. Click again to unfavorite. Then click this button to see only your favorites.'
+  },
+  {
+    icon: '🕒',
+    title: 'Recent',
+    description: 'Shows channels you have recently visited. Every channel you click is remembered, newest first.',
+    usage: 'Click any channel to visit it on YouTube — it will automatically appear in your Recent list. Click this button to filter only recent channels.'
+  },
+  {
+    icon: '🔄',
+    title: 'Reset All',
+    description: 'Opens a menu where you choose exactly what to reset: favorites, recent history, theme and accent color, notes, channel order, Vision mode or text size. Nothing is pre-selected, and your channels and categories are only deleted if you tick that box yourself.',
+    usage: 'Tick the parts you want to reset and click "Reset selected". Only the Categories & channels box is permanent — it asks for confirmation and shows how many categories and channels will be deleted. ⚠️ Use Export first if you want a backup!'
+  },
+  {
+    icon: '➕',
+    title: 'Add Channel',
+    description: 'Add a new YouTube channel to your dashboard. The app will try to automatically fetch the channel name and profile picture.',
+    usage: 'Click this button, paste a YouTube channel URL (e.g. https://www.youtube.com/@channelname), select a category, and click Add. If auto-fetch fails, you can enter the details manually.'
+  },
+  {
+    icon: '📋',
+    title: 'New Category',
+    description: 'Create a new category to organize your channels. Categories appear as sections on the main page.',
+    usage: 'Click this button, enter a category name (e.g. "Gaming"), optionally add an emoji (e.g. 🎮), and click Create.'
+  },
+  {
+    icon: '📋',
+    title: 'Manage Categories',
+    description: 'Rename or delete existing categories. Built-in categories can be renamed but not deleted. Custom categories can be both renamed and deleted.',
+    usage: 'Click this button to see all categories. Click Rename to change a name, or Delete to remove a custom category and its channels.'
+  },
+  {
+    icon: '📝',
+    title: 'Notes',
+    description: 'Create, edit, and delete personal notes. Useful for saving links, reminders, or any text you want to keep handy.',
+    usage: 'Click this button, then click "+ New Note" to create a note. Click an existing note to edit it, or use the Delete button to remove it.'
+  },
+  {
+    icon: '🎨',
+    title: 'Accent Color',
+    description: 'Change the accent color of the entire dashboard. Choose from 15 preset colors or pick any custom color you like.',
+    usage: 'Click this button, then click a color swatch to apply it instantly. Use the custom color picker for any color. Click Reset to return to the default red.'
+  },
+  {
+    icon: '💾',
+    title: 'Export',
+    description: 'Downloads a backup file (JSON) of your entire dashboard — including favorites, notes, channels, categories, theme, accent color, and text size.',
+    usage: 'Click this button to download a file called "youtube-dashboard-backup.json" to your computer. Keep this file safe!'
+  },
+  {
+    icon: '📥',
+    title: 'Import',
+    description: 'Restores your dashboard from a previously exported backup file. This replaces your current data with the data from the file.',
+    usage: 'Click this button, select a .json backup file from your computer, and your dashboard will be restored. ⚠️ This will overwrite your current data.'
+  },
+  {
+    icon: '☀️',
+    title: 'Theme Toggle',
+    description: 'Choose dark mode (🌙), light mode (☀️) or follow the system setting (🖥️). Found in the top-right header area, not in the sidebar.',
+    usage: 'Click the icon in the header to cycle: dark → light → follow system → dark. The tooltip shows the current mode and what a click gives you. Your choice is saved automatically and included in Export/Import.'
+  },
+  {
+    icon: '🔍',
+    title: 'Search',
+    description: 'Search and filter channels by name or category. Found in the top-right header area, not in the sidebar.',
+    usage: 'Type a channel name or category keyword in the search field. The channel list updates instantly as you type.'
+  },
+  {
+    icon: '👁',
+    title: 'Vision Mode (ON/OFF)',
+    description: 'A high-contrast accessibility mode designed for users with color vision deficiency (colorblindness), low vision, or anyone who prefers a clearer interface. When activated, the accent color changes from red to blue (visible for all types of colorblindness), danger buttons get striped patterns instead of relying on red alone, error messages show warning icons and dashed borders, remove buttons become always visible with orange color, and all interactive elements get thicker borders and stronger focus outlines.',
+    usage: 'Click "👁 Vision ON" or "👁 Vision OFF" in the sidebar to toggle the mode. The button shows the current state. Works with both dark and light themes. Your preference is saved automatically and included in Export/Import backups.'
+  },
+];
+
+export default function UsageModal() {
+  const { modalUsage, setModalUsage } = useDashboard();
+  const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+
+  return (
+    <Modal open={modalUsage} onClose={() => setModalUsage(false)}>
+      <div className="usage-header">
+        <h3>❓ How to Use This Dashboard</h3>
+        <div className="usage-font-controls">
+          <button className="font-btn" onClick={decreaseFont} title="Decrease text size" aria-label="Decrease text size">A−</button>
+          <button className="font-btn font-btn-reset" onClick={resetFont} title="Reset text size" aria-label="Reset text size">A</button>
+          <button className="font-btn" onClick={increaseFont} title="Increase text size" aria-label="Increase text size">A+</button>
+        </div>
+      </div>
+
+      <p className="usage-intro" style={{ fontSize }}>
+        Welcome! This guide explains every button and feature in the sidebar.
+        Use the <strong>A− / A / A+</strong> buttons above to adjust text size for better readability.
+      </p>
+      <div className="vision-info">
+        <strong>👁 Accessibility: Vision Mode</strong>
+        If you have difficulty distinguishing colors or prefer a clearer interface, enable <strong>Vision Mode</strong> in the sidebar. It adds strong borders, dashed patterns, striped danger indicators, and text labels — so no information depends on color alone. Designed for protanopia, deuteranopia, tritanopia, achromatopsia, and everyone in between.
+      </div>
+
+      <div className="usage-sections" style={{ fontSize }}>
+        {SECTIONS.map((s, i) => (
+          <div className="usage-item" key={i}>
+            <div className="usage-item-header">
+              <span className="usage-icon">{s.icon}</span>
+              <span className="usage-title">{s.title}</span>
+            </div>
+            <p className="usage-desc">{s.description}</p>
+            <p className="usage-how"><strong>How to use:</strong> {s.usage}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="usage-footer">
+        <div className="usage-shortcuts">
+          <h4 style={{ fontSize }}>⌨️ Keyboard Shortcuts</h4>
+          <ul style={{ fontSize }}>
+            <li><kbd>Esc</kbd> — Close any open modal/dialog</li>
+            <li><kbd>Ctrl + F</kbd> — Focus the search field (browser shortcut)</li>
+          </ul>
+        </div>
+
+        <div className="usage-tips">
+          <h4 style={{ fontSize }}>💡 Tips</h4>
+          <ul style={{ fontSize }}>
+            <li>Drag the ⠿ handle on channel cards to reorder them within a category</li>
+            <li>The ✕ button on channel cards removes them (appears on hover)</li>
+            <li>Click any channel image or name to open it on YouTube</li>
+            <li>Use <strong>Export</strong> regularly to keep a safe backup of your data</li>
+            <li>All your data is stored locally in your browser — nothing is sent to any server</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="modal-buttons" style={{ marginTop: 20 }}>
+        <button className="modal-btn modal-btn-primary" style={{ width: '100%' }} onClick={() => setModalUsage(false)}>
+          Close
+        </button>
+      </div>
+    </Modal>
+  );
+}

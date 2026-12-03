@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- App icon source. build/icon.png is rendered from this file (512x512) and
+       electron-builder converts it to the .exe icon.
+       Ring = the channel avatar circle, the wedge gap keeps it from reading as a plain
+       play button, and the blue dot is the Vision accent. -->
+  <rect x="8" y="8" width="496" height="496" rx="108" fill="#1a1a1a" />
+  <!-- 62-degree notch ending at 3 o'clock keeps the ring reading as a circle with a bite
+       taken out, instead of an incomplete "C". 942.48 is the circumference at r=150. -->
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ff2d2d" stroke-width="44"
+          stroke-dasharray="780.17 162.31" />
+  <path d="M186 174 L186 338 L340 256 Z" fill="#f4efe6" transform="rotate(-12 256 256)" />
+  <circle cx="385" cy="179" r="22" fill="#0099ff" />
+</svg>

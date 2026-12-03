@@ -1,0 +1,47 @@
+{
+  "name": "youtube-dashboard-vision",
+  "private": true,
+  "version": "1.0.0",
+  "description": "YouTube Dashboard Vision - A personal channel management dashboard",
+  "author": "Peter Wassmuth",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:build": "vite build && electron-builder --win portable",
+    "electron:build:test": "vite build --mode test && electron-builder --win portable -c.directories.output=D:/yt-dashboard-release-test -c.portable.artifactName=\"YouTube Dashboard Vision Test-portable.exe\"",
+    "electron:dev": "vite build --mode test && electron ."
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "vite-plugin-singlefile": "^2.3.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.2",
+    "electron": "^43.0.0",
+    "electron-builder": "^26.15.3",
+    "vite": "^8.0.16"
+  },
+  "build": {
+    "appId": "com.peterwassmuth.youtube-dashboard-vision",
+    "productName": "YouTube Dashboard Vision",
+    "directories": {
+      "output": "D:/yt-dashboard-release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "public/**/*"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "${productName}-portable.exe"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+/* Auto-generated: imports all split CSS in cascade order */
+@import './styles/variables.css';
+@import './styles/layout.css';
+@import './styles/components.css';
+@import './styles/modals.css';
+@import './styles/animations.css';
+@import './styles/vision-mode.css';
+@import './styles/responsive.css';

@@ -1,0 +1,12 @@
+# Installed dependencies (restored with npm ci)
+node_modules/
+
+# Build output (npm run build -> dist/index.html, inlined by vite-plugin-singlefile)
+dist/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Note: .env.test is intentionally tracked. It holds VITE_SEED=test, which is build
+# configuration rather than a secret, and the test/dev builds depend on it.

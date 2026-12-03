@@ -1,0 +1,244 @@
+/* STATS PANEL */
+#statsPanel {
+  position: fixed;
+  top: 0;
+  left: 220px;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  padding: 14px 24px;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 100;
+  border-bottom: none;
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fff;
+  font-size: 15px;
+}
+
+.stat-box span {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--accent);
+}
+
+.stat-box small {
+  margin-top: 4px;
+  opacity: 0.8;
+  font-size: 14px;
+}
+
+body.light #statsPanel {
+  background: rgba(255, 255, 255, 0.7);
+  border-bottom: none;
+}
+
+body.light .stat-box {
+  color: #111;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  background: rgba(15, 15, 18, 0.92);
+  /* body has padding-top: 86px for the stats panel; without an explicit top the fixed menu
+     started there and was still a full 100vh tall, so it hung 86px below the window and its
+     last buttons could not be reached on short screens. */
+  top: 86px;
+  height: calc(100vh - 86px);
+  overflow-y: auto;
+  padding: 15px;
+  position: fixed;
+  box-sizing: border-box;
+}
+
+.sidebar h2 {
+  /* The sidebar title (24px) and the page heading (32px) must sit on the same baseline, or the
+     two columns look off. Measured difference between their baselines is 9.5px, so the title is
+     pushed down by exactly that. Remove this to put the menu back at the top. */
+  margin-top: 9.5px;
+}
+
+.sidebar h2 + .nav-item {
+  /* "Home" must sit level with the "Recently watched" bar on the right. Centering the button
+     against that bar needs 11.5px more than the 8px every other item already has. Only the
+     first item is set; the rest of the menu follows it in normal flow. */
+  margin-top: 19.5px;
+}
+
+.sidebar .close-btn {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 5px 10px;
+}
+
+.nav-item {
+  padding: 10px;
+  margin: 8px 0;
+  background: #222;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #fff;
+  border: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.nav-item:hover {
+  background: #333;
+}
+
+.nav-reset {
+  margin-top: 10px;
+}
+
+.sidebar-section {
+  margin-top: 10px;
+  border-top: 1px solid #333;
+  padding-top: 10px;
+}
+
+.nav-import {
+  cursor: pointer;
+  display: block;
+}
+
+body.light .sidebar-section {
+  border-top-color: #ddd;
+}
+
+/* Mobile sidebar overlay */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 49;
+}
+
+/* LAYOUT ROOT
+   #root is the only child of the flex body. Without an explicit width it shrinks to its
+   min-content, which made the page wider than the window (horizontal scrollbar) on screens
+   narrower than roughly 1400px. */
+#root {
+  width: 100%;
+}
+
+/* MAIN */
+.main {
+  margin-left: 240px;
+  padding: 20px;
+  /* The 240px menu offset is already a margin, so it must be subtracted here; 100% alone
+     pushed the content past the right edge of the window. */
+  width: calc(100% - 240px);
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-toggle {
+  display: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: var(--card);
+  color: var(--text);
+  font-size: 20px;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#search {
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  width: 220px;
+  background: var(--card);
+  color: var(--text);
+}
+
+#themeToggle {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: var(--card);
+  color: var(--text);
+  font-size: 18px;
+}
+
+
+
+/* RECENT */
+#recent {
+  margin-top: 15px;
+  padding: 10px;
+  background: #222;
+  border-radius: 10px;
+}
+
+
+/* GLASSMORPHISM */
+/* Glassmorphism on stats panel */
+#statsPanel {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: rgba(15, 15, 18, 0.92);
+  border-bottom: none;
+}
+
+body.light #statsPanel {
+  background: rgba(255, 255, 255, 0.7);
+  border-bottom: none;
+}
+
+/* Glassmorphism on sidebar */
+.sidebar {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(15, 15, 18, 0.92);
+  border-right: none;
+}
+
+body.light .sidebar {
+  background: rgba(242, 242, 242, 0.92);
+  border-right: none;
+}
+

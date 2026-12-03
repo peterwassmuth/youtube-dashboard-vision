@@ -1,0 +1,48 @@
+import { useState, useEffect } from 'react';
+import { useDashboard, categoryKeyFromName } from '../context/DashboardContext';
+import useFontSize from '../hooks/useFontSize';
+import Modal from './Modal';
+
+export default function NewCategoryModal() {
+  const { modalNewCat, setModalNewCat, addCategory, allCategories } = useDashboard();
+  const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+
+  const [name, setName] = useState('');
+  const [emoji, setEmoji] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!modalNewCat) { setName(''); setEmoji(''); setError(''); }
+  }, [modalNewCat]);
+
+  const handleCreate = () => {
+    if (!name.trim()) { setError('Please enter a category name.'); return; }
+    const key = categoryKeyFromName(name);
+    const exists = allCategories.some(c => c.key === key);
+    if (exists) { setError('This category already exists!'); return; }
+    addCategory({ name: name.trim(), emoji: emoji.trim(), key });
+    setModalNewCat(false);
+  };
+
+  return (
+    <Modal open={modalNewCat} onClose={() => setModalNewCat(false)}>
+      <div className="usage-header">
+        <h3>📋 New Category</h3>
+        <div className="usage-font-controls">
+          <button className="font-btn" onClick={decreaseFont} title="Decrease text size" aria-label="Decrease text size">A−</button>
+          <button className="font-btn font-btn-reset" onClick={resetFont} title="Reset text size" aria-label="Reset text size">A</button>
+          <button className="font-btn" onClick={increaseFont} title="Increase text size" aria-label="Increase text size">A+</button>
+        </div>
+      </div>
+      <label htmlFor="catName" style={{ fontSize }}>Category name</label>
+      <input id="catName" type="text" value={name} onChange={(e) => { setName(e.target.value); setError(''); }} placeholder="e.g. Gaming" spellCheck={false} autoComplete="off" style={{ fontSize }} />
+      <label htmlFor="catEmoji" style={{ fontSize }}>Emoji (optional)</label>
+      <input id="catEmoji" type="text" value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="e.g. 🎮" maxLength={4} spellCheck={false} autoComplete="off" style={{ fontSize }} />
+      {error && <div className="modal-error show">{error}</div>}
+      <div className="modal-buttons">
+        <button className="modal-btn modal-btn-secondary" onClick={() => setModalNewCat(false)}>Cancel</button>
+        <button className="modal-btn modal-btn-primary" onClick={handleCreate}>Create</button>
+      </div>
+    </Modal>
+  );
+}
