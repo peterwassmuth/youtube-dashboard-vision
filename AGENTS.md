@@ -645,3 +645,21 @@ Not verified:
 - Verified: installation without errors, `npm run build` exit 0, JS/CSS inlined in `dist/index.html`, correct title
   and welcome text, `vite preview` answered 200, and only `package.json`/`package-lock.json` changed.
 - Not verified: that the Electron window starts with 43.8.13, and no exe has been packaged with the new versions.
+
+## Versioning (2026-12-03)
+
+- `package.json` and the root of `package-lock.json` both say `0.1.0` (commit `adc1e31`). The series starts at
+  0.1.0 rather than 1.0.0 because the behaviour is documented but not yet protected by automated regression
+  checks, and accessibility has not been verified with a real screen reader; 1.0.0 is reserved for that state.
+- The tag `v0.1.0` is annotated: object `0a5e3bf92180dc81aa89f7dd8e874d11704b3f28`, peeling to
+  `adc1e31e870e08a57c7b63c6ec1ff6b7e148742f` (the version-bump commit), message "v0.1.0 - infrastructure
+  baseline". It is pushed and identical on the remote (`refs/tags/v0.1.0` = `0a5e3bf…`, `v0.1.0^{}` =
+  `adc1e31…`).
+- No GitHub Release has been created. That is deliberate: it waits until the repository is public or an exe
+  artifact exists whose metadata matches the tag, because a Release without a downloadable artifact saying
+  0.1.0 would describe something nobody can fetch.
+- When bumping: change `package.json` and the lockfile root together, commit, then tag that commit with an
+  annotated tag whose message says what the milestone contains. Never move an existing tag, and treat pushing
+  a tag as the same kind of action as pushing `main` — it needs an explicit instruction.
+- Not verified: that GitHub shows the tag as a Release without manual steps (that needs the web UI or an
+  authenticated `gh`, which is not installed here).
