@@ -30,7 +30,7 @@ const SECTIONS = [
   {
     icon: '➕',
     title: 'Add Channel',
-    description: 'Add a new YouTube channel to your dashboard. The app will try to automatically fetch the channel name and profile picture.',
+    description: 'Add a new YouTube channel to your dashboard. The app will try to automatically fetch the channel name and profile picture. The fetch goes through public proxy services (allorigins.win, corsproxy.io, codetabs.com, tried in turn), so the channel URL leaves your computer; if you enter the details manually, no proxy is used.',
     usage: 'Click this button, paste a YouTube channel URL (e.g. https://www.youtube.com/@channelname), select a category, and click Add. If auto-fetch fails, you can enter the details manually.'
   },
   {
@@ -144,7 +144,7 @@ export default function UsageModal() {
             <li>The ✕ button on channel cards removes them (appears on hover or keyboard focus)</li>
             <li>Click any channel image or name to open it on YouTube</li>
             <li>Use <strong>Export</strong> regularly to keep a safe backup of your data</li>
-            <li>All your data is stored locally in your browser — nothing is sent to any server</li>
+            <li>Your data is stored locally in your browser. The exception is Add Channel: when it fetches a channel automatically, that channel URL is sent to public proxy services (allorigins.win, corsproxy.io, codetabs.com) so the page can be read; entering the details manually avoids it</li>
           </ul>
         </div>
       </div>

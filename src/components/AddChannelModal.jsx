@@ -3,6 +3,12 @@ import { useDashboard, categoryKeyFromName } from '../context/DashboardContext';
 import useFontSize from '../hooks/useFontSize';
 import Modal from './Modal';
 
+// The three proxies are tried in turn. One attempt may take PROXY_TIMEOUT_MS, and the whole search
+// is capped by FETCH_BUDGET_MS so that a dead proxy cannot keep the user waiting 8 s three times
+// in a row before the manual form appears.
+const PROXY_TIMEOUT_MS = 8000;
+const FETCH_BUDGET_MS = 12000;
+
 export default function AddChannelModal() {
   const { modalAdd, setModalAdd, addChannel, allCategories, addCategory } = useDashboard();
   const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
@@ -52,17 +58,23 @@ export default function AddChannelModal() {
     ];
 
     let html = null;
+    const deadline = Date.now() + FETCH_BUDGET_MS;
     for (const proxy of proxies) {
+      const left = deadline - Date.now();
+      if (left <= 0) break;
+      const ctrl = new AbortController();
+      // The timer stays active while the body is read, so a stalled response cannot outlive the
+      // attempt either.
+      const timer = setTimeout(() => ctrl.abort(), Math.min(PROXY_TIMEOUT_MS, left));
       try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 8000);
         const resp = await fetch(proxy, { signal: ctrl.signal });
-        clearTimeout(timer);
         if (resp.ok) {
           const text = await resp.text();
           if (text && text.length > 1000) { html = text; break; }
         }
-      } catch { /* try next */ }
+      } catch { /* try next */ } finally {
+        clearTimeout(timer);
+      }
     }
 
     if (!html) {
@@ -174,7 +186,7 @@ export default function AddChannelModal() {
           {previewImgFailed ? (
             <span className="preview-placeholder">Image could not be loaded</span>
           ) : (
-            <img src={preview.img} alt="Channel avatar" onError={() => setPreviewImgFailed(true)} />
+            <img src={preview.img} alt="" onError={() => setPreviewImgFailed(true)} />
           )}
           <span className="preview-name" style={{ fontSize }}>{preview.name}</span>
         </div>
