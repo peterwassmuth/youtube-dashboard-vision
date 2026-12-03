@@ -395,6 +395,20 @@ No known defects at the moment.
     `BODY`, the search field stayed empty). The text now says built-in categories cannot be renamed or deleted,
     and the shortcut list documents Tab / Shift + Tab and Enter / Space instead. Verified in the dev build: the
     new strings render, the Tab line is present and the Ctrl+F line is gone.
+29. **Five more Usage texts did not match the app — fixed 2026-12-03.**
+    Same modal, found while auditing the remaining copy: (a) Search said "filter channels by name or category",
+    but `filteredCategories` filters at category level and shows the whole category, so a match never hides
+    cards; (b) Export listed favorites, notes, channels, categories, theme, accent and text size, while the file
+    also carries `recent`, `channelOrder` and `visionMode` (12 fields, see the export format section); (c) the
+    ✕ tip said "appears on hover" although `.remove-btn:focus-visible` also reveals it; (d) the drag tip named
+    only the mouse, not the ↑/↓ path on the reorder handle (defect 18); (e) the Tab line claimed Enter or Space
+    activates a reorder handle, which it does not — measured in the test exe on 2026-12-03, Enter on a handle
+    moved nothing (`grant` → `grant`), only ↑/↓ do. The Search text now names category-level filtering, Export
+    lists recent history, channel order and Vision mode, the tips mention keyboard focus and ↑/↓, and the Tab
+    line points to ↑/↓ for reordering. Text only — no behaviour changed. Verified in the product build
+    (`vite preview` of `dist`, fresh profile): 12/12 — welcome screen, modal opens, all five new strings present,
+    the old Search wording gone, five tip rows, Escape closes, no console errors. Not re-measured in Electron;
+    the exe on `D:/yt-dashboard-release` predates the change and the test exe does not contain it.
 
 ## Expected build warnings (not errors — do not chase them)
 
@@ -438,6 +452,9 @@ Run 2026-11-28 – 2026-12-03. Electron and the exe were run with an isolated pr
   manual Add Channel path, avatar fallback, duplicate `🎵 Music` refused, persistence across reload, theme
   cycle, Vision accent, Export, and a content reset returning the welcome screen. `dist/index.html` has 0
   matches for the test channels.
+- Usage texts (defect 29), product build via `vite preview`, 12/12: welcome screen renders, the Usage modal
+  opens, the five corrected strings are in the DOM, the old "Search and filter channels" wording is gone, the
+  tips list still has 5 rows, Escape closes the modal, no console errors.
 - Not verified in this pass: Electron-only behaviour (zoom steps, window clamping, external links). `main.cjs`
   and those paths were not changed and were last measured 2026-12-02. Also still unverified: a real screen
   reader, a physical 1366×768 panel, and mouse dragging.

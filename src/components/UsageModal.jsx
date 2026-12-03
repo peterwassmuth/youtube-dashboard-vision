@@ -60,7 +60,7 @@ const SECTIONS = [
   {
     icon: '💾',
     title: 'Export',
-    description: 'Downloads a backup file (JSON) of your entire dashboard — including favorites, notes, channels, categories, theme, accent color, and text size.',
+    description: 'Downloads a backup file (JSON) of your entire dashboard — including favorites, recent history, notes, channels and categories, channel order, theme, accent color, Vision mode, and text size.',
     usage: 'Click this button to download a file called "youtube-dashboard-backup.json" to your computer. Keep this file safe!'
   },
   {
@@ -78,8 +78,10 @@ const SECTIONS = [
   {
     icon: '🔍',
     title: 'Search',
-    description: 'Search and filter channels by name or category. Found in the top-right header area, not in the sidebar.',
-    usage: 'Type a channel name or category keyword in the search field. The channel list updates instantly as you type.'
+    description: 'Search your categories: type a channel name, a category name or a keyword and every matching category is shown. Found in the top-right header area, not in the sidebar.',
+    // Filtering happens at category level, so a match shows the whole category instead of
+    // hiding cards; the text has to say so.
+    usage: 'Type a channel name or a category keyword in the search field. A category is shown if any of its channels matches, and the whole category is displayed — filtering happens at category level, so no cards are hidden.'
   },
   {
     icon: '👁',
@@ -131,15 +133,15 @@ export default function UsageModal() {
           <h4 style={{ fontSize }}>⌨️ Keyboard Shortcuts</h4>
           <ul style={{ fontSize }}>
             <li><kbd>Esc</kbd> — Close any open modal/dialog</li>
-            <li><kbd>Tab</kbd> / <kbd>Shift + Tab</kbd> — Move between buttons, favorite stars, remove buttons and reorder handles; press <kbd>Enter</kbd> or <kbd>Space</kbd> to activate</li>
+            <li><kbd>Tab</kbd> / <kbd>Shift + Tab</kbd> — Move between buttons, favorite stars, remove buttons and reorder handles; press <kbd>Enter</kbd> or <kbd>Space</kbd> to activate (on a reorder handle, use <kbd>↑</kbd> / <kbd>↓</kbd> to move the card)</li>
           </ul>
         </div>
 
         <div className="usage-tips">
           <h4 style={{ fontSize }}>💡 Tips</h4>
           <ul style={{ fontSize }}>
-            <li>Drag the ⠿ handle on channel cards to reorder them within a category</li>
-            <li>The ✕ button on channel cards removes them (appears on hover)</li>
+            <li>Drag the ⠿ handle on channel cards to reorder them within a category, or focus the handle and press <kbd>↑</kbd> / <kbd>↓</kbd></li>
+            <li>The ✕ button on channel cards removes them (appears on hover or keyboard focus)</li>
             <li>Click any channel image or name to open it on YouTube</li>
             <li>Use <strong>Export</strong> regularly to keep a safe backup of your data</li>
             <li>All your data is stored locally in your browser — nothing is sent to any server</li>
