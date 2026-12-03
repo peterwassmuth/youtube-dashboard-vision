@@ -616,3 +616,17 @@ Inte verifierat:
   orörda, och en klon med systemets `core.autocrlf=true` checkade ändå ut LF (0 filer med CRLF, rent träd).
 - Inte verifierat: att repot är privat och att `main` är default-gren där (bara ägaren kan se det på GitHub),
   samt att en färsk klon bygger (`git clone` + `npm ci` + `npm run build`).
+
+## Beroenden och säkerhet (2026-12-03)
+
+- `electron` höjdes `^43.0.0` → `^43.8.13` och `vite` `^8.0.16` → `^8.4.1`: båda hade höga advisories och
+  de nya versionerna är närmaste rättade release inom samma major. `npm audit` gick från 18 till 13
+  sårbarheter (6 måttliga, 6 höga, 1 kritisk).
+- De kvarvarande ligger i byggkedjan (electron-builder och dess beroenden), inte i appen. `electron-builder`
+  är den enda direkta (måttlig), och den sårbara rangen omfattar även senaste versionen — det finns alltså
+  ingen rättning att uppgradera till. `npm audit fix --force` används inte: det bryter semver utan att lösa
+  dem.
+- Verifierat: installation utan fel, `npm run build` exit 0, inlinad JS/CSS i `dist/index.html`, korrekt
+  titel och välkomsttext, `vite preview` svarade 200, och endast `package.json`/`package-lock.json` ändrades.
+- Inte verifierat: att Electron-fönstret startar med 43.8.13, och ingen exe är paketerad med de nya
+  versionerna.
