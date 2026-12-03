@@ -85,9 +85,12 @@ npm run electron:dev         # builds with test data and runs Electron against d
 
 **Seed data:** the channels in `src/data/channels.js` are **test data, not product content**. `SHIP_BLANK` is
 true when `import.meta.env.PROD` is set and `VITE_SEED` is not `test`, which means: the release build starts
-completely empty (0 categories, 0 channels, welcome screen), while `npm run dev`, `electron:dev` and
-`electron:build:test` get the test list through `.env.test` (`VITE_SEED=test`). Never put channels that are meant
-to ship into the code — they belong in the user's own `localStorage` or in an import file.
+completely empty (0 categories, 0 channels, welcome screen), while the non-production builds show the test list.
+Those builds reach it in two different ways: `npm run dev` runs plain `vite` in development mode, so `PROD` is
+unset and `SHIP_BLANK` is false on its own — it does not read `.env.test`; `electron:dev` and
+`electron:build:test` run `vite build --mode test`, which loads `.env.test` (`VITE_SEED=test`) and so keeps the
+test list even though `PROD` is set. Never put channels that are meant to ship into the code — they belong in the
+user's own `localStorage` or in an import file.
 
 - Build output: **`D:/yt-dashboard-release/`** (configured in `package.json` → `build.directories.output`, outside
   the project folder).
@@ -125,7 +128,7 @@ to ship into the code — they belong in the user's own `localStorage` or in an 
 | --- | --- |
 | `src/main.jsx` | Entry point; runs `migrateLegacyStorage()` before `createRoot`. |
 | `src/context/DashboardContext.jsx` | The only store: channels, categories, favorites, recent, order, import/export. |
-| `src/hooks/useLocalStorage.js` | The only persistence primitive. Writes the default value on mount, does not validate `JSON.parse`. |
+| `src/hooks/useLocalStorage.js` | The only persistence primitive. Writes the default value on mount and falls back to it when the stored JSON cannot be parsed; what the parsed value contains (type, shape) is not validated. |
 | `src/hooks/useChannels.js` | Channel operations: favorites, watch/recent, remove, add. |
 | `src/hooks/useTheme.js` | `yt-theme` (`dark`/`light`/`system`), `yt-accent`, `yt-vision-mode`. |
 | `src/data/channels.js` | Test data: default channels and built-in categories, empty in the release build (`SHIP_BLANK`). |
@@ -138,6 +141,16 @@ avatar assets (HTTP 403). Since 2026-12-02 `ChannelCard` catches the error throu
 `span.channel-avatar-fallback` (see "Fixed defects"), so a dead URL no longer leaves an empty box. Still check a
 URL with e.g. `curl -s -o /dev/null -w '%{http_code} %{content_type}' <url>` before trusting it.
 
+**Add Channel auto-fetch and the proxies:** `src/components/AddChannelModal.jsx` accepts a
+`youtube.com/@handle` URL and, 800 ms after the last keystroke, fetches `https://www.youtube.com/@handle`
+through three public CORS proxies in turn — `api.allorigins.win`, `corsproxy.io` and `api.codetabs.com`. The
+channel URL therefore leaves the computer on that path; the manual mode makes no proxy request. Each attempt
+is aborted after 8 s (`PROXY_TIMEOUT_MS`) and the whole search after 12 s (`FETCH_BUDGET_MS`), after which the
+manual form appears — the budget also covers reading the response body, so a stalled proxy cannot outlive it.
+Parsing is regex-based: `<title>` gives the name, `avatarThumbnailUrl` (or the first
+`yt3.googleusercontent.com` image) gives the avatar, normalised to `=s160-c-k-c0x00ffffff-no-rj`. The Usage
+modal states this, so the old claim that nothing is sent to any server is not repeated anywhere.
+
 ## Known defects (verified, not fixed)
 
 Fix only after approval, one at a time, with a focused build as verification.
@@ -147,8 +160,8 @@ No known defects at the moment.
 ## Fixed defects
 
 1. **Dead channel image (HTTP 403) for "Ask Your Computer Guy" — fixed 2026-11-29.**
-   `src/data/channels.js` line 33 pointed to a `yt3.googleusercontent.com` URL that answered `403 text/html`. The
-   URL was replaced with the channel's current avatar; no component or CSS change. Verified in the dev server and
+   the `AskYourComputerGuy` entry in `src/data/channels.js` pointed to a `yt3.googleusercontent.com` URL that
+   answered `403 text/html`. The URL was replaced with the channel's current avatar; no component or CSS change. Verified in the dev server and
    in the built exe: the image loads at 160×160 and renders at 100×100, round. Note that the error only shows up
    at runtime, never in the build, and that the same thing can happen again when YouTube retires an asset.
 2. **The text size was local to each modal and was lost on restart — fixed 2026-11-29.**
@@ -309,8 +322,8 @@ No known defects at the moment.
 22. **The legacy order was migrated but could never be used — fixed 2026-11-30.**
     `saveChannelOrder` in `dashboard.js` stored `channelOrder` under keys `grid_<index>` from
     `document.querySelectorAll('.grid')` — that is, the position among the grids that happened to render — while
-    the React app looks up order per category key (`src/context/DashboardContext.jsx:130`, the dependency on line
-    141). An index cannot be translated reliably into a category key (a filter or an empty category shifts every
+    the React app looks up order per category key (`src/context/DashboardContext.jsx:135`, the dependencies on
+    line 146). An index cannot be translated reliably into a category key (a filter or an empty category shifts every
     index), so the entry was removed from `LEGACY_KEYS` in `src/migrateLegacyStorage.js` with a comment explaining
     why. Old `channelOrder` data is left untouched in storage. The behavior is unchanged (the migrated order never
     matched), but the code and the documentation no longer claim that the order comes along.
@@ -429,7 +442,7 @@ No known defects at the moment.
 
 ## Verified and unverified
 
-Run 2026-11-28 – 2026-12-03. Electron and the exe were run with an isolated profile (`--user-data-dir` in
+Run 2026-11-28 – 2026-12-04. Electron and the exe were run with an isolated profile (`--user-data-dir` in
 `%TEMP%`); the user's real profile was untouched.
 
 ### Full regression, 2026-12-03 (Chrome 158 headless, fresh profile, 133 checks)
@@ -458,6 +471,20 @@ Run 2026-11-28 – 2026-12-03. Electron and the exe were run with an isolated pr
 - Not verified in this pass: Electron-only behaviour (zoom steps, window clamping, external links). `main.cjs`
   and those paths were not changed and were last measured 2026-12-02. Also still unverified: a real screen
   reader, a physical 1366×768 panel, and mouse dragging.
+
+### Usage text and Add Channel fallback budget, 2026-12-04 (Chrome 158 headless, `vite preview` of the product build, 26/26)
+
+- Usage modal: both places name `allorigins.win`, `corsproxy.io` and `codetabs.com`, and "nothing is sent to
+  any server" no longer occurs anywhere. The modal stays inside the viewport with no horizontal overflow, and
+  the long tip line wraps instead of overflowing at 1280 px, at 380 px and with the text size raised from 16 to
+  22 px. Close is reachable after scrolling to the bottom, and there are no console errors.
+- Fallback budget: `fetch` was replaced inside the page by a stub that never resolves but rejects on `abort`,
+  so the component's own timers were measured. The first attempt was aborted after 8 007 ms, the second after
+  4 001 ms, no third request was started, and the manual form appeared 12 887 ms after typing (800 ms debounce
+  + 12 s budget). The stub's log showed calls to `api.allorigins.win` and `corsproxy.io` only. One earlier run
+  with the proxies held open through CDP `Fetch` measured 12 903 ms, so the real request path hits the same cap.
+- Not verified: a deliberately slow but working proxy (the budget must not cut off a success that is merely
+  late), and the exe, which has not been rebuilt and does not contain the change.
 
 Browser (Chrome 158 headless against the dev server, empty profile):
 
@@ -537,7 +564,9 @@ server, clean `localStorage`), 12/12 in the built exe (isolated profile, one cha
   "YouTube Dashboard", because Electron replaces the window's `title` with the page's `<title>` once the document
   has loaded) on top of the window clamping to the work area (defect 26), the search placeholder "Search
   categories..." and the export format's `version: 1`; 93 166 386 bytes, sha256 `e6631934…`. Window dimensions,
-  search text and export/import were measured in the 13:08 build and the code is unchanged since.
+  search text and export/import were measured in the 13:08 build and the code is unchanged since. **The exe does
+  not contain the three commits from 2026-12-03** (`23d1aba`, `727183d`, `db07739`: the duplicate-title check for
+  new categories and the corrected usage texts), because a release is only rebuilt when one is requested.
 - Earlier artifact (2026-12-02 13:08): same content apart from the document title; 93 166 916 bytes, sha256
   `f031c56d…`. Measured in that exe via CDP with an isolated profile (`--user-data-dir` in `%TEMP%`,
   `--force-device-scale-factor=3`): the window opened at **1147×464 DIP**, exactly the work area
