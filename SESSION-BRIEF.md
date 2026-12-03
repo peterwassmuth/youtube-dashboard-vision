@@ -7,7 +7,7 @@ Durable rules, commands and known defects live in `AGENTS.md` — do not repeat 
 
 ```text
 Project: F:/Projects/YouTubeDashboardVision
-(React 19 + Vite 8 -> Electron 43, portable exe, no Git repository)
+(React 19 + Vite 8 -> Electron 43, portable exe, Git repository: `main` -> `origin`, see AGENTS.md)
 
 The agent is called Helena — use that name (see AGENTS.md).
 Working mode: explain first what will change, which files are touched and why -> I approve the plan ->
