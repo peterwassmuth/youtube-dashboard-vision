@@ -1,10 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 
 export default function ChannelCard({ channel, isFav, onToggleFav, onRemove, onWatch, onMoveUp, onMoveDown }) {
   const [removing, setRemoving] = useState(false);
   const [starPop, setStarPop] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const starRef = useRef(null);
 
   const handleRemove = (e) => {
     e.preventDefault();
@@ -69,7 +68,6 @@ export default function ChannelCard({ channel, isFav, onToggleFav, onRemove, onW
       >×</button>
       {/* A button (not a div) so it can be reached and toggled with the keyboard. */}
       <button
-        ref={starRef}
         type="button"
         className={`star ${starPop ? 'pop' : ''}`}
         onClick={handleStarClick}
