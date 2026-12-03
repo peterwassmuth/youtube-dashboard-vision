@@ -40,7 +40,10 @@ projektet — oberoende av uppgift.
 - Rot: `F:/Projects/YouTubeDashboardVision` (Windows, bash/Git Bash). Flyttad 2026-12-03 från
   `D:/YouTube Dashboard Vision/react-app`; flytten verifierades före Git-initiering.
 - Stack: React 19 + Vite 8 → Electron 43, paketeras med electron-builder 26 till en portable `.exe`.
-- **Inget git-repo.** Ändringar spåras inte automatiskt — var försiktig och redovisa varje ändrad fil.
+- **Git-repo:** `main` spårar `origin` = `https://github.com/peterwassmuth/youtube-dashboard-vision.git`
+  (synligheten kan bara ägaren bekräfta — git avslöjar den inte). `.gitignore` undantar `node_modules/` och
+  `dist/`; `.env.test` och `build/` spåras medvetet, eftersom dev-läget respektive appikonen behöver dem.
+  Någon CI finns inte — `npm run build` är den enda maskinella kontrollen.
 - Inga tester, ingen lint, ingen typecheck finns. Enda automatiska kontrollen är bygget.
 - Filer i roten som `dashboard.js`, `styles.css`, `index_semantic_v1.html`, `html5.png` är **legacy** från vanilla-versionen. De används inte av React-appen; rör dem inte utan uttryckligt uppdrag.
 
@@ -86,6 +89,9 @@ levereras i koden — de hör hemma i användarens eget `localStorage` eller i e
 
 - Byggoutput: **`D:/yt-dashboard-release/`** (konfigurerat i `package.json` → `build.directories.output`, utanför projektmappen).
 - Artefakt: **`D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe`**.
+- Provbyggen (verifiering) skrivs utanför projektet:
+  `npx electron-builder --win portable -c.directories.output=<mapp utanför projektet>` — aldrig över den
+  godkända releasen i `D:/yt-dashboard-release/`.
 - Verifiering efter ändring: kör minst `npm run build` och kontrollera att den går igenom. Kör `npm run electron:build` bara när en riktig release efterfrågas — den skriver till `D:`.
 
 ## Regler
@@ -94,7 +100,9 @@ levereras i koden — de hör hemma i användarens eget `localStorage` eller i e
 2. **Anta ingenting.** Läs filen, kör kommandot, eller fråga. Gissa inte om sökvägar, konfiguration eller beteende.
 3. **Behåll omfattningen.** Inga oombedda refaktoreringar, omformateringar, namnbyten eller nya beroenden. Blanda inte in närliggande städning i en buggfix.
 4. **Rapportera ärligt vad som kontrollerats.** Ett grönt bygge bevisar att det bygger — inte att appen fungerar. Se avsnittet "Verifierat och overifierat" för vad som faktiskt är kört; bred manuell testning är användarens.
-5. **Committa inte, pusha inte, deploya inte.** Det finns inget repo, och inget sådant har godkänts.
+5. **Committa, pusha eller deploya inte utan uttryckligt uppdrag.** Repot är etablerat (`main` → `origin`),
+   men varje commit och push ska vara begärd och verifierad. Force-push mot `main` kräver särskilt
+   godkännande, eftersom grenen inte är skyddad (branch protection för ett privat repo kräver GitHub Pro).
 6. **Skriv inte över `package.json`.** Den har en gång skadats av ett asar-kommando. Behöver du läsa innehållet i `app.asar`, arbeta i en temp-katalog.
 7. **Persistens:** alla `localStorage`-nycklar i React-appen är prefixade `yt-*`. Legacy-nycklar (oprefixade) hanteras enbart av `src/migrateLegacyStorage.js`.
 8. Språk: kod och kommentarer på engelska, kommunikation med användaren på svenska.
@@ -592,3 +600,16 @@ Inte verifierat:
   ändringen gjordes inte, eftersom `Browser.close` avslutade anslutningen innan svaret kom tillbaka.
 - `taskkill` (hård avstängning) kan tappa osparad `localStorage` eftersom Chromium inte hinner skriva;
   använd vanlig stängning när persistens ska testas.
+
+## Git och GitHub (2026-12-03)
+
+- Repot initierades på den nya roten med `main` som standardgren. `.gitignore` skrevs före `git init`.
+  Repo-lokala inställningar: `core.autocrlf=false` (systemets standard är `true`), `user.name`/`user.email`
+  = Peter Wassmuth / peter.wassmuth@gmail.com.
+- Första commiten `58495fb6ab21abd4be9875fb68792017d5df091f` ("Initial commit: YouTube Dashboard Vision").
+- Fjärren innehöll en README-platshållare (`92ee7f2`, 2 rader, 2026-11-25). Efter godkännande pushades
+  `main` med `--force-with-lease`. Verifierat: fjärrens `HEAD` = lokal HEAD, bara `main` finns, upstream
+  satt, `git status` = `## main...origin/main`, README-bloben identisk lokalt och på fjärren, platshållaren
+  borta.
+- Inte verifierat: att repot är privat och att `main` är default-gren där (bara ägaren kan se det på GitHub),
+  samt att en färsk klon bygger (`git clone` + `npm ci` + `npm run build`).
