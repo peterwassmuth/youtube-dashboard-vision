@@ -1,209 +1,214 @@
 # YouTube Dashboard Vision
 
-Personlig dashboard för YouTube-kanaler: kategorier, favoriter, senast visade, drag-and-drop-sortering,
-teman och vision mode. React + Vite i Electron, paketerad som en enda portable `.exe`.
+A personal dashboard for YouTube channels: categories, favorites, recently watched, drag-and-drop ordering,
+themes and Vision Mode. React + Vite in Electron, packaged as a single portable `.exe`.
 
-## Varför "Vision"?
+## Why "Vision"?
 
-Appen ska fungera för alla — färgblinda, personer med nedsatt syn, ung som gammal — och den är gratis.
-Det finns tre separata sätt att anpassa den, och de är medvetet oberoende av varandra:
+The app is built to work for everyone — people with color blindness, people with low vision, young and old —
+and it is free. There are three separate ways to adapt it, and they are deliberately independent of each
+other:
 
-- **👁 Vision Mode** (i menyn, på/av): byter till en blå accentfärg som går att urskilja vid alla typer av
-  färgblindhet, och visar skillnader med **mönster, streck, ramar och ikoner** i stället för enbart färg.
-  Fokusmarkeringen blir tydligare (streckad, 4 px).
-- **🎨 Accent Color**: välj själv vilken färg du ser bäst. Valet är fritt — inget hindrar dig, eftersom olika
-  ögon ser olika. Blir kontrasten svag visas en kort upplysning, men ditt val gäller.
-- **A− / A / A+ i modalerna** och **zoom (Ctrl + / − / 0)** för storlek — textstorleken sparas och följer med i
-  Export/Import; zoomnivån sparas separat i `yt-zoom` och ingår inte i Export/Import.
+- **👁 Vision Mode** (in the sidebar, on/off): switches to a blue accent that stays distinguishable with every
+  type of color blindness, and signals differences with **patterns, stripes, outlines and icons** instead of
+  color alone. The focus indicator becomes more prominent (dashed, 4 px).
+- **🎨 Accent Color**: choose the color you see best. The choice is free — nothing stops you, because different
+  eyes see differently. If the contrast is weak, a short note appears, but your choice still applies.
+- **A− / A / A+ in the modals** and **zoom (Ctrl + / − / 0)** for size — the text size is saved and travels
+  with Export/Import; the zoom level is stored separately in `yt-zoom` and is not part of Export/Import.
 
-## Krav
+## Requirements
 
-- **Node.js** 20 eller nyare (utvecklad på 26.13.1) och npm.
-- **Windows** för att bygga `.exe`. `npm run dev` fungerar på alla plattformar.
+- **Node.js** 20 or later (developed on 26.13.1) and npm.
+- **Windows** to build the `.exe`. `npm run dev` works on every platform.
 
-## Installera
+## Install
 
 ```bash
 npm install
 ```
 
-## Starta
+## Run
 
 ```bash
-npm run dev            # dev-server på http://localhost:3000, öppnas automatiskt
-npm run electron:dev   # bygger först, startar sedan Electron-fönstret (upp till 1280x800)
+npm run dev            # dev server at http://localhost:3000, opens automatically
+npm run electron:dev   # builds first, then opens the Electron window (up to 1280x800)
 ```
 
-`electron:dev` läser `dist/index.html`, inte dev-servern — därför bygger scriptet alltid före start.
-Vill du se ändringar live: använd `npm run dev` i webbläsaren.
+`electron:dev` loads `dist/index.html`, not the dev server — which is why the script always builds before
+starting. To see changes live, use `npm run dev` in the browser.
 
-Fönstret öppnas 1280×800 men aldrig större än skärmens arbetsyta: på en skalad skärm blir det mindre
-(1366×768 @150 % ger cirka 911×465). Även minimimåttet kläms mot arbetsytan, annars skulle det tvinga
-fönstret utanför kanten.
+The window opens at 1280×800 but never larger than the screen's work area: on a scaled display it gets smaller
+(1366×768 @150 % gives roughly 911×465). The minimum size is clamped to the work area as well, otherwise it
+would force the window past the edge.
 
-Både `dev` och `electron:dev` startar med **testdata** (42 kanaler i 10 kategorier) så att det går att
-klicka runt. Det är bara utvecklingshjälp — se nästa avsnitt.
+Both `dev` and `electron:dev` start with **test data** (42 channels in 10 categories) so there is something to
+click around in. That is a development aid only — see the next section.
 
-## Bygga
+## Build
 
 ```bash
-npm run build                # -> dist/ (index.html med appkod och CSS inlinat, tom dashboard)
-npm run electron:build       # -> D:/yt-dashboard-release/…-portable.exe  (produkten, tom)
-npm run electron:build:test  # -> D:/yt-dashboard-release-test/…Test-portable.exe (testdata)
+npm run build                # -> dist/ (index.html with app code and CSS inlined, empty dashboard)
+npm run electron:build       # -> D:/yt-dashboard-release/…-portable.exe  (the product, empty)
+npm run electron:build:test  # -> D:/yt-dashboard-release-test/…Test-portable.exe (test data)
 ```
 
-**Releasebygget startar tomt**: inga kategorier, inga kanaler, bara en välkomstskärm som leder till
-"skapa din första kategori". Användaren bygger upp sin egen dashboard. Testdatans 42 kanaler följer bara
-med i `dev`, `electron:dev` och `electron:build:test`.
+**The release build starts empty**: no categories, no channels, just a welcome screen that leads to
+"create your first category". The user builds their own dashboard. The 42 test channels only come along in
+`dev`, `electron:dev` and `electron:build:test`.
 
-Utdata-mapparna ligger utanför projektet och är konfigurerade i `package.json`
-(`build.directories.output`). Bygget är osignerat, så Windows SmartScreen varnar första gången exe:n startas.
+The output folders live outside the project and are configured in `package.json`
+(`build.directories.output`). The build is unsigned, so Windows SmartScreen warns the first time the exe is
+started.
 
-Om bygget stannar med `EBUSY … unlink …\win-unpacked\resources\app.asar` är filen öppen i ett annat
-program (det har hänt med VS Code). `win-unpacked` är bara en mellanprodukt: stäng mappen/programmet och
-bygg igen, eller bygg till en tillfällig mapp och kopiera exe:n.
+If the build stops with `EBUSY … unlink …\win-unpacked\resources\app.asar`, the file is open in another
+program (this has happened with VS Code). `win-unpacked` is only an intermediate product: close the folder or
+program and build again, or build to a temporary folder and copy the exe.
 
-## Testa lokalt
+## Testing locally
 
-Det finns **inga automatiska tester, ingen lint och ingen typecheck**. Enda maskinella kontrollen är att
-bygget går igenom:
+There are **no automated tests, no lint and no typecheck**. The only machine check is that the build passes:
 
 ```bash
 npm run build
 ```
 
-Manuell checklista efter en ändring:
+Manual checklist after a change:
 
-1. `npm run dev` — sidan laddar utan fel i konsolen.
-2. Lägg till en kanal, favoritmarkera den, dra för att sortera, byt tema.
-3. Ladda om sidan — ändringarna ska finnas kvar.
-4. `npm run electron:dev` — samma sak i Electron-fönstret, plus zoom (Ctrl +/-, sparas i `yt-zoom`).
-5. Vid release: starta den byggda exe:n från `D:/yt-dashboard-release/`.
+1. `npm run dev` — the page loads with no errors in the console.
+2. Add a channel, mark it as a favorite, drag to reorder, switch theme.
+3. Reload the page — the changes should still be there.
+4. `npm run electron:dev` — the same inside the Electron window, plus zoom (Ctrl +/-, stored in `yt-zoom`).
+5. For a release: start the built exe from `D:/yt-dashboard-release/`.
 
-**Status 2026-11-29:** punkterna 1–5 är körda, inklusive zoom och teckenstorlek. Webbläsare: start, standardvärden, temabyte fram och
-tillbaka, favoritpersistens. Electron (isolerad profil): add-channel, drag-and-drop, noter, sökning, Recent,
-favoritfilter, ny kategori, accentfärg, ta bort egen kanal, Reset All, import/export (trasig JSON avvisas
-med `Invalid backup file`) samt single-instance (andra starten avslutas utan nytt fönster). Byggd exe
-startad: 42 kanaler, 10 kategorier, inga trasiga bilder.
+**Status 2026-11-29:** items 1–5 have been run, including zoom and text size. Browser: startup, defaults,
+switching theme back and forth, favorite persistence. Electron (isolated profile): add channel, drag and drop,
+notes, search, Recent, favorite filter, new category, accent color, removing a custom channel, Reset All,
+import/export (malformed JSON is rejected with `Invalid backup file`) and single-instance (a second launch
+exits without a new window). Built exe started: 42 channels, 10 categories, no broken images.
 
-Tom release: `npm run build` gav 0 kanaler, 0 kategorier och välkomsttext; knappen öppnade
-"New Category", kategorin dök upp i Add Channel (numera ett textfält med förslag, se nedan), och
-`npm run electron:build:test` byggde testversionen utan att röra `D:/yt-dashboard-release`.
+Empty release: `npm run build` produced 0 channels, 0 categories and the welcome text; the button opened
+"New Category", the category appeared in Add Channel (now a text field with suggestions — see below), and
+`npm run electron:build:test` built the test version without touching `D:/yt-dashboard-release`.
 
-Den tomma exe:n ligger i `D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe` — ombyggd
-2026-12-02 13:24 med dokumenttiteln `YouTube Dashboard Vision`, så att fönstrets titelrad visar
-produktnamnet (den visade tidigare "YouTube Dashboard"), fönsterklämningen mot skärmens arbetsyta
-(1147×464 DIP vid 300 % skalning i stället för 1147×600), söktexten "Search categories..." och
-exportformatets `version: 1` ovanpå z-index-fixen för mobilmenyn (statistikraden dimmas bakom den öppnade
-menyn i stället för att täcka rubrik och ✕), rutnätsfixen (lika stora kanalkort, inget överhäng),
-Reset-menyn, avatar-platshållaren, bildfelet i Add Channel-förhandsvisningen, copyright-raden `<< © >>`
-och appikonen; 93 166 386 byte (sha256 `e6631934…`).
-Mätt i exe:n via CDP vid 380–1264 px (samma CSS i den nya): alla kolumner lika breda, alla kort 176 px höga
-på desktop (164 px vid 600/500 px, 144 px vid 380 px), ingen vågrät scrollist, inget element utanför kanten.
-Isolerad profil är verifierad i den här exe:n (2026-12-02 13:08): välkomstskärm, `h1` "YouTube Dashboard
-Vision", 0 kategorier, 0 kanaler, exakt 11 `yt-*`-nycklar med standardvärden och `app.asar` utan testdata.
-Övriga kontroller (copyright, statistik 0/0/0/0, dubbelstart, `localStorage.clear()`) gjordes i bygget från
-11:34 med samma kod. Tidigare releaser (2026-11-29) hade namnbyte, teckenstorlek, dubbelnamn,
-kanalklick, drag-feedback, zoomsteg, temaval, kategorifältet, service workern och tangentbordssortering.
+The empty exe lives at `D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe` — rebuilt on
+2026-12-02 13:24 with the document title `YouTube Dashboard Vision`, so the window title bar shows the
+product name (it used to show "YouTube Dashboard"), the window clamping to the screen's work area
+(1147×464 DIP at 300 % scaling instead of 1147×600), the search placeholder "Search categories..." and the
+export format's `version: 1`, on top of the z-index fix for the mobile menu (the stats bar dims behind the
+open menu instead of covering the heading and ✕), the grid fix (equal card sizes, no overflow), the Reset
+menu, the avatar placeholder, the image error in the Add Channel preview, the `<< © >>` copyright line and
+the app icon; 93 166 386 bytes (sha256 `e6631934…`).
+Measured in the exe via CDP at 380–1264 px (same CSS in the new build): all columns equally wide, all cards
+176 px tall on desktop (164 px at 600/500 px, 144 px at 380 px), no horizontal scrollbar, no element outside
+the edge. The isolated profile was verified in that exe (2026-12-02 13:08): welcome screen, `h1` "YouTube
+Dashboard Vision", 0 categories, 0 channels, exactly 11 `yt-*` keys with default values and an `app.asar`
+without test data. The remaining checks (copyright, stats 0/0/0/0, second launch, `localStorage.clear()`)
+were made in the 11:34 build with identical code. Earlier releases (2026-11-29) carried the category rename
+fix, text size, duplicate names, channel clicks, drag feedback, the zoom step, theme selection, the category
+field, the service worker and keyboard reordering.
 
-Kategorifältet i Add Channel går nu att skriva i: skriv ett befintligt kategorinamn för att återanvända det,
-eller ett nytt namn så skapas kategorin när kanalen läggs till. Tidigare var det en rullgardinsmeny som var
-tom i en nyinstallation, så ingen kanal kunde läggas till utan att man först skapade en kategori i en annan
-ruta. Verifierat 12/12 i webbläsare (produktbygget) och 5/5 i exe:n.
+The Category field in Add Channel can now be typed in: type an existing category name to reuse it, or a new
+name and the category is created when the channel is added. It used to be a dropdown that was empty on a
+fresh install, so no channel could be added without first creating a category in another dialog. Verified
+12/12 in the browser (product build) and 5/5 in the exe.
 
-Zoom: Ctrl +/−/0 ändrar zoomnivån med +20 % per tryck (dpr 1 → 1.2 → 1.44). Nivån sparas i `yt-zoom`
-och återställs vid nästa start; Ctrl+0 sätter tillbaka den till 100 %. Teckenstorlek:
-A−/A/A+ i modalerna ger nu en delad storlek som sparas (`yt-font-size`), gäller alla modaler och efter
-omstart, följer med i Export/Import och nollställs av Reset All; den styr modalernas innehåll, inte
-dashboardens kanalkort.
+Zoom: Ctrl +/−/0 changes the zoom level by +20 % per press (dpr 1 → 1.2 → 1.44). The level is stored in
+`yt-zoom` and restored on the next start; Ctrl+0 resets it to 100 %. Text size: A−/A/A+ in the modals now
+gives one shared size that is saved (`yt-font-size`), applies to every modal and survives a restart, is
+included in Export/Import and is reset by Reset All; it controls the modal contents, not the dashboard's
+channel cards.
 
-Dubbelnamn: att byta namn på en kategori till ett namn som redan finns avvisas med
-"This category already exists!", och nya kategorier kan inte skapas med samma namn (inte heller med
-annat emoji-prefix eller versaler). Verifierat i webbläsare och i exe:n.
+Duplicate names: renaming a category to a name that already exists is rejected with "This category already
+exists!", and new categories cannot be created with the same name (not even with a different emoji prefix or
+different capitalization). Verified in the browser and in the exe.
 
-Tema: knappen i headern cyklar mörkt (🌙) → ljust (☀️) → följ systemet (🖥️) → mörkt. I systemläge följer
-appen Windows byte medan den är öppen, och valet sparas samt ingår i Export/Import.
+Theme: the header button cycles dark (🌙) → light (☀️) → follow system (🖥️) → dark. In system mode the app
+follows Windows changes while it is open, and the choice is saved and included in Export/Import.
 
-Kanalklick: öppnar kanalen i din vanliga webbläsare (där du är inloggad) i stället för i ett eget
-appfönster. Verifierat att inget nytt appfönster skapas; att webbläsarfliken verkligen öppnas
-kontrolleras för hand.
+Channel clicks: open the channel in your regular browser (where you are signed in) instead of a separate app
+window. Verified that no new app window is created; whether the browser tab actually opens has to be checked
+by hand.
 
-Alla menyval är genomgångna i den tomma exe:n (33 kontroller): ny kategori, Add Channel, sökning,
-favoriter, Recent, noter, tema, accentfärg, Vision-läge, Usage, Manage Categories, export/import,
-ta bort kanal, omladdning och Reset All. Ett fel hittades och åtgärdades: namnbyte på en kategori
-kapade första bokstaven ("Melody" blev "M elody"). Fixen är verifierad i den ombyggda exe:n.
+All menu items have been walked through in the empty exe (33 checks): new category, Add Channel, search,
+favorites, Recent, notes, theme, accent color, Vision Mode, Usage, Manage Categories, export/import, removing
+a channel, reload and Reset All. One bug was found and fixed: renaming a category cut off the first letter
+("Melody" became "M elody"). The fix is verified in the rebuilt exe.
 
-Tillgänglighet (2026-11-29): favoritstjärnan går att nå med Tab och aktiveras med Enter/Space, och läget
-läses upp (`aria-pressed`); Vision-knappen likaså. Kanalbildernas alt-text är tom eftersom namnet redan står
-som text. Om Windows är inställt på "mindre rörelse" (reduced motion) tonas animationerna ned. Väljer du en
-egen accentfärg med svag kontrast visas en kort upplysning – men färgen används ändå. Ta bort-knappen har
-en egen etikett ("Remove <kanalnamn>") och blir synlig när den får tangentbordsfokus. Ordningen går att
-ändra utan mus: tabba till handtaget ⠿ och tryck pil upp/ner, så flyttas kortet ett steg och en dold
-statusrad läser upp den nya positionen. Verifierat i webbläsare (29 + 9 + 17 kontroller) och i exe:n
-(12 + 13 kontroller).
+Accessibility (2026-11-29): the favorite star can be reached with Tab and activated with Enter/Space, and its
+state is announced (`aria-pressed`); the Vision button likewise. Channel images have an empty alt text
+because the name is already shown as text. If Windows is set to reduce motion, the animations are toned down.
+Choosing a custom accent color with weak contrast shows a short note — but the color is still applied. The
+remove button has its own label ("Remove <channel name>") and becomes visible when it receives keyboard
+focus. Ordering can be changed without a mouse: tab to the ⠿ handle and press the up/down arrow, and the card
+moves one step while a hidden status line announces the new position. Verified in the browser (29 + 9 + 17
+checks) and in the exe (12 + 13 checks).
 
-Inte testat: användning över längre tid, samt att appen läses med en skärmläsare (NVDA/Narrator) —
-attributen är kontrollerade i koden, inte upplästa i praktiken.
+Not tested: use over a longer period, and reading the app with a screen reader (NVDA/Narrator) — the
+attributes are checked in the code, not heard in practice.
 
-## Reset och kanaler utan avatar (2026-11-30)
+## Reset and channels without an avatar (2026-11-30)
 
-**Reset All tömmer inte längre allt på en gång.** Knappen öppnar en meny med åtta rader: Favorites,
-Recent history, Theme & accent color, Notes, Channel order, Vision mode, Text size samt **Categories &
-channels**. Inget är förvalt, primärknappen är avstängd tills något kryssats, "Select all settings" kryssar
-aldrig in innehållsraden, och bara innehållsraden frågar efter bekräftelse — den visar då antalet egna
-kategorier och kanaler och påminner om att det inte går att ångra. Escape, Cancel och klick utanför
-nollställer valen. Är dashboarden tom är innehållsraden avstängd ("nothing to delete"). Bara egna
-kategorier/kanaler räknas, eftersom de inbyggda standardkategorierna bara finns i test-/devbygget.
+**Reset All no longer wipes everything at once.** The button opens a menu with eight rows: Favorites,
+Recent history, Theme & accent color, Notes, Channel order, Vision mode, Text size and **Categories &
+channels**. Nothing is preselected, the primary button is disabled until something is ticked, "Select all
+settings" never ticks the content row, and only the content row asks for confirmation — it then shows the
+number of custom categories and channels and reminds you that it cannot be undone. Escape, Cancel and
+clicking outside clear the selection. If the dashboard is empty, the content row is disabled ("nothing to
+delete"). Only custom categories/channels are counted, because the built-in default categories only exist in
+the test/dev build.
 
-**Kanal utan avatar.** Saknar en kanal en fungerande bild — en egen kanal med död bild-URL, eller en
-importerad kanal utan `img` — visas en cirkel i samma storlek som avataren med en liten person-symbol
-(huvud och axlar, ritad i SVG och färgad av temats textfärg) på en svag ton av accentfärgen. Kortet behåller sin storlek, och hover-zoom samt Vision-lägets ram/glöd fungerar som för en
-bild. Namnet står som vanligt som text under kortet, så symbolen är dekorativ (`aria-hidden`). Saknas
-bild-URL helt visas symbolen direkt, utan att webbläsaren försöker hämta något.
+**Channel without an avatar.** If a channel has no working image — a custom channel with a dead image URL,
+or an imported channel without `img` — a circle the same size as the avatar is shown, containing a small
+person symbol (head and shoulders, drawn in SVG and colored by the theme's text color) on a faint tint of the
+accent color. The card keeps its size, and hover zoom plus the Vision Mode outline/glow work just as they do
+for an image. The name is still shown as text below the card, so the symbol is decorative (`aria-hidden`). If
+the image URL is missing entirely, the symbol appears immediately, without the browser trying to fetch
+anything.
 
-Verifierat i releasebygget (webbläsare): Reset-menyn i alla kombinationer (0 val, endast favoriter,
-"Select all settings", innehåll med avbruten respektive bekräftad bekräftelse, Escape) och avataren med tre
-egna kanaler (trasig URL, tom `img`, giltig bild → två bokstavscirklar + en bild, alla kort 158 px höga).
-Granskat i skärmbild (mörkt tema samt ljust tema + Vision-läge) efter justeringarna. Båda finns i exe:n
-som byggdes 2026-11-30 23:46.
+Verified in the release build (browser): the Reset menu in all combinations (0 selected, favorites only,
+"Select all settings", content with the confirmation cancelled and confirmed, Escape) and the avatar with
+three custom channels (broken URL, empty `img`, valid image → two letter circles + one image, all cards 158 px
+tall). Reviewed in a screenshot (dark theme and light theme + Vision Mode) after the adjustments. Both are in
+the exe built 2026-11-30 23:46.
 
-## Data och lagring
+## Data and storage
 
-Allt sparas i `localStorage` i webbläsaren/Electron-profilen. React-appen läser bara nycklar med prefixet
-`yt-*`. Data från den gamla vanilla-versionen (oprefixade nycklar) flyttas en gång av
-`src/migrateLegacyStorage.js`, som sätter flaggan `yt-legacy-migrated` när den kört.
+Everything is stored in `localStorage` in the browser/Electron profile. The React app only reads keys prefixed
+`yt-*`. Data from the old vanilla version (unprefixed keys) is moved once by
+`src/migrateLegacyStorage.js`, which sets the `yt-legacy-migrated` flag once it has run.
 
-Dashboarden kan säkerhetskopieras via export/import i gränssnittet. Exporten innehåller ett versionsfält
-(`version: 1`): äldre filer utan fältet importeras som förut, medan en fil från en nyare version avvisas
-med ett meddelande i stället för att halvimporteras. Någon automatisk migrering av äldre format finns
-fortfarande inte — versionsfältet är grunden för att kunna lägga till en.
+The dashboard can be backed up through export/import in the UI. The export contains a version field
+(`version: 1`): older files without the field are imported as before, while a file from a newer version is
+rejected with a message instead of being half-imported. There is still no automatic migration of older
+formats — the version field is the foundation for adding one.
 
-## Projektstruktur
+## Project structure
 
 ```
 src/
-  main.jsx              startpunkt, kör legacy-migreringen före render
-  context/              DashboardContext — appens enda store
-  components/           ChannelCard, CategorySection, modaler
+  main.jsx              entry point, runs the legacy migration before render
+  context/              DashboardContext — the app's only store
+  components/           ChannelCard, CategorySection, modals
   hooks/                useLocalStorage, useChannels, useCategories, useTheme, useFontSize, useNotes
-  data/channels.js      standardkanaler och inbyggda kategorier
-  styles/               CSS uppdelad per ansvar
-electron/main.cjs       Electron-huvudprocess, laddar dist/index.html
-build/icon.svg          appikonets källa (ritas som SVG)
-build/icon.png          renderad 512x512 utan alfakanal, används av electron-builder
-vite.config.js          single-file-build
-dashboard.js, styles.css, index_semantic_v1.html   legacy från vanilla-versionen, används inte
+  data/channels.js      default channels and built-in categories
+  styles/               CSS split by responsibility
+electron/main.cjs       Electron main process, loads dist/index.html
+build/icon.svg          source of the app icon (drawn as SVG)
+build/icon.png          rendered 512x512 without alpha channel, used by electron-builder
+vite.config.js          single-file build
+dashboard.js, styles.css, index_semantic_v1.html   legacy from the vanilla version, not used
 ```
 
-## Kända varningar i bygget
+## Known build warnings
 
-Dessa är förväntade och ofarliga: `asset not inlined: html5-*.png`, samt att `app.asar` innehåller
-`node_modules` på grund av `vite-plugin-singlefile`. Appikonen (`build/icon.png`, ritad från
-`build/icon.svg`) konverteras av electron-builder till `.exe`-ikonen.
+These are expected and harmless: `asset not inlined: html5-*.png`, and the fact that `app.asar` contains
+`node_modules` because of `vite-plugin-singlefile`. The app icon (`build/icon.png`, drawn from
+`build/icon.svg`) is converted by electron-builder into the `.exe` icon.
 
-Kända buggar och regler för ändringar finns i [`AGENTS.md`](./AGENTS.md). Service workern (`public/sw.js`)
-hämtar navigeringen från nätet först, så ett nytt bygge syns direkt i webbläsarversionen; den sparar den
-senaste sidan och använder den bara när nätet är avstängt. Cachen heter `yt-dashboard-v2` och äldre cacher
-raderas vid aktivering. Exe:n påverkas inte (`file://` registrerar ingen service worker). En kanalbild som slutade
-fungera (HTTP 403) åtgärdades 2026-11-29 genom att byta URL; samma sak kan hända igen, eftersom
-avatarerna hämtas direkt från YouTube.
+Known bugs and rules for changes are in [`AGENTS.md`](./AGENTS.md). The service worker (`public/sw.js`)
+fetches navigation from the network first, so a new build shows up immediately in the web version; it stores
+the latest page and only uses it when the network is unavailable. The cache is called `yt-dashboard-v2` and
+older caches are deleted on activation. The exe is unaffected (`file://` registers no service worker). A
+channel image that stopped working (HTTP 403) was fixed on 2026-11-29 by swapping the URL; the same can happen
+again, since the avatars are fetched directly from YouTube.

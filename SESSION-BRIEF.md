@@ -1,105 +1,114 @@
 # SESSION-BRIEF
 
-Klistra in blocket nedan som första meddelande i en ny chatt. Fyll i de tre `[...]`-fälten först.
-Beständiga regler, kommandon och kända defekter står i `AGENTS.md` — upprepa dem inte här.
+Paste the block below as the first message in a new chat. Fill in the three `[...]` fields first.
+Durable rules, commands and known defects live in `AGENTS.md` — do not repeat them here.
 
 ---
 
 ```text
-Projekt: F:/Projects/YouTubeDashboardVision
-(React 19 + Vite 8 -> Electron 43, portable-exe, inget git-repo)
+Project: F:/Projects/YouTubeDashboardVision
+(React 19 + Vite 8 -> Electron 43, portable exe, no Git repository)
 
-Agenten heter Helena — använd det namnet (se AGENTS.md).
-Arbetsläge: förklara först vad som ska ändras, vilka filer som rörs och varför -> jag godkänner planen ->
-skriv sedan filerna utan att fråga igen för varje enskild ändring. Nya beroenden, nya filer, raderingar och
-konfigändringar utanför planen kräver ett nytt godkännande. Redovisa alla rörda filer efteråt.
+The agent is called Helena — use that name (see AGENTS.md).
+Working mode: explain first what will change, which files are touched and why -> I approve the plan ->
+then write the files without asking again for each individual change. New dependencies, new files, deletions
+and config changes outside the plan need a fresh approval. List every touched file afterwards.
 
-Läge: TOM release ombyggd 2026-12-02 13:24 —
-D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe, 93 166 386 byte (sha256 e6631934…).
-Titelraden visar nu produktnamnet "YouTube Dashboard Vision" (dokumenttiteln i index.html; före ändringen
-"YouTube Dashboard", eftersom Electron tar sidans <title>).
-Den innehåller fönsterklämningen mot arbetsytan (mätt i exe:n: 1147×464 DIP vid 300 % skalning, alltså
-exakt arbetsytan, var 1147×600 före), söktexten "Search categories..." och exportformatets `version: 1`
-(export: `version` först i filen; import av version 2 avvisas med toast, import utan version fungerar)
-ovanpå z-index-fixen för mobilmenyn (`#statsPanel` `z-index: 40` under 600 px, så rubrik och ✕
-inte döljs av statistikraden; verifierad i bygget från 11:34 vid 500/380/1264 px) och rutnätsfixen (A2 med `min-height: 2lh`): alla kanalkort lika breda och exakt lika höga
-(176 px vid 901–1264 px, 164 px vid 600/500 px, 144 px vid 380 px), inget överhäng vid 380–1264 px
-(mätt via CDP i bygget från 11:34, mobilkorten inscrollade så att alla renderats).
-Isolerad profil i bygget från 11:34 (samma kod som den nya; egen `%TEMP%`-profil, användarens profil orörd):
-välkomstskärm, `<< © >> 2026 Peter Wassmuth: All rights reserved!`, 0 kategorier, 0 kanaler, statistik 0/0/0/0,
-`#recent` = "None", exakt 11 `yt-*`-nycklar med standardvärden (`yt-theme` `"dark"`, `yt-accent` `"#ff0000"`,
-`yt-legacy-migrated` `true`), samma läge efter `localStorage.clear()` + omladdning, inga konsolfel,
-"Create your first category" öppnar tomt `#catName` och Escape stänger utan att skapa något, dubbelstart ger ett
-fönster, och `app.asar` har 0 träffar på testkanalerna/-kategorierna.
-I den nya exe:n (13:24) är titelraden (`MainWindowTitle` = "YouTube Dashboard Vision") och att appen startar
-verifierade; välkomstskärm, `h1`, 0 kategorier/kanaler, 11 `yt-*`-nycklar och `app.asar` utan testdata är
-verifierade i bygget från 13:08, där koden är identisk sånär som på dokumenttiteln.
-Egen appikon sedan 2026-11-30: mörk rundad platta, röd ring med kilformat hack, off-white play-triangel
-och en blå Vision-prick. Källa `build/icon.svg` → `build/icon.png` (512x512, utan alfakanal) → `win.icon`
-i package.json. Verifierad genom att extrahera 32x32-ikonen ur den byggda exe:n.
-Kategorifältet i Add Channel är nu ett textfält (var en tom rullgardinsmeny i nya installationer): skriv ett
-befintligt namn för att återanvända kategorin, eller ett nytt så skapas den när kanalen läggs till. Verifierat
-12/12 i webbläsare och 5/5 i exe:n.
-Den startar tom (välkomstskärm, 0 kategorier, 0 kanaler). Alla menyval är genomgångna i exe:n (33 kontroller);
-felen som hittades — namnbyte kapade första bokstaven, teckenstorleken var lokal per modal och försvann vid
-omstart — är åtgärdade och verifierade i exe:n. Zoom fungerar, sparas i `yt-zoom` och återställs vid nästa start (Ctrl+0 = 100 %). Dubbelnamn-skydd
-finns nu vid både namnbyte och ny kategori (categoryKeyFromName). Testdatan med 42 kanaler finns bara i
-npm run electron:build:test och i dev-läget (SHIP_BLANK).
-Kanalklick öppnar nu kanalen i användarens vanliga webbläsare (shell.openExternal + deny), verifierat i exe:n.
-Teckenstorleken ingår nu i Export/Import och nollställs av Reset All (verifierat i exe:n: 20 -> import 22 -> 16).
-Reset All (2026-11-30) är inte längre en knapp som tömmer allt: den öppnar en meny (ResetModal.jsx) med åtta
-kryssrutor — favoriter, recent, tema+accent, noter, kanalordning, Vision-läge, textstorlek och "Categories &
-channels". Inget är förvalt, primärknappen är av tills något kryssas, "Select all settings" rör aldrig
-innehållet, och bara innehållsraden kräver bekräftelse (med antal). Verifierat i releasebygget: 0 val, endast
-favoriter, alla inställningar, innehåll + avbruten/OK bekräftelse, Escape; tom dashboard ger "nothing to delete".
-Avatar-platshållare (2026-11-30): en kanal utan fungerande bild visar en cirkel med en person-symbol
-(inline-SVG, 44x44, temats textfärg) på en svag accentton (color-mix 12 %) (ChannelCard.jsx; CSS i components.css, animations.css, vision-mode.css). Kortet behåller storleken
-och hover-zoom/Vision-ram följer med. Verifierat i releasebygget med tre egna kanaler (trasig URL, tom img,
-giltig bild) och granskat i skärmbild (mörkt tema samt ljust tema + Vision-läge).
-Copyright-raden på välkomstskärmen har nu en pil per sida (<< © >>) i stället för tre.
-Allt ovan finns nu även i exe:n (ombyggd 2026-11-30 23:46). Add Channel-förhandsvisningen visar
-"Image could not be loaded" i stället för en trasig bild när bild-URL:en är död (verifierat i webbläsaren).
-Zoomtexten i den här brieven och i README är rättad: nivån sparas i `yt-zoom`, Ctrl+0 = 100 %.
-Drag-feedbacken syns nu (klassen sätts på kortet, inte på wrappern), verifierat i webbläsare och exe.
-Zoom-steget är +20 % per tryck (dpr 1 -> 1.2 -> 1.44), verifierat i exe:n.
-Temaknappen cyklar mörkt -> ljust -> följ systemet (🌙/☀️/🖥️) och följer Windows-byten live; verifierat.
-Appens syfte (visionen) står nu i AGENTS.md: den ska fungera för färgblinda, för nedsatt syn, för alla åldrar,
-och vara gratis. Vanliga färgvalet (🎨 Accent Color) är medvetet fritt — lås det inte; det finns för att en
-färgblind ska kunna välja en färg hen ser.
-Tillgänglighet 2026-11-29: favoritstjärnan är en knapp (Tab + Enter/Space, aria-pressed), Vision-knappen har
-aria-pressed, kanalbilderna har tom alt-text, prefers-reduced-motion respekteras, och en egen accentfärg med
-svag kontrast ger en rådgivande rad i stället för att blockeras. Verifierat 29/29 i webbläsare och 12/12 i exe:n.
-Otestat: uppläsning med riktig skärmläsare (NVDA/Narrator). Visuell granskning på skärmbild är gjord för
-avatar-platshållaren (2026-11-30), inte för hela appen.
-Senast åtgärdat (2026-11-29): service workern är nu network-first för navigering med cachenamnet
-`yt-dashboard-v2` (8/8 i webbläsare; nya byggen syns direkt, offline fungerar fortfarande). Ta bort-knappen
-har aria-label "Remove <kanalnamn>" och syns vid tangentbordsfokus (9/9). Ordningen går att ändra utan mus:
-tabba till handtaget ⠿ och tryck pil upp/ner, med uppläsning via en dold statusrad (17/17; 13/13 i exe:n).
-Musdragning är oförändrad i koden men inte omtestad med riktig mus efter att handtaget blev en knapp.
-Öppet miljöproblem: npm run electron:build ger EBUSY på win-unpacked/resources/app.asar när ett annat
-program (VS Code) håller filen — bygg då till en tillfällig mapp och kopiera exe:n, se AGENTS.md.
-Otestat: längre tids användning, samt att teckenstorleken inte styr dashboardens kanalkort.
-Jag har sedan dess testat appen manuellt: [vad som fungerade / vad som gick sönder, 
-eller "inte testat än"].
+State: EMPTY release rebuilt 2026-12-02 13:24 —
+D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe, 93 166 386 bytes (sha256 e6631934…).
+The title bar now shows the product name "YouTube Dashboard Vision" (the document title in index.html; before
+the change it said "YouTube Dashboard", because Electron uses the page's <title>).
+It contains the window clamping to the work area (measured in the exe: 1147×464 DIP at 300 % scaling, i.e.
+exactly the work area, was 1147×600 before), the search placeholder "Search categories..." and the export
+format's `version: 1` (export: `version` first in the file; importing version 2 is rejected with a toast,
+importing a file without a version works) on top of the z-index fix for the mobile menu (`#statsPanel`
+`z-index: 40` below 600 px, so the heading and ✕ are not hidden behind the stats bar; verified in the 11:34
+build at 500/380/1264 px) and the grid fix (A2 with `min-height: 2lh`): all channel cards equally wide and
+exactly equally tall (176 px at 901–1264 px, 164 px at 600/500 px, 144 px at 380 px), no overflow at
+380–1264 px (measured via CDP in the 11:34 build, mobile cards scrolled into view so all were rendered).
+Isolated profile in the 11:34 build (same code as the new one; its own `%TEMP%` profile, the user's profile
+untouched): welcome screen, `<< © >> 2026 Peter Wassmuth: All rights reserved!`, 0 categories, 0 channels,
+stats 0/0/0/0, `#recent` = "None", exactly 11 `yt-*` keys with default values (`yt-theme` `"dark"`,
+`yt-accent` `"#ff0000"`, `yt-legacy-migrated` `true`), the same state after `localStorage.clear()` + reload,
+no console errors, "Create your first category" opens an empty `#catName` and Escape closes without creating
+anything, a second launch still gives one window, and `app.asar` has 0 matches for the test channels and
+categories.
+In the new exe (13:24) the title bar (`MainWindowTitle` = "YouTube Dashboard Vision") and the app starting were
+verified; the welcome screen, `h1`, 0 categories/channels, 11 `yt-*` keys and an `app.asar` without test data
+were verified in the 13:08 build, whose code is identical apart from the document title.
+Custom app icon since 2026-11-30: dark rounded plate, red ring with a wedge-shaped notch, off-white play
+triangle and a blue Vision dot. Source `build/icon.svg` -> `build/icon.png` (512x512, no alpha channel) ->
+`win.icon` in package.json. Verified by extracting the 32x32 icon from the built exe.
+The Category field in Add Channel is now a text field (it used to be an empty dropdown on fresh installs):
+type an existing name to reuse the category, or a new one and it is created when the channel is added.
+Verified 12/12 in the browser and 5/5 in the exe.
+It starts empty (welcome screen, 0 categories, 0 channels). All menu items have been walked through in the exe
+(33 checks); the bugs that were found — renaming cut off the first letter, the text size was local per modal
+and disappeared on restart — are fixed and verified in the exe. Zoom works, is stored in `yt-zoom` and is
+restored on the next start (Ctrl+0 = 100 %). Duplicate-name protection now exists for both renaming and new
+categories (categoryKeyFromName). The test data with 42 channels only exists in
+npm run electron:build:test and in dev mode (SHIP_BLANK).
+Clicking a channel now opens it in the user's regular browser (shell.openExternal + deny), verified in the exe.
+The text size is now part of Export/Import and is reset by Reset All (verified in the exe: 20 -> import 22 -> 16).
+Reset All (2026-11-30) is no longer a button that wipes everything: it opens a menu (ResetModal.jsx) with eight
+checkboxes — favorites, recent, theme + accent, notes, channel order, Vision mode, text size and "Categories &
+channels". Nothing is preselected, the primary button is off until something is ticked, "Select all settings"
+never touches the content, and only the content row requires confirmation (with a count). Verified in the
+release build: 0 selected, favorites only, all settings, content + cancelled/OK confirmation, Escape; an empty
+dashboard gives "nothing to delete".
+Avatar placeholder (2026-11-30): a channel without a working image shows a circle with a person symbol
+(inline SVG, 44x44, the theme's text color) on a faint accent tint (color-mix 12 %) (ChannelCard.jsx; CSS in
+components.css, animations.css, vision-mode.css). The card keeps its size and hover zoom/Vision outline follow
+along. Verified in the release build with three custom channels (broken URL, empty img, valid image) and
+reviewed in a screenshot (dark theme and light theme + Vision Mode).
+The copyright line on the welcome screen now has one arrow on each side (<< © >>) instead of three.
+All of the above is now in the exe too (rebuilt 2026-11-30 23:46). The Add Channel preview shows
+"Image could not be loaded" instead of a broken image when the image URL is dead (verified in the browser).
+The zoom text in this brief and in the README has been corrected: the level is stored in `yt-zoom`,
+Ctrl+0 = 100 %.
+Drag feedback is visible now (the class is set on the card, not on the wrapper), verified in the browser and exe.
+The zoom step is +20 % per press (dpr 1 -> 1.2 -> 1.44), verified in the exe.
+The theme button cycles dark -> light -> follow system (🌙/☀️/🖥️) and follows Windows changes live; verified.
+The app's purpose (the vision) is now in AGENTS.md: it has to work for people with color blindness, for low
+vision, for every age, and be free. The regular color choice (🎨 Accent Color) is deliberately free — do not
+lock it; it exists so that a color-blind person can pick a color they can see.
+Accessibility 2026-11-29: the favorite star is a button (Tab + Enter/Space, aria-pressed), the Vision button has
+aria-pressed, channel images have empty alt text, prefers-reduced-motion is respected, and a custom accent color
+with weak contrast produces an advisory line instead of being blocked. Verified 29/29 in the browser and 12/12
+in the exe.
+Untested: reading with a real screen reader (NVDA/Narrator). A visual review in a screenshot has been done for
+the avatar placeholder (2026-11-30), not for the whole app.
+Most recently fixed (2026-11-29): the service worker is now network-first for navigation with the cache name
+`yt-dashboard-v2` (8/8 in the browser; new builds show up immediately, offline still works). The remove button
+has aria-label "Remove <channel name>" and is visible on keyboard focus (9/9). Ordering can be changed without a
+mouse: tab to the ⠿ handle and press the up/down arrow, with an announcement through a hidden status line
+(17/17; 13/13 in the exe).
+Mouse dragging is unchanged in the code but has not been retested with a real mouse since the handle became a
+button.
+Open environment issue: npm run electron:build gives EBUSY on win-unpacked/resources/app.asar when another
+program (VS Code) holds the file — build to a temporary folder and copy the exe, see AGENTS.md.
+Untested: use over a longer period, and whether the text size does not control the dashboard's channel cards.
+Since then I have tested the app manually: [what worked / what broke,
+or "not tested yet"].
 
-Nästa steg: [en sak, t.ex. "fixa att kategoribyte tappar ordning"].
+Next step: [one thing, e.g. "fix that switching category loses the order"].
 
-Regler: Läs AGENTS.md först. Ändra inget utan att förklara exakt vad och varför 
-och få mitt godkännande. Anta ingenting — läs filerna eller fråga. 
-Verifiera med `npm run build`; kör `npm run electron:build` bara om jag ber om en ny release.
+Rules: Read AGENTS.md first. Change nothing without explaining exactly what and why
+and getting my approval. Assume nothing — read the files or ask.
+Verify with `npm run build`; run `npm run electron:build` only if I ask for a new release.
 
-Läs in aktuellt läge från filerna innan du föreslår något.
+Load the current state from the files before you suggest anything.
 ```
 
 ---
 
-## Varianter
+## Variants
 
-- **Samma dag / samma ärende:** använd `freebuff --continue` i projektmappen i stället — då behövs ingen brief alls.
-- **Flera separata ärenden:** en chatt per ärende. Ny chatt = ren kontext, ingen gammal diskussion som drar iväg.
-- **Längre arbetspass:** `/compact` när chatten blivit lång, `/export` innan du stänger.
+- **Same day / same matter:** use `freebuff --continue` in the project folder instead — then no brief is needed at all.
+- **Several separate matters:** one chat per matter. A new chat means clean context, with no old discussion pulling it off track.
+- **Longer sessions:** `/compact` once the chat has grown long, `/export` before you close it.
 
-## Underhåll
+## Maintenance
 
-Uppdatera `Läge`-raden när något beständigt ändras (ny release, ny sökväg). Flytta sådant som gäller
-över tid — regler, kommandon, defekter — till `AGENTS.md` i stället för hit.
+Update the `State` line when something durable changes (a new release, a new path). Move anything that lasts
+over time — rules, commands, defects — into `AGENTS.md` instead of keeping it here.
