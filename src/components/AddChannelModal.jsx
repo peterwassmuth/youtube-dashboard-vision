@@ -129,14 +129,17 @@ export default function AddChannelModal() {
     if (!typed) { setCatError('Please pick a category or type a new name.'); return; }
 
     // A typed name that does not exist yet becomes a category here, so adding a channel never
-    // requires leaving this dialog first.
+    // requires leaving this dialog first. An existing category is matched on its key or its
+    // visible name: built-in keys and titles differ, and a second section with an identical
+    // title would be confusing.
     const key = categoryKeyFromName(typed);
-    if (!allCategories.some(c => c.key === key)) {
+    const existing = allCategories.find(c => c.key === key || categoryKeyFromName(c.name) === key);
+    if (!existing) {
       addCategory({ name: typed, emoji: '', key });
     }
 
     const id = 'custom-' + preview.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    addChannel({ ...preview, id, category: key });
+    addChannel({ ...preview, id, category: existing ? existing.key : key });
     setModalAdd(false);
   };
 

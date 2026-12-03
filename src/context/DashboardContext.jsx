@@ -76,8 +76,13 @@ export function DashboardProvider({ children }) {
     if (target && !target.custom) return 'builtin';
 
     // Two categories sharing a key would list the same channels twice and be impossible to
-    // rename or delete separately, so a clashing name is refused.
-    if (categoriesState.allCategories.some(c => c.key !== oldKey && c.key === newKey)) return 'exists';
+    // rename or delete separately, so a clashing name is refused. The visible name is compared
+    // too, because a built-in category's key and title can differ ("🛸 UFO / Disclosure" is
+    // stored as "ufo disclosure"); a key-only check allowed a second section with an identical
+    // title.
+    if (categoriesState.allCategories.some(c =>
+      c.key !== oldKey && (c.key === newKey || categoryKeyFromName(c.name) === newKey)
+    )) return 'exists';
 
     setCustomCategories(prev => prev.map(c => {
       if (c.key === oldKey) return { ...c, name: cleanName, emoji, key: newKey };

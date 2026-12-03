@@ -18,7 +18,9 @@ export default function NewCategoryModal() {
   const handleCreate = () => {
     if (!name.trim()) { setError('Please enter a category name.'); return; }
     const key = categoryKeyFromName(name);
-    const exists = allCategories.some(c => c.key === key);
+    // Compare the visible name as well: a built-in category's key and title can differ, so a
+    // key-only check let a category with an identical title be created next to it.
+    const exists = allCategories.some(c => c.key === key || categoryKeyFromName(c.name) === key);
     if (exists) { setError('This category already exists!'); return; }
     addCategory({ name: name.trim(), emoji: emoji.trim(), key });
     setModalNewCat(false);
