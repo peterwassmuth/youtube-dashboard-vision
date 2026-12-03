@@ -42,8 +42,8 @@ const SECTIONS = [
   {
     icon: '📋',
     title: 'Manage Categories',
-    description: 'Rename or delete existing categories. Built-in categories can be renamed but not deleted. Custom categories can be both renamed and deleted.',
-    usage: 'Click this button to see all categories. Click Rename to change a name, or Delete to remove a custom category and its channels.'
+    description: 'Rename or delete your own categories. Built-in categories cannot be renamed or deleted, because they ship with the dashboard. Custom categories can be both renamed and deleted.',
+    usage: 'Click this button to see all categories and how many channels each one has. Use Rename on a custom category to change its name, or Delete to remove it together with its channels.'
   },
   {
     icon: '📝',
@@ -131,7 +131,7 @@ export default function UsageModal() {
           <h4 style={{ fontSize }}>⌨️ Keyboard Shortcuts</h4>
           <ul style={{ fontSize }}>
             <li><kbd>Esc</kbd> — Close any open modal/dialog</li>
-            <li><kbd>Ctrl + F</kbd> — Focus the search field (browser shortcut)</li>
+            <li><kbd>Tab</kbd> / <kbd>Shift + Tab</kbd> — Move between buttons, favorite stars, remove buttons and reorder handles; press <kbd>Enter</kbd> or <kbd>Space</kbd> to activate</li>
           </ul>
         </div>
 
