@@ -611,5 +611,8 @@ Inte verifierat:
   `main` med `--force-with-lease`. Verifierat: fjärrens `HEAD` = lokal HEAD, bara `main` finns, upstream
   satt, `git status` = `## main...origin/main`, README-bloben identisk lokalt och på fjärren, platshållaren
   borta.
+- `.gitattributes` (`* text=auto eol=lf`) infördes eftersom `core.autocrlf` bara finns i `.git/config` och
+  inte följer med en klon. Verifierat: renormalisering gav noll ändringar, 50 textfiler `w/lf`, 3 binärer
+  orörda, och en klon med systemets `core.autocrlf=true` checkade ändå ut LF (0 filer med CRLF, rent träd).
 - Inte verifierat: att repot är privat och att `main` är default-gren där (bara ägaren kan se det på GitHub),
   samt att en färsk klon bygger (`git clone` + `npm ci` + `npm run build`).
