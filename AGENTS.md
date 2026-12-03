@@ -375,6 +375,27 @@ No known defects at the moment.
     before. Built into the exe 2026-12-02 13:08; measured there: the window opened at 1147×464 DIP, that is
     exactly the work area.
 
+27. **A category could get the same visible title as a built-in one — fixed 2026-12-03.**
+    The duplicate-name guard (defect 4) compared `key` only, while four built-in categories have keys that differ
+    from their titles: `'🛸 UFO / Disclosure'` is stored as `ufo disclosure`, `'🤖 AI & Technology'` as
+    `ai technology`, `'🔧 Gadgets & More'` as `gadgets and more` and `'💻 IT & Technology'` as `it technology`.
+    Typing the displayed name therefore created a second section with an identical title, and Add Channel put the
+    channel in that new category instead of the built-in one. The checks now also compare
+    `categoryKeyFromName(cat.name)` in `renameCategory` (`src/context/DashboardContext.jsx`), `NewCategoryModal`
+    and `AddChannelModal`; the last one reuses the existing category's key instead of creating a new one.
+    Verified 2026-12-03 in the dev build: "🛸 UFO / Disclosure", "IT & Technology", "Gadgets & More" and
+    "💻 IT & Technology" are refused with "This category already exists!" and create nothing, a genuinely new
+    name is still created, a valid rename still works, and Add Channel typed "🤖 AI & Technology" reuses the
+    built-in category (one section, 10 channels = 9 built-in + 1 added). Verified in the empty product build:
+    "🎵 Music" is refused as a duplicate and no second section appears. **Not verified in Electron.**
+28. **Two instructions in the Usage modal were wrong — fixed 2026-12-03.**
+    "Built-in categories can be renamed but not deleted" contradicted defect 21, where renaming a built-in
+    category is refused, and "Ctrl + F — Focus the search field" described a handler that exists only in the
+    legacy `dashboard.js`: in the React app Ctrl+F opens the browser's own find bar (measured: focus stayed on
+    `BODY`, the search field stayed empty). The text now says built-in categories cannot be renamed or deleted,
+    and the shortcut list documents Tab / Shift + Tab and Enter / Space instead. Verified in the dev build: the
+    new strings render, the Tab line is present and the Ctrl+F line is gone.
+
 ## Expected build warnings (not errors — do not chase them)
 
 - `NOTE: asset not inlined: html5-*.png` — produced by `vite-plugin-singlefile` on every build.
@@ -394,8 +415,32 @@ No known defects at the moment.
 
 ## Verified and unverified
 
-Run 2026-11-28 – 2026-12-02. Electron and the exe were run with an isolated profile (`--user-data-dir` in
+Run 2026-11-28 – 2026-12-03. Electron and the exe were run with an isolated profile (`--user-data-dir` in
 `%TEMP%`); the user's real profile was untouched.
+
+### Full regression, 2026-12-03 (Chrome 158 headless, fresh profile, 133 checks)
+
+- Dev server (42 channels, 10 categories), 42/42: structure and the 11 `yt-*` keys, search (category level),
+  the theme cycle including the stored value, 15 accent swatches, the contrast hint (1.4:1 for Yellow in light
+  mode, none for Blue), Vision Mode (`aria-pressed`, `body.vision-mode`, `#09f`), the favorite star (button,
+  `aria-pressed`, storage, stats, both toast texts) and the Favorites filter, a channel click recording Recent
+  without navigating, keyboard reordering (ArrowDown/Up, status line, focus restored, `yt-channelOrder`), no
+  console errors.
+- Dev server, modals and data flows, 55/55: New Category (empty name, emoji, key), Add Channel (manual fallback
+  with `fetch` stubbed to fail, preview image note, empty category message, reuse of a typed category), Manage
+  Categories (counts, rename, built-in refusal, duplicate refusal, delete with confirmation), Notes (create,
+  edit, delete, title required), the Reset menu (8 rows, nothing preselected, Escape clears, favorites-only
+  reset leaves content), Export (`version` first, all 12 fields), Import (version 2 refused, invalid JSON,
+  valid file applied and persisted), layout at 360–1920 px (no horizontal overflow, 1/4 columns, menu toggle),
+  `prefers-reduced-motion`, and a button/`aria` audit (no `div` with a click handler), no console errors.
+- Empty product build (`vite preview` of `dist`), 24/24: welcome screen and copyright line, 0 categories and
+  channels, 11 `yt-*` keys, first-run button opening New Category, Escape, first category with empty state, the
+  manual Add Channel path, avatar fallback, duplicate `🎵 Music` refused, persistence across reload, theme
+  cycle, Vision accent, Export, and a content reset returning the welcome screen. `dist/index.html` has 0
+  matches for the test channels.
+- Not verified in this pass: Electron-only behaviour (zoom steps, window clamping, external links). `main.cjs`
+  and those paths were not changed and were last measured 2026-12-02. Also still unverified: a real screen
+  reader, a physical 1366×768 panel, and mouse dragging.
 
 Browser (Chrome 158 headless against the dev server, empty profile):
 
