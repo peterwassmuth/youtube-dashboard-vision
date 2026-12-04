@@ -47,6 +47,10 @@ regardless of the task.
   The notes folder holds `github-recovery-codes.txt` — never open, copy or paste that file. The pre-move copy
   has no Git history and older code; do not build from it, because its `package.json` still points at
   `D:/yt-dashboard-release`.
+  One dashboard leftover is still on D: as of 2026-12-04: `D:/yt-dashboard-release-test/win-unpacked/resources/app.asar`
+  (7.7 MB, the rest of that folder is gone). It cannot be deleted while a VS Code process (identified with
+  Restart Manager) keeps a handle on the file; close the tab or the editor and `rm -rf` the folder. Nothing else
+  on D: belongs to the dashboard.
 - Stack: React 19 + Vite 8 → Electron 43, packaged with electron-builder 26 into a portable `.exe`.
 - **Git repository:** `main` tracks `origin` = `https://github.com/peterwassmuth/youtube-dashboard-vision.git`
   (only the owner can confirm the visibility — git does not reveal it). `.gitignore` excludes `node_modules/` and
@@ -799,6 +803,27 @@ Scaling (DPI), maximizing and heavy load, measured 2026-12-02 in the exe above v
   empty (0 categories, 0 cards) and had no console errors in any run.
 - Not verified: a real screen reader (the `aria-*` attributes were checked in the DOM only), Electron/exe (the
   artifact on `D:/yt-dashboard-release` was built 2026-12-02 and does not contain 1.3), and mouse dragging.
+
+### Release build and full workflow in the exe, 2026-12-04 (portable exe, isolated profile)
+
+- Build: `npm run electron:build` exit 0 on 2026-12-04 07:56 → `release/YouTube Dashboard Vision-portable.exe`,
+  93 689 063 bytes, sha256 `a16e431b…`. It replaced the release on F:; the approved 2026-12-02 build in
+  `release/archive/` was not touched.
+- `app.asar` (8 057 500 bytes): 0 matches for Britec09, ThioJoe, ExplainingComputers and LearnLinuxTV, the
+  welcome text is present, 0 references to `html5.png`, and `app-icon.png` is included.
+- Empty start measured via CDP in that exe: welcome screen, 0 categories, 0 cards, the 11 `yt-*` keys, search
+  placeholder "Search categories...", favicon `./app-icon.png`, `--accent-btn` `#e60000`, no console errors and
+  no horizontal scrollbar.
+- Full workflow in the same exe, isolated profile: New Category "Testkategori" through the emoji picker (230
+  options, 😆 chosen, `aria-expanded=true`); Add Channel in manual mode with a dead image URL gave "Image could
+  not be loaded", Add became enabled, and the card landed in the new category with the avatar fallback; the
+  favorite became `aria-pressed="true"` with the label "Remove Test Channel from favorites" and `yt-favs` =
+  `["custom-test-channel-mx8mxwkh"]`; the theme went Dark → Light (`body.light`, `yt-theme="light"`); after a
+  normal restart (0 processes left, same profile) the category, its channel, the favorite and the light theme
+  were still there, the card measured 177 px and there were no console errors.
+- Not verified in this exe: a channel click (that it really opens the external browser), mouse drag-and-drop,
+  import/export, Reset All, how the icon looks, and a real screen reader. The automatic channel fetch failed in
+  the test environment (proxies), so only the manual Add Channel path was exercised.
 
 ## Export format version (1.1, 2026-12-02)
 
