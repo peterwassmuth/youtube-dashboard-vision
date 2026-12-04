@@ -422,6 +422,14 @@ No known defects at the moment.
     (`vite preview` of `dist`, fresh profile): 12/12 — welcome screen, modal opens, all five new strings present,
     the old Search wording gone, five tip rows, Escape closes, no console errors. Not re-measured in Electron;
     the exe on `D:/yt-dashboard-release` predates the change and the test exe does not contain it.
+30. **Cards in the same row had different heights — fixed 2026-12-04.**
+    A grid row is already as tall as its tallest card, but `.channel` sized itself to its own content, so
+    one wrapped name left the other cards in that row shorter and exposed the page background under them.
+    Measured with the 42 real channels: 2 of 16 rows uneven at 901 px/16 px (max 36 px) and at
+    1280 px/28 px (max 64 px). `.channel` now has `height: 100%`, which fills the draggable wrapper; the
+    wrapper is the grid item and already stretches to the row. No page height is added (901/16 stayed
+    4 039 px and 1280/28 stayed 4 813 px) and the wrappers keep `display: block`, so the drag path is
+    untouched. Verified 2026-12-04; see the equal-height subsection below.
 
 ## Expected build warnings (not errors — do not chase them)
 
@@ -485,6 +493,29 @@ Run 2026-11-28 – 2026-12-04. Electron and the exe were run with an isolated pr
   with the proxies held open through CDP `Fetch` measured 12 903 ms, so the real request path hits the same cap.
 - Not verified: a deliberately slow but working proxy (the budget must not cut off a success that is merely
   late), and the exe, which has not been rebuilt and does not contain the change.
+
+### Equal card heights, 2026-12-04 (Chrome 158 headless, dev build and `vite preview` of the product build)
+
+- 42 real channels, 24 combinations (360–1920 px × 16/20/24/28 px): 0 uneven rows, 0 horizontal overflow,
+  0 names wider than their box. The document height was unchanged at every combination measured before the
+  fix (901/16 4 039 px, 1280/16 3 938 px, 1280/28 4 813 px); at 360 px it was identical with the rule
+  disabled inline (8 826 px both).
+- 200 seeded channels, 45 combinations (360–1920 px × 12/16/20/24/28 px): 0 uneven rows, 0 horizontal
+  overflow, 0 cards past the right edge, 0 names wider than their box. At 1280 px the document height stayed
+  10 302 px at 16 px and 13 493 px at 28 px. The `content-visibility` height drift while scrolling is
+  unchanged (418 px at 16 px, 2 509 px at 28 px).
+- The row with the real 33-character name at 901/16 measures [212, 212, 212, 212] px; at 1280/16 every card is
+  176 px, as before.
+- Keyboard reordering: ArrowDown moved Grant Cameron after Preston Dennett, focus returned to the same handle,
+  the status line said "Moved Grant Cameron to position 2 of 10" and `yt-channelOrder` was written; ArrowUp
+  restored the order. Tab reached the remove button in 17 steps with opacity 1, `:focus-visible` and
+  "Remove Grant Cameron". Hover still scales the card to 1.05 and returns to none; the reorder handle and the
+  remove button stay inside the card.
+- Vision mode: the designed 2 px neutral card border, 0 uneven rows. Cards are 4 px taller (180 vs 176 px)
+  with and without the rule, so that is pre-existing. At 360 px the rule changed no height.
+- `npm run build` passed (265.65 kB, the usual `html5-*.png` note).
+- Not verified: mouse dragging (the wrappers were not touched, but drag was not exercised), the exe (not
+  rebuilt), and a visual review on a screenshot.
 
 Browser (Chrome 158 headless against the dev server, empty profile):
 

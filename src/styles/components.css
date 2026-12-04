@@ -24,6 +24,12 @@
 .channel {
   background: var(--card);
   padding: 15px;
+  /* The draggable wrapper is a grid item, so it already stretches to the row height, but the
+     card sized to its own content. A row with one wrapped name therefore showed cards of
+     different heights (measured 36px at 901px with a real 33-character name). Filling the
+     wrapper makes every card in a row equal; the row was already as tall as its tallest card,
+     so no page height is added. Relies on the grid's default align-items: stretch. */
+  height: 100%;
   border-radius: 12px;
   text-align: center;
   transition: 0.2s;
