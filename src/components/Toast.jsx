@@ -23,7 +23,7 @@ export default function ToastContainer() {
   }, [addToast]);
 
   return (
-    <div className="toast-container">
+    <div className="toast-container" role="status" aria-live="polite">
       {toasts.map(t => (
         <div key={t.id} className="toast">
           <span className="toast-icon">{t.icon}</span>

@@ -31,7 +31,7 @@ export default function ManageCategoriesModal() {
   };
 
   return (
-    <Modal open={modalManageCats} onClose={() => setModalManageCats(false)}>
+    <Modal open={modalManageCats} onClose={() => setModalManageCats(false)} label="Manage Categories">
       <div className="usage-header">
         <h3>📋 Manage Categories</h3>
         <div className="usage-font-controls">

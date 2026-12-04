@@ -131,6 +131,7 @@ user's own `localStorage` or in an import file.
 | `src/hooks/useLocalStorage.js` | The only persistence primitive. Writes the default value on mount and falls back to it when the stored JSON cannot be parsed; what the parsed value contains (type, shape) is not validated. |
 | `src/hooks/useChannels.js` | Channel operations: favorites, watch/recent, remove, add. |
 | `src/hooks/useTheme.js` | `yt-theme` (`dark`/`light`/`system`), `yt-accent`, `yt-vision-mode`. |
+| `src/hooks/useFontSize.js` | `yt-font-size` (12–28, step 2, default 16), shared by all modals and the sidebar; writes `--ui-scale` (`px / 16`) to `<html>`. |
 | `src/data/channels.js` | Test data: default channels and built-in categories, empty in the release build (`SHIP_BLANK`). |
 | `electron/main.cjs` | Loads `../dist/index.html`; `nodeIntegration:false`, `contextIsolation:true`, no preload. |
 | `vite.config.js` | `vite-plugin-singlefile` → everything is inlined into a single `dist/index.html`. |
@@ -431,6 +432,36 @@ No known defects at the moment.
     4 039 px and 1280/28 stayed 4 813 px) and the wrappers keep `display: block`, so the drag path is
     untouched. Verified 2026-12-04; see the equal-height subsection below.
 
+31. **Non-Latin channel names collided, and a duplicate was reported as added — fixed 2026-12-04.**
+    `AddChannelModal` built the id as `'custom-' + name.toLowerCase().replace(/[^a-z0-9]/g, '')`, so
+    `日本語チャンネル` and `한국어 채널` both became `custom-`, and only the first could be added. `addChannel`
+    in `useChannels` also showed `"X" added!` before its duplicate check, so a second attempt looked
+    successful but added nothing. The id is now a readable slug plus `Date.now().toString(36)` (unique even
+    when the slug is empty), and a duplicate is identified by id or URL (trailing slash and case ignored);
+    `addChannel` returns `false`, shows `"X" is already on your dashboard`, leaves the dialog open and does
+    not create an empty category. Verified 2026-12-04: dev build 42 → 43 → 44 cards with two unique ids and
+    the duplicate message at 44 cards; product build (welcome state, seeded category) added
+    `日本語チャンネル` as `custom-channel-mx8b2zoe`, and the duplicate attempt kept the same 4 cards with the
+    dialog open. No console errors.
+32. **A saved channel order was lost when a category was renamed — fixed 2026-12-04.**
+    `renameCategory` moved `customChannels` to the new key but left `yt-channelOrder[oldKey]`, so the
+    arrangement fell back to insertion order after a reload; `deleteCategory` left the same key behind. The
+    order entry now moves with the category and is removed when the category is deleted. Verified 2026-12-04
+    in dev and in the product build: `[Beta, Alpha, Gamma]` stayed that way after a rename and reload (order
+    stored under `renamed`), and deleting the category left `yt-channelOrder` as `{}`.
+33. **Four accessibility gaps — fixed 2026-12-04.**
+    (a) `Toast.jsx` had no live region, so screen readers missed `Invalid backup file`, `Backup is from a
+    newer version` and every confirmation; the container is now `role="status"` with `aria-live="polite"`.
+    (b) `Modal.jsx` rendered `role="dialog" aria-modal="true"` with no accessible name; it now takes a
+    `label` prop used as `aria-label`, and all seven dialogs pass their heading. (c) `#search` had only a
+    placeholder; it now has `aria-label="Search categories"`. (d) the accent swatches in
+    `ColorPickerModal.jsx` did not expose which color was selected; they now have `aria-pressed={isActive}`.
+    Verified 2026-12-04 in the product build: 7/7 dialogs named, toast `role=status`/`aria-live=polite`, the
+    search label present, and exactly one `aria-pressed` swatch (Red → Crimson on click). The dev tab needed
+    the service worker cache cleared first: `yt-dashboard-v2` served the pre-fix modules cache-first on
+    localhost. The exe registers no service worker and the product build inlines all code in `index.html`, so
+    that is a dev-preview effect only.
+
 ## Expected build warnings (not errors — do not chase them)
 
 - `NOTE: asset not inlined: html5-*.png` — produced by `vite-plugin-singlefile` on every build.
@@ -516,6 +547,48 @@ Run 2026-11-28 – 2026-12-04. Electron and the exe were run with an isolated pr
 - `npm run build` passed (265.65 kB, the usual `html5-*.png` note).
 - Not verified: mouse dragging (the wrappers were not touched, but drag was not exercised), the exe (not
   rebuilt), and a visual review on a screenshot.
+
+### Dashboard text size (1.2, 2026-12-04) (Chrome 158 headless, dev build and `vite preview` of the product build)
+
+- `useFontSize.js` sets `--ui-scale` (`stored px / 16`) on `<html>` at module load and on every change, so a
+  saved size applies before the first paint. `:root` declares the 1 fallback in `variables.css`. The dashboard
+  scales channel names, category titles, the Recent bar, the empty-category message, the welcome heading, text
+  and button, and `h1`. The sidebar, stats bar, search field, toasts and modal chrome keep their fixed sizes;
+  modal content already scales through its own inline `fontSize` from the same `yt-font-size`.
+- The controls sit in the sidebar between Vision and Usage: a visible “Text size” label, A− / A / A+ using the
+  existing `.font-btn`, and a hidden `role="status"` line. Bounds are 12/28 with a “Minimum/Maximum text size”
+  announcement instead of a silent no-op; A resets to 16. The buttons are `<button>` elements with `aria-label`
+  and `title`, the group has `role="group"` and `aria-labelledby`. In light mode the sidebar stays dark, so
+  `.sidebar .font-btn` and the label are explicitly white.
+- Mobile uses the existing bases: channel name 15 px, category title 16 px and Recent 14 px; `h1` is 18 px at
+  ≤380 px and 32 px from 381 to 600 px. At 360 px and 28 px text that gives 26.25 / 28 / 24.5 / 31.5 px. The old
+  `h1` rule at ≤380 px was `18px !important` and could not scale; it is now
+  `calc(18px * var(--ui-scale)) !important`. The legal `first-run-copy` line intentionally stays at 11 px.
+- `h1` is scaled on purpose: at 28 px it becomes 56 px (31.5 px at ≤380 px), which keeps the 56 / 42 / 28
+  hierarchy instead of leaving the 32 px title smaller than 42 px category titles. The header grows by 75 px at
+  1280, 93 px at 901 (title wraps to two lines) and 53 px at 360 (two lines), with no overlap with the stats
+  bar and no horizontal scroll.
+- Measured 200 seeded channels plus the 42 test channels (242 cards, 15 categories), 45 combinations
+  (360–1920 px × 12/16/20/24/28 px): 0 uneven rows, 0 horizontal overflow, 0 cards past the right edge, 0 names
+  wider than their box, 0 `h1`/stats overlaps, 0 category-title overflows.
+- Controls, 15/15: at 16 px `--ui-scale` is 1 and h1/name are 32/16; A+ gives 18 px / 1.125 / h1 36, all three
+  buttons have their labels and titles, the status is `role="status"` + `.sr-only`; 28 and 12 are enforced with
+  their messages; A returns to 16; a real reload at 20 px keeps 20, 1.25 and h1 40.
+- Keyboard and data flows, 10/10: Tab from Vision reaches A−, A and A+ in order with a 3 px `:focus-visible`
+  ring; Space activates A+ (16 → 18); Vision Mode gives the buttons a 3 px border with a white label; the Notes
+  modal's A+ changes the dashboard live (18 → 20, `--ui-scale` 1.25, `yt-font-size` 20); Import of
+  `{version:1, fontSize:24}` applies 24 / 1.5 and shows its toast; Reset with only “Text size” selected returns
+  16 / 1 and closes the modal.
+- Mobile and welcome, 10/10: at 360×600 with 28 px, `h1` is 31.5, there is no horizontal scroll, the menu opens
+  and A−/A/A+ are reachable after scrolling (452–520 px, inside the 600 px viewport); tapping A+ keeps the
+  drawer open (16 → 18 stored, channel name 15 × 1.125 = 16.875); the product build's welcome screen at 28 px
+  has h2 38.5, body/button 26.25, copyright 11, and no overflow at 360, 901 or 1280; at 12 px h2 is 16.5 and
+  body 11.25.
+- `npm run build` passed after the change (267.31 kB; the usual `html5-*.png` note). No console errors in any
+  run.
+- Not verified: a real screen reader (the live region is only checked in the DOM), the built exe/Electron (not
+  rebuilt on purpose), and the appearance on a screenshot. The 45-combination run used the dev build; the empty
+  welcome state was checked against `vite preview` of the product build.
 
 Browser (Chrome 158 headless against the dev server, empty profile):
 
@@ -677,6 +750,26 @@ Scaling (DPI), maximizing and heavy load, measured 2026-12-02 in the exe above v
   no left/right. The order was stored correctly in `yt-channelOrder`. The behavior is kept and is documented here
   (decision 2026-12-02); how it *feels* to sort that way has still not been assessed.
 
+### Channel ids, saved order and accessibility, 2026-12-04 (Chrome 158 headless, dev build and `vite preview` of the product build)
+
+- Channel ids: two adds in the dev build gave `custom-channel-mx8avj4k` and `custom-channel-mx8avszq` (42 →
+  43 → 44 cards) and the duplicate attempt showed `"日本語チャンネル" is already on your dashboard` with the
+  count unchanged and the dialog open. In the product build the same flow added `custom-channel-mx8b2zoe` as
+  the fourth card, and the duplicate attempt changed neither the count nor the stored list.
+- Saved order: `[Alpha, Beta, Gamma]` → `ArrowDown` → `[Beta, Alpha, Gamma]`; after renaming the category and
+  reloading, the order was still `[Beta, Alpha, Gamma]` and `yt-channelOrder` held `renamed` instead of the old
+  key. Deleting the category removed the key as well (`{}`). Measured in both builds.
+- Accessibility: 7/7 dialogs expose the heading as their name (`Reset`, `Add YouTube Channel`, `New Category`,
+  `Manage Categories`, `Notes`, `Accent Color`, `How to Use This Dashboard`); the toast container is
+  `role="status"` with `aria-live="polite"`; `#search` has `aria-label="Search categories"`; exactly one of the
+  15 swatches is `aria-pressed="true"` and the state moves to the clicked color. In the product build the
+  Usage modal also contains the new `Text size (A− / A / A+)` section, and the README no longer says the size
+  applies only to the modals.
+- `npm run build` passed: `dist/index.html` 268.58 kB, the usual `html5-*.png` note. The product build started
+  empty (0 categories, 0 cards) and had no console errors in any run.
+- Not verified: a real screen reader (the `aria-*` attributes were checked in the DOM only), Electron/exe (the
+  artifact on `D:/yt-dashboard-release` was built 2026-12-02 and does not contain 1.3), and mouse dragging.
+
 ## Export format version (1.1, 2026-12-02)
 
 - `exportDashboard` writes `version: 1` (the `EXPORT_VERSION` constant in `src/context/DashboardContext.jsx`) as
@@ -719,7 +812,9 @@ Zoom and text size, verified 2026-11-29 in the built exe:
   the level was restored to 1 as dpr 1.2.
 - Text size: A+ twice in Notes gave 20 px, was stored in `yt-font-size` = 20, applied to the Add Channel modal too
   and survived a reload; A reset it to 16. After a restart 20 px was still there.
-- Limitation: the size applies to the modal contents, not to the dashboard's channel cards or the modal headings.
+- At that time the size applied only to modal contents, not to the dashboard's channel cards or the modal
+  headings. Since 1.2 it also scales the dashboard content (see “Dashboard text size” above); modal headings
+  still keep their own size.
 
 Not verified:
 

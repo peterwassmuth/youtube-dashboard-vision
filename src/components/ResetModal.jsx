@@ -63,7 +63,7 @@ export default function ResetModal() {
     : `Reset selected (${selected.length})`;
 
   return (
-    <Modal open={modalReset} onClose={() => setModalReset(false)}>
+    <Modal open={modalReset} onClose={() => setModalReset(false)} label="Reset">
       <div className="usage-header">
         <h3>🔄 Reset</h3>
         <div className="usage-font-controls">

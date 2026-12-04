@@ -89,6 +89,12 @@ const SECTIONS = [
     description: 'A high-contrast accessibility mode designed for users with color vision deficiency (colorblindness), low vision, or anyone who prefers a clearer interface. When activated, the accent color changes from red to blue (visible for all types of colorblindness), danger buttons get striped patterns instead of relying on red alone, error messages show warning icons and dashed borders, remove buttons become always visible with orange color, and all interactive elements get thicker borders and stronger focus outlines.',
     usage: 'Click "👁 Vision ON" or "👁 Vision OFF" in the sidebar to toggle the mode. The button shows the current state. Works with both dark and light themes. Your preference is saved automatically and included in Export/Import backups.'
   },
+  {
+    icon: '🔤',
+    title: 'Text size (A− / A / A+)',
+    description: 'Changes the size of the dashboard text — the app title, category headings, channel names, the Recent line and the welcome screen — and of the text inside every modal. One saved size is used everywhere and is included in Export/Import.',
+    usage: 'Use A− and A+ in the sidebar between Vision and Usage. A resets the size to 16 px, and at the smallest or largest size the status is announced instead of changing anything. The same buttons also sit at the top of every modal.'
+  },
 ];
 
 export default function UsageModal() {
@@ -96,7 +102,7 @@ export default function UsageModal() {
   const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
 
   return (
-    <Modal open={modalUsage} onClose={() => setModalUsage(false)}>
+    <Modal open={modalUsage} onClose={() => setModalUsage(false)} label="How to Use This Dashboard">
       <div className="usage-header">
         <h3>❓ How to Use This Dashboard</h3>
         <div className="usage-font-controls">
@@ -108,7 +114,8 @@ export default function UsageModal() {
 
       <p className="usage-intro" style={{ fontSize }}>
         Welcome! This guide explains every button and feature in the sidebar.
-        Use the <strong>A− / A / A+</strong> buttons above to adjust text size for better readability.
+        Use the <strong>A− / A / A+</strong> buttons above, or the Text size controls in the sidebar, to
+        adjust text size for better readability.
       </p>
       <div className="vision-info">
         <strong>👁 Accessibility: Vision Mode</strong>

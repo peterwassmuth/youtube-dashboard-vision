@@ -146,17 +146,22 @@ export default function AddChannelModal() {
     // title would be confusing.
     const key = categoryKeyFromName(typed);
     const existing = allCategories.find(c => c.key === key || categoryKeyFromName(c.name) === key);
-    if (!existing) {
-      addCategory({ name: typed, emoji: '', key });
-    }
 
-    const id = 'custom-' + preview.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    addChannel({ ...preview, id, category: existing ? existing.key : key });
+    // The slug is for readability only; the timestamp makes the id unique. Stripping every
+    // non-ASCII character used to turn all Japanese, Korean, Arabic and other non-Latin names
+    // into "custom-", so only the first such channel could ever be added.
+    const slug = preview.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const id = `custom-${slug || 'channel'}-${Date.now().toString(36)}`;
+
+    // Add first: when the channel is already on the dashboard the dialog stays open and no
+    // empty category is left behind.
+    if (!addChannel({ ...preview, id, category: existing ? existing.key : key })) return;
+    if (!existing) addCategory({ name: typed, emoji: '', key });
     setModalAdd(false);
   };
 
   return (
-    <Modal open={modalAdd} onClose={() => setModalAdd(false)}>
+    <Modal open={modalAdd} onClose={() => setModalAdd(false)} label="Add YouTube Channel">
       <div className="usage-header">
         <h3>➕ Add YouTube Channel</h3>
         <div className="usage-font-controls">

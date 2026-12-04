@@ -40,7 +40,7 @@ export default function NotesModal() {
   const sorted = [...notes].sort((a, b) => b.updated - a.updated);
 
   return (
-    <Modal open={modalNotes} onClose={() => setModalNotes(false)}>
+    <Modal open={modalNotes} onClose={() => setModalNotes(false)} label="Notes">
       <div className="usage-header">
         <h3>📝 Notes</h3>
         <div className="usage-font-controls">

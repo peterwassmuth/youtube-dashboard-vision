@@ -3,6 +3,11 @@ import useLocalStorage from './useLocalStorage';
 import { DEFAULT_CHANNELS } from '../data/channels';
 import { showToast } from '../components/Toast';
 
+// Identity for "this channel is already on the dashboard": the id or the URL. URLs are
+// compared without a trailing slash and case-insensitively, because YouTube handles are
+// case-insensitive.
+const normalizeUrl = (url) => (typeof url === 'string' ? url.trim().replace(/\/+$/, '').toLowerCase() : '');
+
 export function useChannels() {
   const [favs, setFavs] = useLocalStorage('yt-favs', []);
   const [recent, setRecent] = useLocalStorage('yt-recent', []);
@@ -46,13 +51,23 @@ export function useChannels() {
   }, [setCustomChannels, setRemovedChannels, setFavs]);
 
   // Add channel
+  // The id is generated at add time (see AddChannelModal), so two different channels whose
+  // names strip to the same slug — every non-Latin name used to become "custom-" — no longer
+  // collide. The URL is the identity, so adding the same channel twice is reported honestly
+  // instead of being dropped after a success toast.
   const addChannel = useCallback((channel) => {
+    const url = normalizeUrl(channel.url);
+    if (customChannels.some(c => c.id === channel.id || (url && normalizeUrl(c.url) === url))) {
+      showToast(`"${channel.name}" is already on your dashboard`, '⚠️');
+      return false;
+    }
     showToast(`"${channel.name}" added!`, '✅');
     setCustomChannels(prev => {
-      if (prev.some(c => c.id === channel.id)) return prev;
+      if (prev.some(c => c.id === channel.id || (url && normalizeUrl(c.url) === url))) return prev;
       return [...prev, channel];
     });
-  }, [setCustomChannels]);
+    return true;
+  }, [customChannels, setCustomChannels]);
 
   return {
     favs, setFavs, recent, setRecent,

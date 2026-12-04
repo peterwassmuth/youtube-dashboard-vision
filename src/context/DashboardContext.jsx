@@ -92,8 +92,15 @@ export function DashboardProvider({ children }) {
       if (ch.category === oldKey) return { ...ch, category: newKey };
       return ch;
     }));
+    // The saved order is keyed by category, so it has to follow the new key. Without this the
+    // user's arrangement silently fell back to insertion order and the old key stayed behind.
+    setChannelOrder(prev => {
+      if (!(oldKey in prev)) return prev;
+      const { [oldKey]: moved, ...rest } = prev;
+      return { ...rest, [newKey]: moved };
+    });
     return 'ok';
-  }, [categoriesState.allCategories, setCustomCategories, setCustomChannels]);
+  }, [categoriesState.allCategories, setCustomCategories, setCustomChannels, setChannelOrder]);
 
   // Cross-domain: delete category
   const deleteCategory = useCallback((cat, count) => {
@@ -104,7 +111,15 @@ export function DashboardProvider({ children }) {
     setCustomChannels(prev => prev.filter(c => c.category !== cat.key));
     setFavs(prev => prev.filter(f => !channelIds.includes(f)));
     setCustomCategories(prev => prev.filter(c => c.key !== cat.key));
-  }, [customChannels, setCustomChannels, setFavs, setCustomCategories]);
+    // Drop the deleted category's saved order instead of leaving a key that a future category
+    // with the same name would inherit.
+    setChannelOrder(prev => {
+      if (!(cat.key in prev)) return prev;
+      const next = { ...prev };
+      delete next[cat.key];
+      return next;
+    });
+  }, [customChannels, setCustomChannels, setFavs, setCustomCategories, setChannelOrder]);
 
   // Drag & drop
   const handleDrop = useCallback((draggedId, targetId, categoryKey) => {

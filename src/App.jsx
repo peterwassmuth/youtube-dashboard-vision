@@ -33,6 +33,7 @@ export default function App() {
           <div className="header-controls">
             <input
               id="search"
+              aria-label="Search categories"
               placeholder="Search categories..."
               value={ctx.searchQuery}
               onChange={(e) => ctx.setSearchQuery(e.target.value)}

@@ -27,7 +27,7 @@ export default function NewCategoryModal() {
   };
 
   return (
-    <Modal open={modalNewCat} onClose={() => setModalNewCat(false)}>
+    <Modal open={modalNewCat} onClose={() => setModalNewCat(false)} label="New Category">
       <div className="usage-header">
         <h3>📋 New Category</h3>
         <div className="usage-font-controls">

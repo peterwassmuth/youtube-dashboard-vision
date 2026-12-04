@@ -35,7 +35,7 @@ export default function ColorPickerModal() {
   const lowContrast = ratio !== null && ratio < MIN_CONTRAST;
 
   return (
-    <Modal open={modalColor} onClose={() => setModalColor(false)}>
+    <Modal open={modalColor} onClose={() => setModalColor(false)} label="Accent Color">
       <div className="usage-header">
         <h3>🎨 Accent Color</h3>
         <div className="usage-font-controls">
@@ -55,6 +55,7 @@ export default function ColorPickerModal() {
               style={{ background: p.color }}
               title={p.name}
               aria-label={'Select ' + p.name + ' accent color'}
+              aria-pressed={isActive}
               onClick={() => setAccentColor(p.color)}
             />
           );
