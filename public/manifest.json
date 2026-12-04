@@ -9,13 +9,7 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./html5.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./html5.png",
+      "src": "./app-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

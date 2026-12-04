@@ -133,10 +133,27 @@ h1 {
   gap: 4px;
 }
 
-/* The sidebar keeps its dark surface in the light theme, so the modal button's
-   var(--text) (near-black there) would be unreadable. */
+/* The sidebar is dark in the dark theme, so the modal button's var(--text) (near-black
+   there) would be unreadable; the light theme has a light sidebar and needs dark labels
+   again (see the body.light rule below). */
 .sidebar .font-btn {
   color: #fff;
+  /* Three full-strength accent outlines were the first thing the eye went to when the app
+     opened. The same colour at 80 % opacity is calmer and still clears the 3:1 non-text
+     contrast requirement (about 3.3:1 against the sidebar); hover, the focus ring and
+     Vision Mode (3px blue) keep their full-strength accent. The width stays 2px because
+     Chromium rounds a 1.5px border down to 1px at 100 % scaling. */
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+/* The light theme gives the sidebar a light surface (#f2f2f2), so white text there would be
+   invisible. The text-size label, the A− / A / A+ letters and the mobile close button switch
+   to the normal dark text colour; the border keeps its accent colour. */
+body.light .text-size-label,
+body.light .sidebar .font-btn,
+body.light .sidebar .close-btn {
+  color: #111;
 }
 
 .nav-import {
@@ -237,6 +254,12 @@ body.light .sidebar-section {
   background: #222;
   border-radius: 10px;
   font-size: calc(16px * var(--ui-scale));
+}
+
+/* The bar keeps its dark strip in the light theme, so its text has to stay light there too.
+   Inheriting --text (#111) on the #222 background measured 1.19:1. */
+body.light #recent {
+  color: #fff;
 }
 
 

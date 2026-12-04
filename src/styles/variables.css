@@ -9,6 +9,11 @@
   --card: #1f1f1f;
   --text: #fff;
   --accent: #ff0000;
+  /* Accent shades written by useTheme.js: a fill that keeps white text readable on primary
+     buttons, and an accent text colour that clears AA on the active page background.
+     Declared here so the first paint has values. */
+  --accent-btn: #d40000;
+  --accent-text: #ff0000;
   /* Written by useFontSize.js as the stored size / 16. Declared here so the dashboard still
      renders at 100 % before the hook runs. */
   --ui-scale: 1;

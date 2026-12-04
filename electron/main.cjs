@@ -18,7 +18,7 @@ function createWindow() {
     minWidth: Math.min(800, workArea.width),
     minHeight: Math.min(600, workArea.height),
     title: 'YouTube Dashboard Vision',
-    icon: path.join(__dirname, '../public/html5.png'),
+    icon: path.join(__dirname, '../public/app-icon.png'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

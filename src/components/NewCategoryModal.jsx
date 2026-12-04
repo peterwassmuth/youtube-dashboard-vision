@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useDashboard, categoryKeyFromName } from '../context/DashboardContext';
 import useFontSize from '../hooks/useFontSize';
 import Modal from './Modal';
+import EmojiPicker from './EmojiPicker';
 
 export default function NewCategoryModal() {
   const { modalNewCat, setModalNewCat, addCategory, allCategories } = useDashboard();
@@ -40,6 +41,7 @@ export default function NewCategoryModal() {
       <input id="catName" type="text" value={name} onChange={(e) => { setName(e.target.value); setError(''); }} placeholder="e.g. Gaming" spellCheck={false} autoComplete="off" style={{ fontSize }} />
       <label htmlFor="catEmoji" style={{ fontSize }}>Emoji (optional)</label>
       <input id="catEmoji" type="text" value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="e.g. 🎮" maxLength={4} spellCheck={false} autoComplete="off" style={{ fontSize }} />
+      <EmojiPicker value={emoji} onSelect={setEmoji} />
       {error && <div className="modal-error show">{error}</div>}
       <div className="modal-buttons">
         <button className="modal-btn modal-btn-secondary" onClick={() => setModalNewCat(false)}>Cancel</button>

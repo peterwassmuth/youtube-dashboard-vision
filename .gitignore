@@ -4,6 +4,12 @@ node_modules/
 # Build output (npm run build -> dist/index.html, inlined by vite-plugin-singlefile)
 dist/
 
+# Packaged Electron output (npm run electron:build -> release/, test -> release-test/,
+# trial builds -> release-verify/). Kept inside the project, out of version control.
+release/
+release-test/
+release-verify/
+
 # OS noise
 .DS_Store
 Thumbs.db

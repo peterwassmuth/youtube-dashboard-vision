@@ -1,6 +1,52 @@
 import { useState, useEffect } from 'react';
 import useLocalStorage from './useLocalStorage';
 
+// The theme uses the accent on top of two different surfaces: filled primary buttons (white
+// text) and accent-coloured text such as the Usage titles. A user-picked accent can be too
+// bright or too dark for either, so each use gets an adjusted shade with the same hue.
+const AA_TEXT = 4.6; // 4.5 plus a small margin for rounding
+
+function parseHex(hex) {
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex).trim());
+  if (!match) return null;
+  let digits = match[1];
+  if (digits.length === 3) digits = digits.split('').map(c => c + c).join('');
+  return [0, 2, 4].map(i => parseInt(digits.slice(i, i + 2), 16));
+}
+
+function toHex(rgb) {
+  return '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+}
+
+function luminance(rgb) {
+  const lin = (c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+
+function contrast(a, b) {
+  const pair = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (pair[0] + 0.05) / (pair[1] + 0.05);
+}
+
+// Mix the accent towards black or white in 5 % steps until it clears AA_TEXT against the
+// surface. Used for filled buttons (surface is white, text is white) and for accent text
+// (surface is the page background of the active theme).
+function adjustAccent(hex, surface, towards) {
+  const rgb = parseHex(hex);
+  const surfaceRgb = parseHex(surface);
+  if (!rgb || !surfaceRgb) return hex;
+  if (contrast(rgb, surfaceRgb) >= AA_TEXT) return hex;
+  const target = towards === 'black' ? [0, 0, 0] : [255, 255, 255];
+  for (let step = 0.05; step <= 1.0001; step += 0.05) {
+    const mixed = rgb.map((v, i) => v * (1 - step) + target[i] * step);
+    if (contrast(mixed, surfaceRgb) >= AA_TEXT) return toHex(mixed);
+  }
+  return towards === 'black' ? '#000000' : '#ffffff';
+}
+
 // Order of the three-state theme button in the header.
 const THEMES = ['dark', 'light', 'system'];
 const THEME_NAMES = { dark: 'Dark', light: 'Light', system: 'Follow system' };
@@ -18,7 +64,15 @@ export function useTheme() {
   // Apply theme & vision mode to DOM
   useEffect(() => {
     const root = document.documentElement;
+    const lightSurface = theme === 'light' || (theme === 'system' && systemPrefersLight);
     root.style.setProperty('--accent', accentColor);
+    // Primary buttons keep white text, so the fill is darkened until white clears AA.
+    root.style.setProperty('--accent-btn', adjustAccent(accentColor, '#ffffff', 'black'));
+    // Accent text sits on the page background; darken it on light, lighten it on dark.
+    root.style.setProperty(
+      '--accent-text',
+      adjustAccent(accentColor, lightSurface ? '#f2f2f2' : '#0f0f0f', lightSurface ? 'black' : 'white')
+    );
 
     if (theme === 'light') {
       document.body.classList.add('light');

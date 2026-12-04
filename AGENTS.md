@@ -39,6 +39,14 @@ regardless of the task.
 
 - Root: `F:/Projects/YouTubeDashboardVision` (Windows, bash/Git Bash). Moved on 2026-12-03 from
   `D:/YouTube Dashboard Vision/react-app`; the move was verified before Git was initialized.
+- Since 2026-12-04 every folder the project needs lives under this root, packaged builds included
+  (`release/` and `release-test/`, both git-ignored). D: is no longer part of the daily workflow.
+- The historical material that was left on D: was **moved, not deleted**, to `F:/Archive/D-disk-2026-12-04/`
+  on 2026-12-04: the pre-move copy (`YouTube Dashboard Vision/react-app-OLD-2026-12-03`, renamed 2026-12-04),
+  the dated backups (`YouTube Dashboard Vision Backup/`) and the notes folder (`GitHub Youtube Dashboard vision/`).
+  The notes folder holds `github-recovery-codes.txt` — never open, copy or paste that file. The pre-move copy
+  has no Git history and older code; do not build from it, because its `package.json` still points at
+  `D:/yt-dashboard-release`.
 - Stack: React 19 + Vite 8 → Electron 43, packaged with electron-builder 26 into a portable `.exe`.
 - **Git repository:** `main` tracks `origin` = `https://github.com/peterwassmuth/youtube-dashboard-vision.git`
   (only the owner can confirm the visibility — git does not reveal it). `.gitignore` excludes `node_modules/` and
@@ -78,8 +86,8 @@ Rules that follow from the vision:
 ```bash
 npm run dev                  # Vite dev server with test data (42 channels)
 npm run build                # vite build -> dist/ (empty dashboard = the product)
-npm run electron:build       # full release -> D:/yt-dashboard-release (empty dashboard)
-npm run electron:build:test  # release with test data -> D:/yt-dashboard-release-test
+npm run electron:build       # full release -> release/ (empty dashboard)
+npm run electron:build:test  # release with test data -> release-test/
 npm run electron:dev         # builds with test data and runs Electron against dist
 ```
 
@@ -92,14 +100,25 @@ unset and `SHIP_BLANK` is false on its own — it does not read `.env.test`; `el
 test list even though `PROD` is set. Never put channels that are meant to ship into the code — they belong in the
 user's own `localStorage` or in an import file.
 
-- Build output: **`D:/yt-dashboard-release/`** (configured in `package.json` → `build.directories.output`, outside
-  the project folder).
-- Artifact: **`D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe`**.
-- Trial builds (verification) are written outside the project:
-  `npx electron-builder --win portable -c.directories.output=<folder outside the project>` — never over the
-  approved release in `D:/yt-dashboard-release/`.
+- Build output: **`release/`** (configured in `package.json` → `build.directories.output`; a relative path, so
+  it resolves to the project root, and git-ignored). The test build goes to **`release-test/`**.
+- Artifact: **`release/YouTube Dashboard Vision-portable.exe`**; the test build is
+  `release-test/YouTube Dashboard Vision Test-portable.exe`. The approved 2026-12-02 build is kept in
+  `release/archive/YouTube Dashboard Vision-portable-2026-12-02.exe` (93 166 386 bytes, sha256 `e6631934…`),
+  moved there on 2026-12-04 when D: was emptied — a release build writes the new exe, never this one.
+- `build.electronDist` = `node_modules/electron/dist`. It is not cosmetic: without it electron-builder unpacks
+  the Electron zip into `<output>/win-unpacked.tmp` and then renames that folder, which fails with
+  `EPERM: operation not permitted, rename …` inside the project folder on F:. Measured 2026-12-04: the same
+  tree renames fine at the drive root (`F:/…`) and every subfolder of it renames fine inside the project —
+  only the staging folder itself is refused, so it is not an ACL, a reparse point, free space or a timing
+  issue. With `electronDist` the already unpacked Electron is copied instead and the build succeeds.
+  Removing the setting brings the `EPERM` back; keep it.
+- Trial builds (verification) go to `release-verify/` inside the project:
+  `npx electron-builder --win portable -c.directories.output=release-verify` — never over the approved
+  release in `release/`.
 - Verification after a change: run at least `npm run build` and confirm that it passes. Run
-  `npm run electron:build` only when a real release is requested — it writes to `D:`.
+  `npm run electron:build` only when a real release is requested — it overwrites the approved release in
+  `release/`.
 
 ## Rules
 
@@ -267,15 +286,18 @@ No known defects at the moment.
 16. **The web version could show an old build — fixed 2026-11-29.**
     `public/sw.js` was cache-first with a fixed cache name `yt-dashboard-v1` and pre-cached `./` + `./index.html`,
     so `npm run preview`/the web version could serve the build that was cached first. Now: `CACHE_NAME =
-    'yt-dashboard-v2'` (activate deletes every other cache, the code is unchanged), `index.html` is no longer
-    pre-cached — only `html5.png` and `manifest.json` — and navigation (`request.mode === 'navigate'`) is
+    'yt-dashboard-v3'` (raised from `v2` on 2026-12-04 when the icons changed; activate deletes every other
+    cache, the code is unchanged), `index.html` is no longer pre-cached — only `app-icon.png` (the YDV icon;
+    `html5.png` before 2026-12-04) and `manifest.json` — and navigation (`request.mode === 'navigate'`) is
     network-first: the response is stored as `./index.html` and used only when the network does not answer. Other
     GETs keep cache-first with runtime caching. No build injection is needed; the cache name is bumped when the
-    strategy changes. The exe is unaffected (`file://` registers no service worker). Verified 8/8 in Chrome 158
-    headless against `vite preview` of the product build: only `yt-dashboard-v2` exists, no `index.html` in the
-    pre-cache, a marker written into `dist/index.html` after the first load showed up immediately on reload and
-    ended up in the cache, and with the network disabled the page rendered from the cache. That an old
-    `yt-dashboard-v1` is cleaned up was not tested separately (the profile was clean).
+    strategy or the precached files change. The exe is unaffected (`file://` registers no service worker).
+    Verified 8/8 on 2026-11-29 in Chrome 158 headless against `vite preview` of the product build: only
+    `yt-dashboard-v2` existed, no `index.html` in the pre-cache, a marker written into `dist/index.html` after the
+    first load showed up immediately on reload and ended up in the cache, and with the network disabled the page
+    rendered from the cache. That an old `yt-dashboard-v1` is cleaned up was not tested separately (the profile
+    was clean). The 2026-12-04 icon change was verified only by inspecting the built `dist/sw.js`
+    (`yt-dashboard-v3`, `./app-icon.png`) and a successful build, not by running the service worker again.
 17. **"Remove channel" was announced as just "×" — fixed 2026-11-29.**
     `src/components/ChannelCard.jsx` had `title` but no `aria-label` on the button. Now
     `aria-label={`Remove ${channel.name}`}` with `title` kept. The button was also `opacity: 0` until the card was
@@ -464,7 +486,10 @@ No known defects at the moment.
 
 ## Expected build warnings (not errors — do not chase them)
 
-- `NOTE: asset not inlined: html5-*.png` — produced by `vite-plugin-singlefile` on every build.
+- **No `asset not inlined` note any more.** Since 2026-12-04 the favicon and apple-touch icon point at the
+  public `app-icon.png`, so `vite-plugin-singlefile` has nothing left to leave un-inlined and the build log
+  should **not** contain `asset not inlined: html5-*.png`. If the note comes back, something in `index.html`
+  still references `html5.png`.
 - No default icon mode any more: `build.win.icon` points to `build/icon.png`, which electron-builder converts.
   The build log should therefore **not** contain `default Electron icon is used` — if it does, the path is wrong.
 - Unsigned exe (no `CSC_*` certificate) → a SmartScreen warning at startup is expected.
@@ -476,13 +501,17 @@ No known defects at the moment.
 - **`EBUSY: resource busy or locked, unlink '…\win-unpacked\resources\app.asar'`** — another process has the file
   open (in this project it has been VS Code). `win-unpacked` is only an intermediate product. Close the folder or
   program holding the file and build again, or build to a temporary folder and copy the exe:
-  `npx electron-builder --win portable -c.directories.output=D:/yt-dashboard-release-tmp`.
+  `npx electron-builder --win portable -c.directories.output=release-verify`.
   The owner can be identified with Windows Restart Manager (RmRegisterResources/RmGetList).
+- **`EPERM … rename '…\win-unpacked.tmp' -> '…\win-unpacked'`** — happens when the output folder is inside the
+  project on F: and `build.electronDist` is missing from `package.json` (see "Build output" above). It is not
+  a locked file and deleting `win-unpacked.tmp` does not help; the setting is the fix.
 
 ## Verified and unverified
 
 Run 2026-11-28 – 2026-12-04. Electron and the exe were run with an isolated profile (`--user-data-dir` in
-`%TEMP%`); the user's real profile was untouched.
+`%TEMP%`). Paths containing `D:` in this section are historical: everything built before 2026-12-04 was written
+to `D:/…`; builds now go to `release/` and `release-test/` inside the project. The user's real profile was untouched.
 
 ### Full regression, 2026-12-03 (Chrome 158 headless, fresh profile, 133 checks)
 
@@ -662,7 +691,8 @@ server, clean `localStorage`), 12/12 in the built exe (isolated profile, one cha
 - The contrast hint: light theme + Yellow (1.4:1) shows the `role="status"` line and `--accent` becomes `#ffcc00`
   (that is, not blocked); Blue gives no line; with Vision Mode on, the line says blue is used instead.
 - No JS errors in the console during the run.
-- The current artifact: `D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe`, rebuilt 2026-12-02 13:24
+- The current artifact: `release/archive/YouTube Dashboard Vision-portable-2026-12-02.exe` (moved off
+  `D:/yt-dashboard-release` on 2026-12-04), rebuilt 2026-12-02 13:24
   with the document title `YouTube Dashboard Vision` in `index.html`, so the title bar shows the product name
   (measured via `MainWindowTitle` in the Windows process list: "YouTube Dashboard Vision"; before the change
   "YouTube Dashboard", because Electron replaces the window's `title` with the page's `<title>` once the document

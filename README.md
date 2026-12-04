@@ -64,17 +64,18 @@ click around in. That is a development aid only — see the next section.
 
 ```bash
 npm run build                # -> dist/ (index.html with app code and CSS inlined, empty dashboard)
-npm run electron:build       # -> D:/yt-dashboard-release/…-portable.exe  (the product, empty)
-npm run electron:build:test  # -> D:/yt-dashboard-release-test/…Test-portable.exe (test data)
+npm run electron:build       # -> release/…-portable.exe  (the product, empty)
+npm run electron:build:test  # -> release-test/…Test-portable.exe (test data)
 ```
 
 **The release build starts empty**: no categories, no channels, just a welcome screen that leads to
 "create your first category". The user builds their own dashboard. The 42 test channels only come along in
 `dev`, `electron:dev` and `electron:build:test`.
 
-The output folders live outside the project and are configured in `package.json`
-(`build.directories.output`). The build is unsigned, so Windows SmartScreen warns the first time the exe is
-started.
+The output folders live inside the project — `release/` and `release-test/`, both git-ignored — and are
+configured in `package.json` (`build.directories.output`). `build.electronDist` is also set there, because
+unpacking the Electron zip into the project folder on F: fails with `EPERM` when the staging folder is renamed.
+The build is unsigned, so Windows SmartScreen warns the first time the exe is started.
 
 If the build stops with `EBUSY … unlink …\win-unpacked\resources\app.asar`, the file is open in another
 program (this has happened with VS Code). `win-unpacked` is only an intermediate product: close the folder or
@@ -94,7 +95,7 @@ Manual checklist after a change:
 2. Add a channel, mark it as a favorite, drag to reorder, switch theme.
 3. Reload the page — the changes should still be there.
 4. `npm run electron:dev` — the same inside the Electron window, plus zoom (Ctrl +/-, stored in `yt-zoom`).
-5. For a release: start the built exe from `D:/yt-dashboard-release/`.
+5. For a release: start the built exe from `release/`.
 
 **Status 2026-11-29:** items 1–5 have been run, including zoom and text size. Browser: startup, defaults,
 switching theme back and forth, favorite persistence. Electron (isolated profile): add channel, drag and drop,
@@ -104,9 +105,11 @@ exits without a new window). Built exe started: 42 channels, 10 categories, no b
 
 Empty release: `npm run build` produced 0 channels, 0 categories and the welcome text; the button opened
 "New Category", the category appeared in Add Channel (now a text field with suggestions — see below), and
-`npm run electron:build:test` built the test version without touching `D:/yt-dashboard-release`.
+`npm run electron:build:test` built the test version without touching the approved release.
 
-The empty exe lives at `D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe` — rebuilt on
+The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`. The approved 2026-12-02 build is
+kept in `release/archive/YouTube Dashboard Vision-portable-2026-12-02.exe`, so the next release build does not
+overwrite the shipped artifact (D: was emptied on 2026-12-04). That build was made on
 2026-12-02 13:24 with the document title `YouTube Dashboard Vision`, so the window title bar shows the
 product name (it used to show "YouTube Dashboard"), the window clamping to the screen's work area
 (1147×464 DIP at 300 % scaling instead of 1147×600), the search placeholder "Search categories..." and the
@@ -211,20 +214,23 @@ src/
   styles/               CSS split by responsibility
 electron/main.cjs       Electron main process, loads dist/index.html
 build/icon.svg          source of the app icon (drawn as SVG)
-build/icon.png          rendered 512x512 without alpha channel, used by electron-builder
+build/icon.png          rendered 512x512 from the SVG, used by electron-builder
 vite.config.js          single-file build
 dashboard.js, styles.css, index_semantic_v1.html   legacy from the vanilla version, not used
 ```
 
 ## Known build warnings
 
-These are expected and harmless: `asset not inlined: html5-*.png`, and the fact that `app.asar` contains
-`node_modules` because of `vite-plugin-singlefile`. The app icon (`build/icon.png`, drawn from
-`build/icon.svg`) is converted by electron-builder into the `.exe` icon.
+The only expected harmless note is that `app.asar` contains `node_modules` because of
+`vite-plugin-singlefile`. The old `asset not inlined: html5-*.png` warning no longer appears: since
+2026-12-04 the favicon and apple-touch icon point at `public/app-icon.png`; if the note returns, something
+in `index.html` still references `html5.png`. The app icon (`build/icon.png`, drawn from `build/icon.svg`)
+is converted by electron-builder into the `.exe` icon, and `public/app-icon.png` supplies the window, PWA
+and apple-touch icons.
 
 Known bugs and rules for changes are in [`AGENTS.md`](./AGENTS.md). The service worker (`public/sw.js`)
 fetches navigation from the network first, so a new build shows up immediately in the web version; it stores
-the latest page and only uses it when the network is unavailable. The cache is called `yt-dashboard-v2` and
+the latest page and only uses it when the network is unavailable. The cache is called `yt-dashboard-v3` and
 older caches are deleted on activation. The exe is unaffected (`file://` registers no service worker). A
 channel image that stopped working (HTTP 403) was fixed on 2026-11-29 by swapping the URL; the same can happen
 again, since the avatars are fetched directly from YouTube.

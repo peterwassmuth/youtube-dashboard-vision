@@ -1,9 +1,9 @@
 // Bump this name whenever the caching strategy or the precached files change. The activate
 // handler deletes every other cache, so the previous build is dropped at once.
-const CACHE_NAME = 'yt-dashboard-v2';
+const CACHE_NAME = 'yt-dashboard-v3';
 const INDEX_URL = './index.html';
 const ASSETS_TO_CACHE = [
-  './html5.png',
+  './app-icon.png',
   './manifest.json'
 ];
 

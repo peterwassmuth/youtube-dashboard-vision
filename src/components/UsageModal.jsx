@@ -37,7 +37,7 @@ const SECTIONS = [
     icon: '📋',
     title: 'New Category',
     description: 'Create a new category to organize your channels. Categories appear as sections on the main page.',
-    usage: 'Click this button, enter a category name (e.g. "Gaming"), optionally add an emoji (e.g. 🎮), and click Create.'
+    usage: 'Click this button, enter a category name (e.g. "Gaming"), optionally pick an emoji from the in-app list (or paste your own), and click Create.'
   },
   {
     icon: '📋',
