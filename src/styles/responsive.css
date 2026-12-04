@@ -73,10 +73,10 @@
   .grid { grid-template-columns: minmax(0, 1fr); }
   .channel { padding: 20px; }
   .channel img { width: 80px; height: 80px; }
-  .channel-name { font-size: 15px; }
+  .channel-name { font-size: calc(15px * var(--ui-scale)); }
   .star { font-size: 24px; padding: 8px; display: inline-block; }
-  .category-title { font-size: 16px; }
-  #recent { font-size: 14px; padding: 12px; }
+  .category-title { font-size: calc(16px * var(--ui-scale)); }
+  #recent { font-size: calc(14px * var(--ui-scale)); padding: 12px; }
 }
 
 @media (max-width: 600px) {
@@ -96,7 +96,7 @@
   #statsPanel { gap: 14px; padding: 10px 12px; }
   .stat-box span { font-size: 20px; }
   .stat-box small { font-size: 12px; }
-  h1 { font-size: 18px !important; }
+  h1 { font-size: calc(18px * var(--ui-scale)) !important; }
   .channel { padding: 15px; }
   .channel img { width: 70px; height: 70px; }
 }

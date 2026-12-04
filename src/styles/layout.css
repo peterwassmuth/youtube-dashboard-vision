@@ -42,6 +42,12 @@ body.light .stat-box {
   color: #111;
 }
 
+h1 {
+  /* Explicit base size: it used to come from the browser's default h1 size, which cannot be
+     scaled with the dashboard setting. 32px matches that default at 100 %. */
+  font-size: calc(32px * var(--ui-scale));
+}
+
 /* SIDEBAR */
 .sidebar {
   width: 220px;
@@ -113,6 +119,24 @@ body.light .stat-box {
   margin-top: 10px;
   border-top: 1px solid #333;
   padding-top: 10px;
+}
+
+.text-size-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #fff;
+  opacity: 0.75;
+}
+
+.text-size-controls {
+  display: flex;
+  gap: 4px;
+}
+
+/* The sidebar keeps its dark surface in the light theme, so the modal button's
+   var(--text) (near-black there) would be unreadable. */
+.sidebar .font-btn {
+  color: #fff;
 }
 
 .nav-import {
@@ -212,6 +236,7 @@ body.light .sidebar-section {
   padding: 10px;
   background: #222;
   border-radius: 10px;
+  font-size: calc(16px * var(--ui-scale));
 }
 
 

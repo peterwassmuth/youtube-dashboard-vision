@@ -7,6 +7,8 @@
   border-left: 4px solid var(--accent);
   padding-left: 10px;
   margin: 15px 0;
+  /* Explicit base size: it used to come from the default h2 size, which cannot be scaled. */
+  font-size: calc(24px * var(--ui-scale));
 }
 
 /* GRID */
@@ -80,6 +82,7 @@
 
 .channel-name {
   margin-top: 10px;
+  font-size: calc(16px * var(--ui-scale));
   font-weight: bold;
   color: var(--text);
   /* Long single-word names (ExplainingComputers) have to break inside a narrowed column now that
@@ -199,7 +202,7 @@
   border: 2px dashed rgba(255, 255, 255, 0.15);
   text-align: center;
   opacity: 0.7;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale));
 }
 
 .empty-category p {
@@ -235,13 +238,13 @@
 
 .first-run h2 {
   margin: 0 0 12px;
-  font-size: 22px;
+  font-size: calc(22px * var(--ui-scale));
   color: var(--accent);
 }
 
 .first-run p {
   margin: 0 0 24px;
-  font-size: 15px;
+  font-size: calc(15px * var(--ui-scale));
   line-height: 1.6;
   opacity: 0.8;
   color: var(--text);
@@ -253,7 +256,7 @@
   border: none;
   border-radius: 8px;
   padding: 12px 22px;
-  font-size: 15px;
+  font-size: calc(15px * var(--ui-scale));
   font-weight: bold;
   cursor: pointer;
   transition: opacity 0.2s;
