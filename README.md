@@ -3,6 +3,18 @@
 A personal dashboard for YouTube channels: categories, favorites, recently watched, drag-and-drop ordering,
 themes and Vision Mode. React + Vite in Electron, packaged as a single portable `.exe`.
 
+> [!IMPORTANT]
+> **Some steps belong to your browser, not to this app.**
+> Right-click menus and their options are provided by the browser. They can
+> differ between browsers, versions and settings — "Copy image address" may
+> have a different name, or not be offered at all. That is not an app error.
+> How you copy an image URL depends on your browser. When adding a channel
+> manually, the app simply uses the URL you provide. Try the option under its
+> other name, open the image in a new tab and copy the address from there, or
+> let Add Channel fetch the picture automatically. For the smoothest
+> experience, use the browser in which these steps work for you — and consider
+> making it your default, since channel links open there.
+
 ## Why "Vision"?
 
 The app is built to work for everyone — people with color blindness, people with low vision, young and old —
