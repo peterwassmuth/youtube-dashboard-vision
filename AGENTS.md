@@ -37,23 +37,15 @@ regardless of the task.
 
 ## Project
 
-- Root: `F:/Projects/YouTubeDashboardVision` (Windows, bash/Git Bash). Moved on 2026-12-03 from
-  `D:/YouTube Dashboard Vision/react-app`; the move was verified before Git was initialized.
+- Root: `F:/Projects/YouTubeDashboardVision` (Windows, bash/Git Bash). The project was moved to this root on
+  2026-12-03; the move was verified before Git was initialized.
 - Since 2026-12-04 every folder the project needs lives under this root, packaged builds included
-  (`release/` and `release-test/`, both git-ignored). D: is no longer part of the daily workflow.
-- The historical material that was left on D: was **moved, not deleted**, to `F:/Archive/D-disk-2026-12-04/`
-  on 2026-12-04: the pre-move copy (`YouTube Dashboard Vision/react-app-OLD-2026-12-03`, renamed 2026-12-04),
-  the dated backups (`YouTube Dashboard Vision Backup/`) and the notes folder (`GitHub Youtube Dashboard vision/`).
-  The notes folder holds `github-recovery-codes.txt` — never open, copy or paste that file. The pre-move copy
-  has no Git history and older code; do not build from it, because its `package.json` still points at
-  `D:/yt-dashboard-release`.
-  No build output from the current workflow is left on D: as of 2026-12-04. The last piece was
-  `D:/yt-dashboard-release-test/win-unpacked/resources/app.asar` (8 062 415 bytes): a VS Code process kept a
-  handle on the file (identified with Restart Manager), so it was deleted after the editor was restarted and the
-  folder was verified gone. Older personal copies of the dashboard still sit outside this project on D:
-  (`D:/Audacity1/Dashboard youtube safe/`, `D:/Audacity1/Vision Backup/YouTube Dashboard Vision-portable.exe`,
-  plus `.rtf` notes under `D:/FromCrash/` and `D:/Nya Dokument Från C-Enheten/`). They were not produced by this
-  repository and were deliberately left in place; reviewing them is a separate task, not part of a build cleanup.
+  (`release/` and `release-test/`, both git-ignored). No build output from the current workflow is left outside
+  this root.
+- Older copies, backups and notes from before the move may exist outside this repository, on the owner's own
+  disks. They are personal material: do not build from them, do not move or delete them, and do not open, copy,
+  paste or repeat any credentials, recovery codes or keys found there. Reviewing them is a separate task, not
+  part of a build cleanup.
 - Stack: React 19 + Vite 8 → Electron 43, packaged with electron-builder 26 into a portable `.exe`.
 - **Git repository:** `main` tracks `origin` = `https://github.com/peterwassmuth/youtube-dashboard-vision.git`
   (only the owner can confirm the visibility — git does not reveal it). `.gitignore` excludes `node_modules/` and
@@ -451,7 +443,7 @@ No known defects at the moment.
     line points to ↑/↓ for reordering. Text only — no behaviour changed. Verified in the product build
     (`vite preview` of `dist`, fresh profile): 12/12 — welcome screen, modal opens, all five new strings present,
     the old Search wording gone, five tip rows, Escape closes, no console errors. Not re-measured in Electron;
-    the exe on `D:/yt-dashboard-release` predates the change and the test exe does not contain it.
+    the release built before this change predates it and the test exe does not contain it.
 30. **Cards in the same row had different heights — fixed 2026-12-04.**
     A grid row is already as tall as its tallest card, but `.channel` sized itself to its own content, so
     one wrapped name left the other cards in that row shorter and exposed the page background under them.
@@ -517,8 +509,9 @@ No known defects at the moment.
 ## Verified and unverified
 
 Run 2026-11-28 – 2026-12-04. Electron and the exe were run with an isolated profile (`--user-data-dir` in
-`%TEMP%`). Paths containing `D:` in this section are historical: everything built before 2026-12-04 was written
-to `D:/…`; builds now go to `release/` and `release-test/` inside the project. The user's real profile was untouched.
+`%TEMP%`). Paths in this section that point outside the project are historical: everything built before
+2026-12-04 went to a release folder outside the repository; builds now go to `release/` and `release-test/`
+inside the project. The user's real profile was untouched.
 
 ### Full regression, 2026-12-03 (Chrome 158 headless, fresh profile, 133 checks)
 
@@ -661,11 +654,11 @@ Empty release (the welcome state), verified 2026-11-29 in Chrome against `vite p
   "No channels yet — use ➕ Add Channel to add one!" and the welcome screen disappears.
 - The category appeared in Add Channel (then a dropdown; since 2026-11-29 a text field with suggestions, see fixed
   defect 15).
-- `npm run electron:build:test` (exit 0) writes `… Test-portable.exe` to `D:/yt-dashboard-release-test` with the
-  test data intact (42 channels); `D:/yt-dashboard-release` was left untouched.
+- `npm run electron:build:test` (exit 0) wrote a test exe with the test data intact (42 channels) to the test
+  release folder used at the time; the product release folder was left untouched.
 Empty release as an exe, verified 2026-11-29 by starting it:
 
-- `npm run electron:build` (exit 0) → `D:/yt-dashboard-release/YouTube Dashboard Vision-portable.exe`, rebuilt
+- `npm run electron:build` (exit 0) → the portable exe in the product release folder, rebuilt
   2026-11-29 02:10 with the rename fix: 93 150 231 bytes, sha256 `0624f14d…`. `app.asar` contains 0 channel ids,
   0 category names and the welcome text.
 - Started with an isolated profile (`--user-data-dir` in `%TEMP%`): welcome screen, 0 categories, 0 channels.
@@ -698,8 +691,8 @@ server, clean `localStorage`), 12/12 in the built exe (isolated profile, one cha
 - The contrast hint: light theme + Yellow (1.4:1) shows the `role="status"` line and `--accent` becomes `#ffcc00`
   (that is, not blocked); Blue gives no line; with Vision Mode on, the line says blue is used instead.
 - No JS errors in the console during the run.
-- The current artifact: `release/archive/YouTube Dashboard Vision-portable-2026-12-02.exe` (moved off
-  `D:/yt-dashboard-release` on 2026-12-04), rebuilt 2026-12-02 13:24
+- The current artifact: `release/archive/YouTube Dashboard Vision-portable-2026-12-02.exe` (moved into the
+  repository from the older release folder on 2026-12-04), rebuilt 2026-12-02 13:24
   with the document title `YouTube Dashboard Vision` in `index.html`, so the title bar shows the product name
   (measured via `MainWindowTitle` in the Windows process list: "YouTube Dashboard Vision"; before the change
   "YouTube Dashboard", because Electron replaces the window's `title` with the page's `<title>` once the document
@@ -727,7 +720,7 @@ server, clean `localStorage`), 12/12 in the built exe (isolated profile, one cha
   `min-height: 2lh`) and everything from 2026-11-30 (defects 23–25, the Reset menu, the avatar placeholder, the
   image error in Add Channel, `<< © >>`, the app icon); 93 166 951 bytes, sha256 `7ae5b7b0…`. The z-order was
   verified in that exe via CDP: at 500 and 380 px the menu 50 > overlay 49 > stats bar 40 with a clickable ✕, at
-  1264 px the stats bar 100 and the menu `top: 86px`. Built to `D:/yt-build-tmp` and copied, because
+  1264 px the stats bar 100 and the menu `top: 86px`. Built to a temporary folder and copied, because
   `npm run electron:build` can fail on `EBUSY` (see Build pitfalls). Measured in the built exe via CDP (dpr 1,
   10 channels, 380–1264 px): all columns equally wide, **all cards 176 px tall** at 901–1264 px,
   `hasHScroll=false` and no element outside the document edge at any width; in the mobile view 164 px on all cards
@@ -805,7 +798,7 @@ Scaling (DPI), maximizing and heavy load, measured 2026-12-02 in the exe above v
 - `npm run build` passed: `dist/index.html` 268.58 kB, the usual `html5-*.png` note. The product build started
   empty (0 categories, 0 cards) and had no console errors in any run.
 - Not verified: a real screen reader (the `aria-*` attributes were checked in the DOM only), Electron/exe (the
-  artifact on `D:/yt-dashboard-release` was built 2026-12-02 and does not contain 1.3), and mouse dragging.
+  release artifact from 2026-12-02 does not contain 1.3), and mouse dragging.
 
 ### Release build and full workflow in the exe, 2026-12-04 (portable exe, isolated profile)
 
@@ -896,8 +889,8 @@ Not verified:
 ## Git and GitHub (2026-12-03)
 
 - The repository was initialized on the new root with `main` as the default branch. `.gitignore` was written before
-  `git init`. Repo-local settings: `core.autocrlf=false` (the system default is `true`), `user.name`/`user.email`
-  = Peter Wassmuth / peter.wassmuth@gmail.com.
+  `git init`. Repo-local settings: `core.autocrlf=false` (the system default is `true`), and `user.name`/
+  `user.email` set to the owner's own details (not repeated in this file).
 - First commit `58495fb6ab21abd4be9875fb68792017d5df091f` ("Initial commit: YouTube Dashboard Vision").
 - The remote contained a README placeholder (`92ee7f2`, 2 lines, 2026-11-25). After approval `main` was pushed
   with `--force-with-lease`. Verified: the remote `HEAD` = local HEAD, only `main` exists, upstream is set,
