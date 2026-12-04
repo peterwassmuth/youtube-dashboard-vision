@@ -47,10 +47,13 @@ regardless of the task.
   The notes folder holds `github-recovery-codes.txt` — never open, copy or paste that file. The pre-move copy
   has no Git history and older code; do not build from it, because its `package.json` still points at
   `D:/yt-dashboard-release`.
-  One dashboard leftover is still on D: as of 2026-12-04: `D:/yt-dashboard-release-test/win-unpacked/resources/app.asar`
-  (7.7 MB, the rest of that folder is gone). It cannot be deleted while a VS Code process (identified with
-  Restart Manager) keeps a handle on the file; close the tab or the editor and `rm -rf` the folder. Nothing else
-  on D: belongs to the dashboard.
+  No build output from the current workflow is left on D: as of 2026-12-04. The last piece was
+  `D:/yt-dashboard-release-test/win-unpacked/resources/app.asar` (8 062 415 bytes): a VS Code process kept a
+  handle on the file (identified with Restart Manager), so it was deleted after the editor was restarted and the
+  folder was verified gone. Older personal copies of the dashboard still sit outside this project on D:
+  (`D:/Audacity1/Dashboard youtube safe/`, `D:/Audacity1/Vision Backup/YouTube Dashboard Vision-portable.exe`,
+  plus `.rtf` notes under `D:/FromCrash/` and `D:/Nya Dokument Från C-Enheten/`). They were not produced by this
+  repository and were deliberately left in place; reviewing them is a separate task, not part of a build cleanup.
 - Stack: React 19 + Vite 8 → Electron 43, packaged with electron-builder 26 into a portable `.exe`.
 - **Git repository:** `main` tracks `origin` = `https://github.com/peterwassmuth/youtube-dashboard-vision.git`
   (only the owner can confirm the visibility — git does not reveal it). `.gitignore` excludes `node_modules/` and
