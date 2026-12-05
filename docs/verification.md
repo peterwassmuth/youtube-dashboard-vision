@@ -16,6 +16,24 @@ Run 2026-11-28 – 2026-12-04. Electron and the exe were run with an isolated pr
 2026-12-04 went to a release folder outside the repository; builds now go to `release/` and `release-test/`
 inside the project. The user's real profile was untouched.
 
+### First release build and first start, 2026-12-05 (v0.1.1, portable exe)
+
+- Version bump to 0.1.1 in `package.json` and the root of `package-lock.json` (commit `5b65ac6`); nothing else
+  in the app changed.
+- `npm run build` exit 0: `dist/index.html` 282.60 kB (85.23 kB gzip), 0 matches for the test channel names.
+- `npx electron-builder --win portable` exit 0 → `release/YouTube Dashboard Vision-portable.exe`,
+  93 689 632 bytes, sha256 `435fd652b3338039d88d49e8c5c542a4a3f01d5284383b264aa5dcd17b57ca5d`. The build log has
+  no "default Electron icon is used" and no errors, so the icon came from `public/app-icon.png`.
+- Version resource read from the exe: ProductName "YouTube Dashboard Vision", ProductVersion and FileVersion
+  `0.1.1`, CompanyName "Peter Wassmuth".
+- `app.asar` (8 061 031 bytes): 0 matches for `Britec09` and one for the welcome text, so the packaged app is
+  the empty release build.
+- First start with an isolated profile (`--user-data-dir` in `%TEMP%`): the window opened, its title bar read
+  "YouTube Dashboard Vision", and the app created its own profile directory there.
+- Not verified: the contents of that window in this build (it was not clicked through; the app code is
+  identical to the 2026-12-04 11:11 build that was), the same exe downloaded from the GitHub release page on
+  another machine, and the SmartScreen behaviour there.
+
 ### Full regression, 2026-12-03 (Chrome 158 headless, fresh profile, 133 checks)
 
 - Dev server (42 channels, 10 categories), 42/42: structure and the 11 `yt-*` keys, search (category level),

@@ -32,23 +32,29 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   and welcome text, `vite preview` answered 200, and only `package.json`/`package-lock.json` changed.
 - Not verified: that the Electron window starts with 43.8.13, and no exe has been packaged with the new versions.
 
-## Versioning (2026-12-03)
+## Versioning (2026-12-03, first release 2026-12-05)
 
-- `package.json` and the root of `package-lock.json` both say `0.1.0` (commit `adc1e31`). The series starts at
-  0.1.0 rather than 1.0.0 because the behaviour is documented but not yet protected by automated regression
-  checks, and accessibility has not been verified with a real screen reader; 1.0.0 is reserved for that state.
+- `package.json` and the root of `package-lock.json` say the same version. The series starts at 0.1.0 rather
+  than 1.0.0 because the behaviour is documented but not yet protected by automated regression checks, and
+  accessibility has not been verified with a real screen reader; 1.0.0 is reserved for that state.
 - The tag `v0.1.0` is annotated: object `0a5e3bf92180dc81aa89f7dd8e874d11704b3f28`, peeling to
   `adc1e31e870e08a57c7b63c6ec1ff6b7e148742f` (the version-bump commit), message "v0.1.0 - infrastructure
-  baseline". It is pushed and identical on the remote (`refs/tags/v0.1.0` = `0a5e3bf…`, `v0.1.0^{}` =
-  `adc1e31…`).
-- No GitHub Release has been created. That is deliberate: it waits until the repository is public or an exe
-  artifact exists whose metadata matches the tag, because a Release without a downloadable artifact saying
-  0.1.0 would describe something nobody can fetch.
+  baseline". It marks the repository infrastructure, not a downloadable build.
+- The tag `v0.1.1` is annotated and points at the commit that carries this section; its message says what the
+  release contains. The version was raised from 0.1.0 in commit `5b65ac6` because the `v0.1.0` tag was already
+  created and pushed 23 commits earlier, before the MIT license, the single app icon and the backup fixes. A
+  released exe must match the source code it is released with, and an existing tag is never moved.
+- `v0.1.1` is the first GitHub Release
+  ([releases/tag/v0.1.1](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.1)): it
+  carries `YouTube Dashboard Vision-portable.exe`, built from the same tree with `electron-builder --win
+  portable`.
+  The notes describe the build (unsigned, starts empty, no Google login) and the measurements behind the
+  verified claims are in [`docs/verification.md`](verification.md).
 - When bumping: change `package.json` and the lockfile root together, commit, then tag that commit with an
   annotated tag whose message says what the milestone contains. Never move an existing tag, and treat pushing
   a tag as the same kind of action as pushing `main` — it needs an explicit instruction.
-- Not verified: that GitHub shows the tag as a Release without manual steps (that needs the web UI or an
-  authenticated `gh`, which is not installed here).
+- Not verified: that a fresh download on another machine runs without the SmartScreen warning (the exe is
+  unsigned), and that the portable exe starts from a path with non-ASCII characters.
 
 ## License (2026-12-05)
 
