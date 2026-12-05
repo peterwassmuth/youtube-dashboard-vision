@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <!-- App icon source. build/icon.png (the .exe icon) and public/app-icon.png (window,
-       PWA and apple-touch icon) are rendered from this file at 512x512.
+  <!-- App icon source. public/app-icon.png is rendered from this file at 512x512 and is
+       the only PNG: it is the .exe icon, the window icon and the PWA/apple-touch icon.
        "YDV" = YouTube Dashboard Vision. The letters carry the meaning, so colour is never
        the only signal. -->
   <rect x="8" y="8" width="496" height="496" rx="108" fill="#ff2d2d" />

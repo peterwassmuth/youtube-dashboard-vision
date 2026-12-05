@@ -39,7 +39,7 @@
     ],
     "win": {
       "target": "portable",
-      "icon": "build/icon.png"
+      "icon": "public/app-icon.png"
     },
     "portable": {
       "artifactName": "${productName}-portable.exe"

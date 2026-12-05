@@ -120,19 +120,19 @@ Empty release: `npm run build` produced 0 channels, 0 categories and the welcome
 "New Category", the category appeared in Add Channel (now a text field with suggestions — see below), and
 `npm run electron:build:test` built the test version without touching the approved release.
 
-The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`. The approved 2026-12-02 build is
-kept in `release/archive/YouTube Dashboard Vision-portable-2026-12-02.exe`, so the next release build does not
-overwrite the shipped artifact (D: was emptied on 2026-12-04). The current exe was built 2026-12-04 11:11 and
-contains the backup routine (dated file names, `yt-last-export`, import protection) and the error boundary with
-the modal focus fix; 93 690 313 bytes, sha256 `41ccfe59…`. The 07:56 build it replaced is kept as
-`release/archive/YouTube Dashboard Vision-portable-2026-12-04.exe` (sha256 `a16e431b…`). That build was made on
-2026-12-02 13:24 with the document title `YouTube Dashboard Vision`, so the window title bar shows the
+The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`, and a release build overwrites it.
+The current exe was built 2026-12-04 11:11 and contains the backup routine (dated file names,
+`yt-last-export`, import protection) and the error boundary with the modal focus fix; 93 690 313 bytes,
+sha256 `41ccfe59…`. The build it replaced was made on 2026-12-02 13:24 with the document title
+`YouTube Dashboard Vision`, so the window title bar shows the
 product name (it used to show "YouTube Dashboard"), the window clamping to the screen's work area
 (1147×464 DIP at 300 % scaling instead of 1147×600), the search placeholder "Search categories..." and the
 export format's `version: 1`, on top of the z-index fix for the mobile menu (the stats bar dims behind the
 open menu instead of covering the heading and ✕), the grid fix (equal card sizes, no overflow), the Reset
 menu, the avatar placeholder, the image error in the Add Channel preview, the `<< © >>` copyright line and
-the app icon; 93 166 386 bytes (sha256 `e6631934…`).
+the app icon; 93 166 386 bytes (sha256 `e6631934…`). The two older exes used to be kept in `release/archive/`;
+that folder was deleted on 2026-12-05, because the owner had no use for them and any build can be recreated with
+`npm run electron:build`.
 Measured in the exe via CDP at 380–1264 px (same CSS in the new build): all columns equally wide, all cards
 176 px tall on desktop (164 px at 600/500 px, 144 px at 380 px), no horizontal scrollbar, no element outside
 the edge. The isolated profile was verified in that exe (2026-12-02 13:08): welcome screen, `h1` "YouTube
@@ -237,8 +237,8 @@ src/
   styles/               CSS split by responsibility
 electron/main.cjs       Electron main process, loads dist/index.html
 public/                 app-icon.png, manifest.json and sw.js, copied into dist/ as they are
-build/icon.svg          source of the app icon (drawn as SVG)
-build/icon.png          rendered 512x512 from the SVG, used by electron-builder
+build/icon.svg          source of the app icon; public/app-icon.png is rendered from it at 512x512
+docs/                   defect history, verification notes and repository notes
 STORY.md                how the app came to be, written by the author
 vite.config.js          single-file build
 ```
@@ -249,10 +249,12 @@ The only expected harmless note is that `app.asar` contains `node_modules` becau
 `vite-plugin-singlefile`. The old `asset not inlined: html5-*.png` warning no longer appears: since
 2026-12-04 the favicon and apple-touch icon point at `public/app-icon.png`, and the unused `html5.png` was
 deleted on 2026-12-05; if the note returns, something in `index.html` references an image that is not in
-`public/`. The app icon (`build/icon.png`, drawn from `build/icon.svg`) is converted by electron-builder into
-the `.exe` icon, and `public/app-icon.png` supplies the window, PWA and apple-touch icons.
+`public/`. There is one app icon PNG, `public/app-icon.png` (drawn from `build/icon.svg`): electron-builder
+converts it into the `.exe` icon, and the same file supplies the window, favicon, PWA and apple-touch icons.
 
-Known bugs and rules for changes are in [`AGENTS.md`](./AGENTS.md). The service worker (`public/sw.js`)
+Known bugs and rules for changes are in [`AGENTS.md`](./AGENTS.md), with the defect history in
+[`docs/defects.md`](./docs/defects.md) and the measurements in [`docs/verification.md`](./docs/verification.md).
+The service worker (`public/sw.js`)
 fetches navigation from the network first, so a new build shows up immediately in the web version; it stores
 the latest page and only uses it when the network is unavailable. The cache is called `yt-dashboard-v3` and
 older caches are deleted on activation. The exe is unaffected (`file://` registers no service worker). A
