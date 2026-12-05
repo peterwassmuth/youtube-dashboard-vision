@@ -1,5 +1,6 @@
 import useFontSize from '../hooks/useFontSize';
 import { useDashboard } from '../context/DashboardContext';
+import { getLastExport, formatLastExport } from '../hooks/lastExport';
 import Modal from './Modal';
 
 const SECTIONS = [
@@ -61,12 +62,12 @@ const SECTIONS = [
     icon: '💾',
     title: 'Export',
     description: 'Downloads a backup file (JSON) of your entire dashboard — including favorites, recent history, notes, channels and categories, channel order, theme, accent color, Vision mode, and text size.',
-    usage: 'Click this button to download a file called "youtube-dashboard-backup.json" to your computer. Keep this file safe!'
+    usage: 'Click this button to download a backup file named with the date, for example "youtube-dashboard-backup-2026-12-04.json", to your computer. Each day gets its own file, so an older backup is not overwritten. Keep these files safe!'
   },
   {
     icon: '📥',
     title: 'Import',
-    description: 'Restores your dashboard from a previously exported backup file. This replaces your current data with the data from the file.',
+    description: 'Restores your dashboard from a previously exported backup file. This replaces your current data with the data from the file. A file that is not a complete backup is refused, and your current data is left exactly as it was.',
     usage: 'Click this button, select a .json backup file from your computer, and your dashboard will be restored. ⚠️ This will overwrite your current data.'
   },
   {
@@ -100,6 +101,8 @@ const SECTIONS = [
 export default function UsageModal() {
   const { modalUsage, setModalUsage } = useDashboard();
   const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+  // Read on every open, so the line is current after an export.
+  const lastBackup = formatLastExport(getLastExport());
 
   return (
     <Modal open={modalUsage} onClose={() => setModalUsage(false)} label="How to Use This Dashboard">
@@ -130,6 +133,13 @@ export default function UsageModal() {
               <span className="usage-title">{s.title}</span>
             </div>
             <p className="usage-desc">{s.description}</p>
+            {s.title === 'Export' && (
+              <p className="usage-backup-status">
+                💾 {lastBackup
+                  ? `Last backup from this app: ${lastBackup}.`
+                  : 'No backup has been exported from this app yet.'}
+              </p>
+            )}
             <p className="usage-how"><strong>How to use:</strong> {s.usage}</p>
           </div>
         ))}

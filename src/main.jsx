@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { DashboardProvider } from './context/DashboardContext'
+import ErrorBoundary from './components/ErrorBoundary'
 import App from './App'
 import migrateLegacyStorage from './migrateLegacyStorage'
 import './App.css'
@@ -10,9 +11,12 @@ migrateLegacyStorage();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <DashboardProvider>
-      <App />
-    </DashboardProvider>
+    {/* Outside the provider on purpose: a failing store or a failing render both end up here. */}
+    <ErrorBoundary>
+      <DashboardProvider>
+        <App />
+      </DashboardProvider>
+    </ErrorBoundary>
   </React.StrictMode>
 )
 

@@ -614,6 +614,16 @@ body.light .usage-how {
   border-top-color: rgba(0, 0, 0, 0.08);
 }
 
+/* Backup status under the Export description. Icon plus text, so the state never depends on
+   the highlight colour alone. */
+.usage-backup-status {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: 0.95em;
+}
+
 .usage-footer {
   margin-top: 16px;
 }

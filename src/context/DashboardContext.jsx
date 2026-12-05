@@ -6,6 +6,7 @@ import { useNotes } from '../hooks/useNotes';
 import { useCategories } from '../hooks/useCategories';
 import { useChannels } from '../hooks/useChannels';
 import { getFontSize, setFontSize as applyFontSize, DEFAULT_FONT_SIZE } from '../hooks/useFontSize';
+import { backupFileName, markExported } from '../hooks/lastExport';
 
 const DashboardContext = createContext(null);
 
@@ -17,6 +18,32 @@ const EMOJI_PREFIX = /^[^\p{L}\p{N}]+/u;
 // still imported as-is; a higher number means the file came from a newer app that may use
 // fields this build would silently drop, so it is refused instead of half-imported.
 export const EXPORT_VERSION = 1;
+
+// A backup replaces working data, so a file that is only partly recognisable is refused before
+// anything is written. Applying field by field used to store whatever passed a shallow check —
+// a channel with no name, for instance — and the dashboard then failed to render that category.
+// A field that is absent is still left untouched (older backups lack some), but a field that is
+// present has to fit; unknown extra fields stay ignored, and the version field covers new ones.
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isStringArray = (value) => Array.isArray(value) && value.every(item => typeof item === 'string');
+const isChannel = (value) => isObject(value) &&
+  typeof value.id === 'string' && typeof value.name === 'string' && typeof value.category === 'string';
+const isCategory = (value) => isObject(value) && typeof value.key === 'string' && typeof value.name === 'string';
+const isNote = (value) => isObject(value) && typeof value.id === 'string';
+const isOrderMap = (value) => isObject(value) && Object.values(value).every(isStringArray);
+
+function isBackupData(data) {
+  const fields = [
+    ['favs', isStringArray],
+    ['recent', isStringArray],
+    ['removedChannels', isStringArray],
+    ['customChannels', (value) => Array.isArray(value) && value.every(isChannel)],
+    ['customCategories', (value) => Array.isArray(value) && value.every(isCategory)],
+    ['notes', (value) => Array.isArray(value) && value.every(isNote)],
+    ['channelOrder', isOrderMap],
+  ];
+  return fields.every(([field, isValid]) => !(field in data) || isValid(data[field]));
+}
 
 export function categoryKeyFromName(name) {
   const stripped = name.replace(EMOJI_PREFIX, '').trim();
@@ -186,15 +213,19 @@ export function DashboardProvider({ children }) {
   }), [categoriesState.allCategories, getOrderedChannels, filter, favs, recent, searchQuery]);
 
   // Export
+  // The file name carries the date, so a new backup does not overwrite the previous one in the
+  // download folder. The time of the export is remembered for the Usage modal.
   const exportDashboard = () => {
+    const exportedAt = new Date();
     const data = { version: EXPORT_VERSION, favs, recent, theme: themeState.theme, accentColor: themeState.accentColor, fontSize: getFontSize(), customChannels, removedChannels, customCategories: categoriesState.customCategories, notes: notesState.notes, channelOrder, visionMode: themeState.visionMode };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'youtube-dashboard-backup.json';
+    a.download = backupFileName(exportedAt);
     a.click();
     URL.revokeObjectURL(url);
+    markExported(exportedAt);
     showToast('Backup downloaded!', '💾');
   };
 
@@ -213,6 +244,12 @@ export function DashboardProvider({ children }) {
         }
         if (typeof data.version === 'number' && data.version > EXPORT_VERSION) {
           showToast('Backup is from a newer version', '⚠️');
+          return;
+        }
+        // Refuse the whole file rather than applying the fields that happen to be valid: a
+        // half-restored dashboard is harder to recover from than an untouched one.
+        if (!isBackupData(data)) {
+          showToast('Backup file is damaged — nothing was changed', '⚠️');
           return;
         }
         if (Array.isArray(data.favs)) setFavs(data.favs);

@@ -275,3 +275,45 @@
   line-height: 1.4;
   opacity: 0.45;
 }
+
+/* ERROR BOUNDARY (render failure) */
+.error-screen {
+  width: 100%;
+  max-width: 620px;
+  margin: 40px auto 0;
+  padding: 40px 28px;
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  text-align: center;
+}
+
+/* The screen is focused so keyboard and screen-reader users land on the message; it holds no
+   controls of its own, so the focus ring is not needed here. */
+.error-screen:focus {
+  outline: none;
+}
+
+.error-screen h2 {
+  margin: 0 0 12px;
+  font-size: calc(22px * var(--ui-scale));
+  color: var(--accent);
+}
+
+.error-screen p {
+  margin: 0 0 20px;
+  font-size: calc(15px * var(--ui-scale));
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.error-screen .error-detail {
+  font-family: Consolas, monospace;
+  font-size: calc(13px * var(--ui-scale));
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  overflow-wrap: anywhere;
+}

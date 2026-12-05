@@ -15,7 +15,13 @@ export default function Modal({ open, onClose, children, label }) {
     document.body.style.overflow = 'hidden';
     const focusFirst = () => {
       if (modalRef.current) {
-        const first = modalRef.current.querySelector(FOCUSABLE);
+        // Start on the field the modal is about. The text-size toolbar is the first focusable
+        // element in the markup, so without this a screen reader announces "Decrease text size"
+        // before the content the modal was opened for.
+        const field = modalRef.current.querySelector(
+          'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select'
+        );
+        const first = field || modalRef.current.querySelector(FOCUSABLE);
         if (first) first.focus();
       }
     };
