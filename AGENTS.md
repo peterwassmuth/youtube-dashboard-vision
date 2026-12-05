@@ -52,8 +52,17 @@ regardless of the task.
   `dist/`; `.env.test` and `build/` are tracked deliberately, because dev mode and the app icon need them.
   There is no CI — `npm run build` is the only machine check.
 - There are no tests, no lint and no typecheck. The only automated check is the build.
-- Files in the root such as `dashboard.js`, `styles.css`, `index_semantic_v1.html`, `html5.png` are **legacy**
-  from the vanilla version. The React app does not use them; do not touch them without an explicit task.
+- The root holds only app inputs (`index.html`, `vite.config.js`, `package.json`, `src/`, `public/`, `build/`,
+  `electron/`, `.env.test`), the three documents (`README.md`, `AGENTS.md`, `STORY.md`) and git-ignored output
+  (`dist/`, `release/`, `node_modules/`, `.freebuff/`). The vanilla-version files `dashboard.js`, `styles.css`
+  and `index_semantic_v1.html`, plus the unused `html5.png`, were deleted on 2026-12-05 in a cleanup: nothing in
+  the React app or the build ever loaded them, and all icons come from `public/app-icon.png`. They are **not
+  lost** — they live in the initial commit `58495fb`, and `git show 58495fb:index_semantic_v1.html` prints
+  one of them. Do not recreate them in the working tree.
+- **Documentation for people:** `README.md` describes the app for its users, `STORY.md` tells how it came to be
+  (the owner's own account, dated December 2026), and this file is the guide for agents. The README repeats a
+  short version of the story under "The story behind it" and links to `STORY.md` on purpose — it is not
+  duplicated text to be tidied away, and the long story should not be cut down.
 
 ## The vision (why the app exists)
 
@@ -150,6 +159,8 @@ user's own `localStorage` or in an import file.
 | `src/hooks/useChannels.js` | Channel operations: favorites, watch/recent, remove, add. |
 | `src/hooks/useTheme.js` | `yt-theme` (`dark`/`light`/`system`), `yt-accent`, `yt-vision-mode`. |
 | `src/hooks/useFontSize.js` | `yt-font-size` (12–28, step 2, default 16), shared by all modals and the sidebar; writes `--ui-scale` (`px / 16`) to `<html>`. |
+| `src/hooks/lastExport.js` | `yt-last-export` (ISO time of the last export), the date-stamped backup file name and its display form. Not part of Export/Import and not touched by Reset All. |
+| `src/components/ErrorBoundary.jsx` | Catches render errors below it, shows a readable screen with the message and a reload button. Wrapped around the provider in `src/main.jsx`. |
 | `src/data/channels.js` | Test data: default channels and built-in categories, empty in the release build (`SHIP_BLANK`). |
 | `electron/main.cjs` | Loads `../dist/index.html`; `nodeIntegration:false`, `contextIsolation:true`, no preload. |
 | `vite.config.js` | `vite-plugin-singlefile` → everything is inlined into a single `dist/index.html`. |
@@ -482,13 +493,50 @@ No known defects at the moment.
     the service worker cache cleared first: `yt-dashboard-v2` served the pre-fix modules cache-first on
     localhost. The exe registers no service worker and the product build inlines all code in `index.html`, so
     that is a dev-preview effect only.
+34. **A render error left a blank window — fixed 2026-12-04.**
+    Nothing in the app caught an exception thrown while rendering, so one unexpected value took the whole
+    window: an imported channel with `name: null` ended at `c.name.toLowerCase()` in `filteredCategories` and
+    the page went empty, with the data still on disk but nothing to click. `src/components/ErrorBoundary.jsx`
+    (a class component with `getDerivedStateFromError` and `componentDidCatch`) now wraps `DashboardProvider` in
+    `src/main.jsx`, so a failing store and a failing render both end up there. The screen has `role="alert"`,
+    the heading "Something went wrong", a line explaining that nothing has been deleted, the error message in
+    `.error-detail` and a reload button; it takes focus when it appears, uses `--bg`/`--text`/`--accent` so
+    theme, accent and text size carry over, and reuses `.first-run-btn` instead of a new button style. The
+    details also go to the console, because the packaged app has nowhere else to read them. Verified
+    2026-12-04 in the product build: a channel with `name: null` in `yt-customChannels` gave the error screen
+    (`role="alert"`, the message, focus on `.error-screen`, 0 cards) and the dashboard came back when the value
+    was corrected. Not verified in Electron.
+35. **The start focus in every modal was the A− button — fixed 2026-12-04.**
+    `Modal.jsx` focused the first focusable element, which is the text-size toolbar at the top of the modal
+    markup. A screen reader therefore announced "Decrease text size" before the content the dialog was opened
+    for, and the actual field took an extra Tab. `focusFirst()` now prefers the first `input`/`textarea`/`select`
+    (checkbox, radio and file excluded) and keeps the old behaviour as a fallback, so dialogs without a field
+    are unchanged. Verified 2026-12-04 in the product build: Add Channel, New Category and Accent Color focus
+    an `INPUT`; Manage Categories and Notes behave as before (their own `autoFocus` still wins). Not verified
+    with a real screen reader and not verified in Electron.
+36. **Backups overwrote each other, and a damaged file was half-imported — fixed 2026-12-04.**
+    Export always wrote `youtube-dashboard-backup.json`, so the newest backup replaced an older one from the
+    day before, and there was no record of when a backup had last been made. Import validated only the type of
+    each field (`Array.isArray`) and applied the fields one at a time, so a file with `customChannels:
+    [{ "name": null }]` stored it and the dashboard then failed to render (see defect 34). Now the file name
+    carries the date (`youtube-dashboard-backup-2026-12-04.json`, from `backupFileName()` in
+    `src/hooks/lastExport.js`; two exports on the same day get a suffix from the browser), the export time is
+    stored in `yt-last-export` by `markExported()`, and the Usage modal shows it under Export (“Last backup from
+    this app: …”, or “No backup has been exported from this app yet.”). Import runs `isBackupData()` before
+    anything is written: `favs`, `recent` and `removedChannels` must be arrays of strings, `customChannels`
+    entries need string `id`/`name`/`category`, `customCategories` entries string `key`/`name`, notes a string
+    `id`, and `channelOrder` an object whose values are string arrays. A field that is absent is still left
+    untouched (older backups lack some), unknown extra fields are ignored, and the version check is unchanged.
+    A file that fails is refused whole with “Backup file is damaged — nothing was changed”. `yt-last-export`
+    is not part of Export/Import and Reset All leaves it alone, because it describes a file on disk rather
+    than the dashboard. Verified 2026-12-04: 21/21, see “Backup routine” below.
 
 ## Expected build warnings (not errors — do not chase them)
 
 - **No `asset not inlined` note any more.** Since 2026-12-04 the favicon and apple-touch icon point at the
   public `app-icon.png`, so `vite-plugin-singlefile` has nothing left to leave un-inlined and the build log
   should **not** contain `asset not inlined: html5-*.png`. If the note comes back, something in `index.html`
-  still references `html5.png`.
+  references an image that no longer sits in `public/` (`html5.png` itself was deleted on 2026-12-05).
 - No default icon mode any more: `build.win.icon` points to `build/icon.png`, which electron-builder converts.
   The build log should therefore **not** contain `default Electron icon is used` — if it does, the path is wrong.
 - Unsigned exe (no `CSC_*` certificate) → a SmartScreen warning at startup is expected.
@@ -736,8 +784,9 @@ server, clean `localStorage`), 12/12 in the built exe (isolated profile, one cha
   `yt-legacy-migrated` `true`, `yt-notes` `[]`, `yt-recent` `[]`, `yt-removedChannels` `[]`, `yt-theme` `"dark"`,
   `yt-vision-mode` `false` (yt-font-size and yt-zoom are created only when used). The same 11 keys and the same
   empty state after `localStorage.clear()` + reload, so no seeding. No JS errors or warnings in the console.
-  "Create your first category" opens `New Category` with an empty `#catName` (the field deliberately has no
-  `autoFocus`); Escape closes without creating anything (0 categories left). Second launch: the second instance
+  "Create your first category" opens `New Category` with an empty `#catName` (the field has no `autoFocus` of
+  its own; `Modal.jsx` puts the start focus on the first text field); Escape closes without creating anything
+  (0 categories left). Second launch: the second instance
   exits 0, same process set, still 1 page on the debug port. `app.asar` (8 020 407 bytes, 2026-12-02 11:33)
   contains 0 matches for the test channels/categories (Britec09, WCT, ThioJoe, ExplainingComputers, LearnLinuxTV,
   Windows computers, Linux computers) and contains the welcome text.
@@ -821,6 +870,43 @@ Scaling (DPI), maximizing and heavy load, measured 2026-12-02 in the exe above v
   import/export, Reset All, how the icon looks, and a real screen reader. The automatic channel fetch failed in
   the test environment (proxies), so only the manual Add Channel path was exercised.
 
+### Release with 1.2 and 1.3 built and measured, 2026-12-04 11:11 (portable exe, isolated profile)
+
+- Build: `npm run electron:build` exit 0 → `release/YouTube Dashboard Vision-portable.exe`, 93 690 313 bytes,
+  sha256 `41ccfe59…`, `app.asar` 8 061 020 bytes. Before the build the 07:56 exe was copied to
+  `release/archive/YouTube Dashboard Vision-portable-2026-12-04.exe` (sha256 `a16e431b…`), so both earlier
+  builds survive next to the new one.
+- `app.asar` contains the new strings ("Backup file is damaged", "No backup has been exported from this app
+  yet", "Last backup from this app", "Something went wrong", "Reload the dashboard",
+  `youtube-dashboard-backup-`, `yt-last-export`) one hit each, and still 0 hits for Britec09, ThioJoe,
+  LearnLinuxTV and "Windows computers".
+- Measured via CDP in the exe (isolated profile in `%TEMP%`): empty start with the `.first-run` welcome screen
+  (“👋 Welcome to YouTube Dashboard Vision” + “📋 Create your first category”), 0 cards, the 11 `yt-*` keys, no
+  console errors. Usage before any export: “💾 No backup has been exported from this app yet.”, and the line
+  appears exactly once.
+- Export: `Page.downloadWillBegin` reported `youtube-dashboard-backup-2026-12-04.json`, and the file was
+  written to the download folder for real (248 bytes) and parsed as 12 keys with `version` first and value 1.
+  `yt-last-export` held `"2026-12-04T10:12:58.353Z"` (JSON-encoded, which is what `getLastExport()` parses),
+  and Usage then read “💾 Last backup from this app: 4 Dec 2026, 11:12.”.
+- Import in the exe: `channelOrder: {"qa": "oops"}` → “Backup file is damaged — nothing was changed” with the
+  stored keys byte-identical; `{"version": 2}` → “Backup is from a newer version”, also unchanged; a valid
+  file **without** `version` → “Dashboard imported!”, 1 card, category “QA Cat”, `--accent` `#0099ff` and
+  `yt-font-size` 18 taken from the file.
+- Error boundary in the exe: a channel with `name: null` in `yt-customChannels` produced the `role="alert"`
+  screen (“Something went wrong … Nothing has been deleted …”), the “↻ Reload the dashboard” button, focus on
+  the screen and 0 cards. The only console entry was the expected
+  `TypeError: Cannot read properties of null (reading 'toLowerCase')`.
+- Accessibility tree (`Accessibility.getFullAXTree`) in the shipped build: 19 interactive nodes on the start
+  page and 26 in the Add Channel dialog, 0 of them without a name. The dialog exposes
+  `aria-label="Add YouTube Channel"` and `aria-modal="true"`, and the start focus sits in
+  `INPUT#addChannelUrl` (the URL field, not the A− button).
+- 51 assertions over three passes; four failed on wrong test assumptions — a `.welcome` selector that does not
+  exist (the class is `.first-run`), a download event listened for on the browser session instead of the page,
+  a Node `fs.existsSync` against a `/tmp` path, and `Date.parse` on the raw JSON-encoded `yt-last-export`. Each
+  was re-measured correctly and no app behaviour was at fault.
+- Not verified: a real screen reader (still only the AX tree), how the new Usage line and the error screen look
+  on screen, and a channel click opening the external browser.
+
 ## Export format version (1.1, 2026-12-02)
 
 - `exportDashboard` writes `version: 1` (the `EXPORT_VERSION` constant in `src/context/DashboardContext.jsx`) as
@@ -831,6 +917,44 @@ Scaling (DPI), maximizing and heavy load, measured 2026-12-02 in the exe above v
 - There is no automatic migration; the field is the foundation for adding one when the format changes next time.
   Built into the exe 2026-12-02 13:08; the export from there has `version` as the first key with the value 1, and
   an import file with version 2 is rejected.
+
+## Backup routine (1.2, 2026-12-04)
+
+- **File name:** `youtube-dashboard-backup-YYYY-MM-DD.json` (`backupFileName()` in
+  `src/hooks/lastExport.js`, local date). A new export therefore cannot overwrite yesterday's backup; the
+  browser adds `(1)` when the same day is exported twice. `version` is still the first key and still `1` — the
+  format itself did not change.
+- **Last backup:** the export writes `yt-last-export` (ISO string, via `markExported()`), and `UsageModal`
+  turns it into a line under Export with `toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })`.
+  A missing or unparsable value shows as “No backup has been exported from this app yet.”, never as an error.
+  The key is deliberately not in the backup file and not cleared by Reset All: importing an old backup on a new
+  machine must not claim that a backup was made here.
+- **Import protection:** `isBackupData()` in `src/context/DashboardContext.jsx` checks the shape of every field
+  that is present before any state is touched (see defect 36). This is what keeps a hand-edited or truncated
+  file from replacing working data with a dashboard that cannot render.
+- Design choice: a dated file name plus a visible date was preferred over a reminder dialog. It protects data
+  (old backups survive) and informs (the Usage modal answers "when did I last back up?") without interrupting
+  anyone, and it needs no dismissal state to maintain.
+
+### Backups, 2026-12-04 (Chrome 158 headless, `vite preview` of the product build, fresh profile, 21/21)
+
+- Usage before any export: “💾 No backup has been exported from this app yet.”; Export text names
+  `youtube-dashboard-backup-2026-12-04.json`; Import text says a refused file leaves the data as it was;
+  Escape closes the dialog.
+- Export: Chrome reported `suggestedFilename: youtube-dashboard-backup-2026-12-04.json` in
+  `Browser.downloadWillBegin`; the blob behind it parsed as 12 keys with `version` first and value `1`
+  (`version, favs, recent, theme, accentColor, fontSize, customChannels, removedChannels, customCategories,
+  notes, channelOrder, visionMode`); `yt-last-export` held an ISO timestamp and the Usage line then read
+  “💾 Last backup from this app: 4 Dec 2026, 10:57.”.
+- Import: a valid file **without** `version` gave “Dashboard imported!”, 1 category “Min Musik” and 1 card;
+  `customChannels: [{"name": null, …}]` and `channelOrder: {"min musik": "…"}` were refused with “Backup file
+  is damaged — nothing was changed” while `yt-customCategories`, `yt-customChannels` and `yt-theme` stayed
+  byte-identical; `version: 2` still gave “Backup is from a newer version”; malformed JSON still gave “Invalid
+  backup file”; no console errors or exceptions in any run.
+- Limitation: headless Chrome announced the download, received all 248 bytes and then cancelled the write to
+  disk itself, so the file was verified by name and blob content rather than by opening it from the download
+  folder. Writing the file for real (desktop Chrome and the exe) was not re-measured in this pass.
+- Not verified in this pass: the exe, Electron's own download path, and how the date line looks visually.
 
 Service worker (defect 16), verified 2026-11-29 in Chrome 158 headless against `vite preview` of the product build,
 clean profile — 8/8:

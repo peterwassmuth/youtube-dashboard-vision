@@ -15,6 +15,19 @@ themes and Vision Mode. React + Vite in Electron, packaged as a single portable 
 > experience, use the browser in which these steps work for you — and consider
 > making it your default, since channel links open there.
 
+## The story behind it
+
+*This is my own account, written in December 2026.*
+
+YouTube Dashboard Vision began with a small annoyance: logging into YouTube just to check whether one of my
+favorite channels had uploaded something new. The thought "what if I build it myself?" had just one problem —
+I can't program. Not at all. Then AI entered the picture, and a hobby project that was never meant for anyone
+but myself started turning into a real application. Six months later, in December 2026, it had a name and a
+purpose: a free dashboard for anyone who watches a lot of YouTube. What I learned along the way was how to
+ask better questions and not give up — that's what AI is for, isn't it?
+
+The longer version: [`STORY.md`](./STORY.md).
+
 ## Why "Vision"?
 
 The app is built to work for everyone — people with color blindness, people with low vision, young and old —
@@ -109,7 +122,10 @@ Empty release: `npm run build` produced 0 channels, 0 categories and the welcome
 
 The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`. The approved 2026-12-02 build is
 kept in `release/archive/YouTube Dashboard Vision-portable-2026-12-02.exe`, so the next release build does not
-overwrite the shipped artifact (D: was emptied on 2026-12-04). That build was made on
+overwrite the shipped artifact (D: was emptied on 2026-12-04). The current exe was built 2026-12-04 11:11 and
+contains the backup routine (dated file names, `yt-last-export`, import protection) and the error boundary with
+the modal focus fix; 93 690 313 bytes, sha256 `41ccfe59…`. The 07:56 build it replaced is kept as
+`release/archive/YouTube Dashboard Vision-portable-2026-12-04.exe` (sha256 `a16e431b…`). That build was made on
 2026-12-02 13:24 with the document title `YouTube Dashboard Vision`, so the window title bar shows the
 product name (it used to show "YouTube Dashboard"), the window clamping to the screen's work area
 (1147×464 DIP at 300 % scaling instead of 1147×600), the search placeholder "Search categories..." and the
@@ -197,10 +213,17 @@ Everything is stored in `localStorage` in the browser/Electron profile. The Reac
 `yt-*`. Data from the old vanilla version (unprefixed keys) is moved once by
 `src/migrateLegacyStorage.js`, which sets the `yt-legacy-migrated` flag once it has run.
 
-The dashboard can be backed up through export/import in the UI. The export contains a version field
-(`version: 1`): older files without the field are imported as before, while a file from a newer version is
-rejected with a message instead of being half-imported. There is still no automatic migration of older
-formats — the version field is the foundation for adding one.
+The dashboard can be backed up through export/import in the UI. Export writes a file named with the date
+(`youtube-dashboard-backup-2026-12-04.json`), so a new backup does not overwrite the previous one in the
+download folder, and it records when the export happened in `yt-last-export`; the Usage modal shows that time
+under Export. The file contains a version field (`version: 1`): older files without the field are imported as
+before, while a file from a newer version is rejected with a message instead of being half-imported. Import
+checks the shape of every field before it changes anything, so a damaged file is refused with "Backup file is
+damaged — nothing was changed" and the current dashboard stays exactly as it was. There is still no automatic
+migration of older formats — the version field is the foundation for adding one.
+
+If rendering fails, an error screen says so instead of leaving a blank window, explains that nothing has been
+deleted, and offers a reload button.
 
 ## Project structure
 
@@ -209,24 +232,25 @@ src/
   main.jsx              entry point, runs the legacy migration before render
   context/              DashboardContext — the app's only store
   components/           ChannelCard, CategorySection, modals
-  hooks/                useLocalStorage, useChannels, useCategories, useTheme, useFontSize, useNotes
+  hooks/                useLocalStorage, useChannels, useCategories, useTheme, useFontSize, useNotes, lastExport
   data/channels.js      default channels and built-in categories
   styles/               CSS split by responsibility
 electron/main.cjs       Electron main process, loads dist/index.html
+public/                 app-icon.png, manifest.json and sw.js, copied into dist/ as they are
 build/icon.svg          source of the app icon (drawn as SVG)
 build/icon.png          rendered 512x512 from the SVG, used by electron-builder
+STORY.md                how the app came to be, written by the author
 vite.config.js          single-file build
-dashboard.js, styles.css, index_semantic_v1.html   legacy from the vanilla version, not used
 ```
 
 ## Known build warnings
 
 The only expected harmless note is that `app.asar` contains `node_modules` because of
 `vite-plugin-singlefile`. The old `asset not inlined: html5-*.png` warning no longer appears: since
-2026-12-04 the favicon and apple-touch icon point at `public/app-icon.png`; if the note returns, something
-in `index.html` still references `html5.png`. The app icon (`build/icon.png`, drawn from `build/icon.svg`)
-is converted by electron-builder into the `.exe` icon, and `public/app-icon.png` supplies the window, PWA
-and apple-touch icons.
+2026-12-04 the favicon and apple-touch icon point at `public/app-icon.png`, and the unused `html5.png` was
+deleted on 2026-12-05; if the note returns, something in `index.html` references an image that is not in
+`public/`. The app icon (`build/icon.png`, drawn from `build/icon.svg`) is converted by electron-builder into
+the `.exe` icon, and `public/app-icon.png` supplies the window, PWA and apple-touch icons.
 
 Known bugs and rules for changes are in [`AGENTS.md`](./AGENTS.md). The service worker (`public/sw.js`)
 fetches navigation from the network first, so a new build shows up immediately in the web version; it stores
