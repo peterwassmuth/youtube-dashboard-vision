@@ -55,8 +55,12 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   hash, shows both commands and mentions the SmartScreen step for the unsigned exe.
 - The release was announced on 2026-12-05 in Discussions → Announcements:
   [discussions/2](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/2).
-- Not verified: how the README and the announcement page look on GitHub in a browser (the API responses were
-  checked, not the rendered pages).
+- Checked as a signed-out visitor on 2026-12-05: both assets downloaded from the release and
+  `sha256sum -c SHA256SUMS.txt` gave `OK`, and the README, the release page and the announcement were viewed
+  rendered in headless Chrome. The `⠿` glyph in the announcement was replaced with "drag handle" after that
+  check, because GitHub's font did not render it.
+- Not verified: that the exe runs on another machine without the SmartScreen warning, and that the portable
+  exe starts from a path with non-ASCII characters (see below).
 - When bumping: change `package.json` and the lockfile root together, commit, then tag that commit with an
   annotated tag whose message says what the milestone contains. Never move an existing tag, and treat pushing
   a tag as the same kind of action as pushing `main` — it needs an explicit instruction.

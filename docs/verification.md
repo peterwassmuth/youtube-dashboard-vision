@@ -31,18 +31,25 @@ inside the project. The user's real profile was untouched.
 - First start with an isolated profile (`--user-data-dir` in `%TEMP%`): the window opened, its title bar read
   "YouTube Dashboard Vision", and the app created its own profile directory there.
 - Release assets: the exe (93 689 632 bytes, asset id 835971370) and `SHA256SUMS.txt` (104 bytes, asset id
-  836002929). An anonymous download of the checksum file returned `HTTP 200` with the same content as the local
-  file, and the hash in it equals both the local exe's `sha256sum` and GitHub's own `digest` for the exe
-  (`sha256:435fd652…`), so the file describes the hosted asset. `sha256sum -c` was not rerun on a freshly
-  downloaded exe; the byte-for-byte comparison of an earlier anonymous download (same asset) was.
+  836002929). Both were downloaded again on 2026-12-05 as a signed-out visitor (no token, no cookies) from
+  `releases/download/v0.1.1/` into an empty folder: `HTTP 200`, 93 689 632 and 104 bytes, and
+  `sha256sum -c SHA256SUMS.txt` printed `YouTube-Dashboard-Vision-portable.exe: OK` (exit 0). The hash also
+  equals the local build's `sha256sum` and GitHub's own `digest` (`sha256:435fd652…`).
 - Announcement: Discussions → Announcements post
   [2](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/2), created through the GraphQL
   `createDiscussion` mutation on 2026-12-05; the API returned its URL and category, and the public page
-  answered `HTTP 200`.
+  answered `HTTP 200`. The first version spelled the card handle with the `⠿` glyph, which GitHub's font
+  substitutes for something else, so the text now says "drag handle"; the served HTML and a new screenshot
+  both show the new wording.
+- Rendered pages, viewed as a signed-out visitor in headless Chrome (1280 px, screenshots): the repository
+  page shows the README with the **Download** heading, the v0.1.1 link, both commands and the hash; the
+  release page shows the notes, the "Latest" badge, `v0.1.1` and the commit, plus "Assets" (the list itself
+  loads lazily and was not expanded in the screenshot — the API lists the two uploads); the announcement
+  renders in Announcements with its title and body. On the release page GitHub notes "1 commit to main since
+  this release", which is the documentation commit `2dce894` made after the tag.
 - Not verified: the contents of that window in this build (it was not clicked through; the app code is
-  identical to the 2026-12-04 11:11 build that was), the same exe downloaded from the GitHub release page on
-  another machine, and the SmartScreen behaviour there. Neither the README's Download section nor the
-  announcement was read in a browser — only the API and the HTTP status were checked.
+  identical to the 2026-12-04 11:11 build that was), the same exe started on another machine, and the
+  SmartScreen behaviour there.
 
 ### Full regression, 2026-12-03 (Chrome 158 headless, fresh profile, 133 checks)
 
