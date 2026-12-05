@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "YouTube Dashboard Vision - A personal channel management dashboard",
   "author": "Peter Wassmuth",
+  "license": "MIT",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {

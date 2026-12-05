@@ -49,3 +49,15 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   a tag as the same kind of action as pushing `main` — it needs an explicit instruction.
 - Not verified: that GitHub shows the tag as a Release without manual steps (that needs the web UI or an
   authenticated `gh`, which is not installed here).
+
+## License (2026-12-05)
+
+- The project is under the MIT License. `LICENSE` holds the standard text with `Copyright (c) 2026 Peter
+  Wassmuth`, and `package.json` declares `"license": "MIT"` to match it. `"private": true` stays: it only stops
+  an accidental `npm publish`, not the license.
+- The welcome screen used to say `<< © >> 2026 Peter Wassmuth: All rights reserved!`, which contradicts a
+  permissive license, so the line now reads `<< © >> 2026 Peter Wassmuth: MIT License`. It is one line in
+  `src/App.jsx`; `docs/verification.md` still quotes the old text, because those measurements were taken with
+  it.
+- Not verified: how GitHub renders the license once the repository is public (the license detection needs the
+  web UI, and the repository is private).

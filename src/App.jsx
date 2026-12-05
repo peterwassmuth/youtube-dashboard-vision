@@ -68,7 +68,7 @@ export default function App() {
             <button className="first-run-btn" onClick={() => ctx.setModalNewCat(true)}>
               📋 Create your first category
             </button>
-            <p className="first-run-copy">&lt;&lt; © &gt;&gt; 2026 Peter Wassmuth: All rights reserved!</p>
+            <p className="first-run-copy">&lt;&lt; © &gt;&gt; 2026 Peter Wassmuth: MIT License</p>
           </div>
         ) : (
           ctx.filteredCategories.map(cat => (

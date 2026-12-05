@@ -260,3 +260,11 @@ the latest page and only uses it when the network is unavailable. The cache is c
 older caches are deleted on activation. The exe is unaffected (`file://` registers no service worker). A
 channel image that stopped working (HTTP 403) was fixed on 2026-11-29 by swapping the URL; the same can happen
 again, since the avatars are fetched directly from YouTube.
+
+## License
+
+MIT, see [`LICENSE`](./LICENSE). You may use, copy, change and redistribute the app, including commercially,
+as long as the copyright notice and the permission notice stay with it. It comes with no warranty.
+
+The license covers the code in this repository. It grants no rights to YouTube's trademarks, to the channel
+avatars or to anything else that is fetched from third parties at runtime.
