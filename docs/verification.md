@@ -30,9 +30,19 @@ inside the project. The user's real profile was untouched.
   the empty release build.
 - First start with an isolated profile (`--user-data-dir` in `%TEMP%`): the window opened, its title bar read
   "YouTube Dashboard Vision", and the app created its own profile directory there.
+- Release assets: the exe (93 689 632 bytes, asset id 835971370) and `SHA256SUMS.txt` (104 bytes, asset id
+  836002929). An anonymous download of the checksum file returned `HTTP 200` with the same content as the local
+  file, and the hash in it equals both the local exe's `sha256sum` and GitHub's own `digest` for the exe
+  (`sha256:435fd652…`), so the file describes the hosted asset. `sha256sum -c` was not rerun on a freshly
+  downloaded exe; the byte-for-byte comparison of an earlier anonymous download (same asset) was.
+- Announcement: Discussions → Announcements post
+  [2](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/2), created through the GraphQL
+  `createDiscussion` mutation on 2026-12-05; the API returned its URL and category, and the public page
+  answered `HTTP 200`.
 - Not verified: the contents of that window in this build (it was not clicked through; the app code is
   identical to the 2026-12-04 11:11 build that was), the same exe downloaded from the GitHub release page on
-  another machine, and the SmartScreen behaviour there.
+  another machine, and the SmartScreen behaviour there. Neither the README's Download section nor the
+  announcement was read in a browser — only the API and the HTTP status were checked.
 
 ### Full regression, 2026-12-03 (Chrome 158 headless, fresh profile, 133 checks)
 

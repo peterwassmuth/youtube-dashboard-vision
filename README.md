@@ -3,6 +3,27 @@
 A personal dashboard for YouTube channels: categories, favorites, recently watched, drag-and-drop ordering,
 themes and Vision Mode. React + Vite in Electron, packaged as a single portable `.exe`.
 
+## Download
+
+**[Latest release: v0.1.1](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.1)**
+— `YouTube-Dashboard-Vision-portable.exe`, Windows, no installation (93.7 MB).
+
+Start it and build your own dashboard: it opens empty, with a welcome screen that leads you to your first
+category. The app never asks for your Google account — channel links open in your regular browser, where you
+are signed in.
+
+The exe is unsigned, so Windows SmartScreen warns the first time it starts: choose **More info → Run anyway**.
+
+To verify the download, compare its SHA-256 with `SHA256SUMS.txt` on the release page:
+
+```bash
+certutil -hashfile "YouTube-Dashboard-Vision-portable.exe" SHA256
+sha256sum -c SHA256SUMS.txt      # Git Bash, with both files in the same folder
+```
+
+SHA-256 for v0.1.1:
+`435fd652b3338039d88d49e8c5c542a4a3f01d5284383b264aa5dcd17b57ca5d`.
+
 > [!IMPORTANT]
 > **Some steps belong to your browser, not to this app.**
 > Right-click menus and their options are provided by the browser. They can
@@ -121,10 +142,11 @@ Empty release: `npm run build` produced 0 channels, 0 categories and the welcome
 `npm run electron:build:test` built the test version without touching the approved release.
 
 The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`, and a release build overwrites it.
-The current exe was built 2026-12-04 11:11 and contains the backup routine (dated file names,
-`yt-last-export`, import protection) and the error boundary with the modal focus fix; 93 690 313 bytes,
-sha256 `41ccfe59…`. The build it replaced was made on 2026-12-02 13:24 with the document title
-`YouTube Dashboard Vision`, so the window title bar shows the
+The current exe is the one released as v0.1.1 on 2026-12-05: 93 689 632 bytes, sha256 `435fd652…` (see
+`docs/verification.md`). Apart from the version number it is the 2026-12-04 11:11 build, which contains the
+backup routine (dated file names, `yt-last-export`, import protection) and the error boundary with the modal
+focus fix; 93 690 313 bytes, sha256 `41ccfe59…`. The build it replaced was made on 2026-12-02 13:24 with the
+document title `YouTube Dashboard Vision`, so the window title bar shows the
 product name (it used to show "YouTube Dashboard"), the window clamping to the screen's work area
 (1147×464 DIP at 300 % scaling instead of 1147×600), the search placeholder "Search categories..." and the
 export format's `version: 1`, on top of the z-index fix for the mobile menu (the stats bar dims behind the

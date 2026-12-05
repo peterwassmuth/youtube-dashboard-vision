@@ -47,9 +47,16 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
 - `v0.1.1` is the first GitHub Release
   ([releases/tag/v0.1.1](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.1)): it
   carries `YouTube Dashboard Vision-portable.exe`, built from the same tree with `electron-builder --win
-  portable`.
-  The notes describe the build (unsigned, starts empty, no Google login) and the measurements behind the
-  verified claims are in [`docs/verification.md`](verification.md).
+  portable`. The notes describe the build (unsigned, starts empty, no Google login), and the measurements
+  behind the verified claims are in [`docs/verification.md`](verification.md).
+- The release carries a second asset, `SHA256SUMS.txt`: one line with the exe's hash and its asset name, so a
+  downloaded file can be checked with `sha256sum -c SHA256SUMS.txt` (Git Bash) or
+  `certutil -hashfile "…" SHA256` (cmd). The README's **Download** section points at the release, states the
+  hash, shows both commands and mentions the SmartScreen step for the unsigned exe.
+- The release was announced on 2026-12-05 in Discussions → Announcements:
+  [discussions/2](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/2).
+- Not verified: how the README and the announcement page look on GitHub in a browser (the API responses were
+  checked, not the rendered pages).
 - When bumping: change `package.json` and the lockfile root together, commit, then tag that commit with an
   annotated tag whose message says what the milestone contains. Never move an existing tag, and treat pushing
   a tag as the same kind of action as pushing `main` — it needs an explicit instruction.
