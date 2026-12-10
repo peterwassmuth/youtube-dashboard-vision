@@ -350,4 +350,132 @@ Rules for agents, the current behaviour and the open defects are in [`AGENTS.md`
     A file that fails is refused whole with “Backup file is damaged — nothing was changed”. `yt-last-export`
     is not part of Export/Import and Reset All leaves it alone, because it describes a file on disk rather
     than the dashboard. Verified 2026-12-04: 21/21, see “Backup routine” in `AGENTS.md`.
+37. **The text-size row and “Usage” were clipped by the bottom of the menu — fixed 2026-12-10.**
+    The whole sidebar was the scroll container (defect 20), so with the default 16 px text in a 1280×800 window
+    the 816 px of menu content ran against 714 px of visible sidebar: the A− / A / A+ row was cut in half at
+    the bottom edge and “❓ Usage” was entirely below it. Both were reachable by scrolling, but nothing showed
+    that more followed and the half-visible buttons looked like a rendering fault. `.sidebar` is now a flex
+    column with `overflow: hidden`: `.sidebar-scroll` holds the items (Home … Vision) and is the only part
+    that scrolls (`flex: 1 1 auto; min-height: 0; overflow-y: auto`), while `.sidebar-footer` holds the
+    text-size controls and Usage and is always visible (`flex: 0 0 auto`). A 18 px fade above the footer
+    (`.sidebar-footer::before`) appears only while the list has items below the visible part; `Sidebar.jsx`
+    sets `.has-more` from `scrollHeight - scrollTop - clientHeight > 1`, re-checked on scroll, on a
+    `ResizeObserver` of the list and on a text-size change. The fade is decorative — the scrollbar remains the
+    real indicator — and takes no clicks (`pointer-events: none`). The mobile drawer uses the same structure;
+    `.sidebar h2 + .nav-item` became `.sidebar-scroll > .nav-item:first-child` in `layout.css` (19.5 px) and
+    `responsive.css` (8 px). No button, label or size changed. Verified 2026-12-10 in Chrome 159 headless
+    against `vite preview` of the product build: at 1280×800 and 1024×700 in five sizes each (12/16/20/24/28
+    px) the footer ends 15 px inside the window, the A−/A/A+ group and Usage are fully visible, `.has-more` is
+    true at the top and false at the bottom (fade 1 → 0), and there is no horizontal overflow; the 380×780
+    drawer at 28 px and the light theme show the same. `npm run build` exit 0, 0 console errors. Also verified
+    in the packaged trial exe (`release-verify/…`, isolated profile, sha256 `1365e28e…`): same geometry at the
+    real window size 1264×761 and at 1280×800 / 1024×700, the drawer, the A+/A buttons writing
+    `yt-font-size` 16 → 20 → 16 without a reload, Usage opening and Escape closing its dialog, and the fade
+    turning off at the end of the list. Measurements are in `docs/verification.md`.
+38. **The menu looked cramped at the largest text size — fixed 2026-12-10.**
+    At 28 px text (A+ six times) the labels grew to 24.5 px while `.nav-item` kept `padding: 10px` and
+    `margin: 8px`, so the label filled 47 % of the button against 36 % at 16 px, and the fixed 220 px menu forced
+    four labels to wrap mid-phrase (“➕ Add Channel”, “📋 New Category”, “📋 Manage Categories”, “🎨 Accent Color”).
+    The wrapped rows were 80 px tall next to 52 px rows, and “👁 Vision OFF” was 84 px because the emoji font's
+    line box is taller than Arial's — the menu read as uneven and squeezed rather than merely larger. The menu now
+    grows with the text: `--sidebar-width` in `src/styles/layout.css` is
+    `clamp(220px, calc(220px + 58.7px * (var(--ui-scale) - 1)), 260px)` and is read by `.sidebar`, `#statsPanel`
+    and `.main`, so the 20 px gap between the columns stays the same. Item padding is
+    `calc(10px * clamp(1, var(--ui-scale), 1.5))`, the vertical margin `calc(8px * clamp(1, var(--ui-scale),
+    1.25))`, and an explicit `line-height: 1.35` gives wrapped labels even leading and removes the emoji font's
+    extra height. Nothing changes at 12–16 px (menu 220 px, item 38.9 px against 39 px before). At 28 px the menu
+    is 260 px, one-line items are 63.1 px, only “📋 New Category” and “📋 Manage Categories” wrap (96.1 px), and
+    “👁 Vision OFF” is 67.1 px (its permanent 2 px border). The content column narrows by 40 px at 28 px, which
+    costs each of the four cards 10 px (235 → 221.3 px at 1280×800); text still wraps and nothing overflows.
+    Verified 2026-12-10 in Chrome 159 headless against `vite preview` of the product build (5 sizes × 2 window
+    sizes, 8 seeded channels: 800/1024/1280 px, light theme, Vision mode, and a live A+ click that changed the
+    menu from 220 to 234.7 px without a reload, 0 console errors) and in the packaged trial exe
+    (`release-verify/…`, isolated profile): 220/260 px at 16/28 px in the real 1264×761 window, 1280×800 and
+    1024×700, the 380×780 drawer, eight cards, no horizontal scroll, footer and its buttons still in view.
+    Measurements are in `docs/verification.md`.
+39. **“Manage Categories” was the one label that still wrapped — fixed 2026-12-10.**
+    Defect 38 made the menu grow with the text, but the longest label gained width faster than the menu did, so
+    “📋 Manage Categories” broke onto two lines already at the first A+ step (18 px: 163.5 px of text in an item
+    with 159.8 px) and was 185 px short of fitting at 28 px (254.3 px of text). It was then the only two-line row
+    in the list — 72.3 px against 48.6 px at 20 px — which is what made that one button look out of balance with
+    its neighbours. Fitting the full label by width alone was rejected: it needs a menu of about 330 px (254 px of
+    text plus 30 px item padding, 15 px scrollbar and 30 px menu padding), which would have taken another ~70 px
+    from the content column at every large size. Two smaller changes were made instead. (1) The visible label is
+    “📋 Manage” — 73.7 px of text at 16 px against 145.3 px before — while `aria-label` and `title` keep the full
+    name, so screen readers, tooltips and the modal title still say “Manage Categories” (WCAG 2.5.3 is satisfied
+    because the visible text is part of the accessible name). (2) `--sidebar-width` in `src/styles/layout.css` grows
+    from `58.7px` to `73.4px` per unit of `--ui-scale` and its cap from 260 px to 280 px, so “📋 New Category” —
+    the next longest label, 195.7 px at 28 px — fits on one line too, which it never did before. The menu stays
+    220 px at 12–16 px and is 275.05 px at 28 px instead of 260 px; `.sidebar`, `#statsPanel` and `.main` read the
+    same variable, so the 20 px gap and the column alignment are unchanged. The mobile drawer now uses
+    `max(260px, min(var(--sidebar-width), calc(100vw - 40px)))`: 260 px at 12–24 px as before, 265.9 px at 26 px
+    and 275.1 px at 28 px, so its labels do not wrap either while the page stays visible behind it.
+    Verified 2026-12-10 in Chrome 159 headless against `vite preview` of the product build: 12 items × 8 text
+    sizes (12–28 px) × 1280×800, 1024×700 and the 380×780 drawer — every label single-line, all items the same
+    height at each size (38.89 px at 16 px, 63.06 px at 28 px; “👁 Vision OFF” 4 px taller from its permanent
+    2 px border, as before), no horizontal scroll, the footer inside the window, `.main` 20 px right of the menu
+    (240 / 295.05 px at 16 / 28 px) and `#statsPanel` starting at the menu width. `npm run build` exit 0, and the portable exe built
+    2026-12-10 11:33 (93 690 949 bytes, sha256 `99bd51b0…`) contains the change and showed the same one-line
+    labels at 28 px with an isolated profile. Not verified: a real screen reader, how the shortened label reads
+    to a user who never opens the tooltip, and how the wider menu looks visually at 26–28 px.
+40. **The dialogs disagreed about their size — fixed 2026-12-10.**
+    Every dialog already used `Modal.jsx` and `.modal`, but the rule was `width: 90%; max-width: 500px` with
+    `max-height: 90vh` and no height, so each dialog shrank to its content: at 1280×800 and 16 px, Manage
+    Categories measured 162 px tall, Notes 248, New Category 349, Accent Color 385 and Add Channel 423 next to
+    Reset's 539 and Usage's 720. At large text sizes the small dialogs grew (Notes' editor 588 px at 28 px), but
+    they still looked like a different window class, and low-vision users got less room exactly
+    where the text was hardest to read. The rule is now one shared size: `width: min(92vw, 640px)`,
+    `max-width: 640px`, `min-height: min(80vh, 600px)`, `max-height: 90vh` and `overflow-y: auto` as before, so
+    content that needs more room still grows and scrolls (Usage stays at 90vh). `.modal` became a flex column
+    and `.modal-buttons` is pinned to the bottom with `margin-top: auto` + `padding-top: 20px`; the inline
+    `marginTop` on the Notes and Usage button rows was removed so the pinning applies. Because `.modal` is now a
+    flex container, `.modal-btn { flex: 1 }` — written for the equal-width button row — stretched Notes'
+    “+ New Note” to a 380 px tall block; the rule is now scoped to `.modal-buttons .modal-btn`. The mobile rule
+    (`width: 95%`, `padding: 20px`, `h3` 17 px) is untouched. Verified 2026-12-10 in Chrome 159 headless against
+    `vite preview` of the product build: eight dialog states (six menus plus both Notes views) are 640×600, top
+    100 / bottom 700, at both 16 and 28 px, with the button row 30 px above the edge; Usage is 640×720 and
+    scrolls; 800×500 and 911×512 at 28 px stay inside the viewport with internal scrolling; the 380×780 drawer
+    is 361×600 with 20 px padding. Screenshots of Manage, Notes and Accent Color confirm the shared size.
+    `npm run build` exit 0. Also packaged and measured in the portable exe built 2026-12-10 12:12
+    (`release/YouTube Dashboard Vision-portable.exe`, 93 690 892 bytes, sha256 `2219bf11…`): the six short
+    dialogs are 640×600 at both 16 and 28 px with the button row 30 px above the edge, Usage is 640×684.9 and
+    scrolls, Escape closes each, and a screenshot of Notes shows the shared frame. Not verified: light theme and
+    Vision Mode on a screenshot, a real screen reader, and console errors in that exe (no listener was installed).
+41. **The dialogs still felt visually undersized — redesigned as one design system, 2026-12-10.**
+    The shared frame from defect 40 fixed the outer box but not the inside: dialog text was still 13–15 px set
+    per element through inline `style={{ fontSize }}` (labels 14, inputs 14, hints 13, `font-btn` 36 px with a
+    14 px glyph, actions 14 px with 10 px padding). So a 720-wide frame would still have looked like a small
+    form, and every A−/A/A+ step had to be repeated in six components (and the Notes editor, the Usage list and
+    the Reset rows each took a slightly different inline value). The dialog layer is now a token system in
+    `src/styles/modals.css`: `.modal` carries `--dlg-space-1…5` (8/12/18/24/32) and `--dlg-pad` (36 px) and one
+    base `font-size: calc(18px * var(--ui-scale))`; every size below it is `em` (heading 1.45, label 0.95 with
+    weight 600, field 1 with min-height 48, hint 0.9, action 1 with min-height 52 and padding 14×22,
+    `cat-action-btn` 0.9 with min-height 38, `reset-detail` 0.85). The inline `fontSize` and the
+    `Math.max(13, fontSize - 3)` guesses are gone from all six dialogs, so one saved text size now scales the
+    whole dialog, including the heading and the A−/A/A+ controls (52 px targets, glyph
+    `clamp(18px, 1.05em, 24px)` so it never outgrows its target). The frame is 720 × 640
+    (`width: min(92vw, 720px)`, `min-height: min(82vh, 640px)`), the header has a hairline under it, and the
+    action bar is pinned to the bottom edge (`position: sticky; bottom: 0`, card background, hairline,
+    `scroll-padding-bottom` so focus is not scrolled behind it) — Reset and Usage no longer push their primary
+    button below the fold. The four inner scroll areas (`notes-list`, `category-manage-list`, `reset-list`,
+    `usage-sections`) lost their own `max-height`, so every dialog has exactly one scrollbar. Seen-but-not-fixed:
+    `UsageModal`'s `h4` used raw `var(--accent)`, which is below AA on the light background; it now uses
+    `var(--accent-text)` like `.usage-title` already did. Verified 2026-12-10 in Chrome 159 headless against
+    `vite preview` of the product build (empty release data): seven dialogs at 16 px are 720×640, base 18 px,
+    heading 26.1 px, label 17.1 px, field 51.2 px tall, action 53.6 px, `font-btn` 52×52 with an 18.9 px glyph,
+    hint 16.2 px, padding 36 px, and the action row's bottom is the frame's bottom edge with the buttons 36 px
+    above it; Reset and Usage are 720×720 (90vh of 800) and scroll with the action row visible (1018 and 5573 px
+    of content), and at max scroll the last row clears the bar (danger row bottom 635.3 vs bar top 643.3). At 28
+    px (`--ui-scale` 1.75) the base is 31.5, heading 45.7, action 65.8 and the glyph caps at 24 inside the same
+    52 px target; at 12 px the base is 13.5 and nothing overflows. 380×780 gives 361×639.6 with 22 px padding and
+    a 22.5 px heading; 800×500 gives 720×450 inside the viewport at both 16 and 28 px. No dialog had a horizontal
+    scrollbar or an element outside the frame at any of those sizes. Focusing the last enabled Reset checkbox
+    scrolls it to 266 px with 112 px of clearance above the pinned bar; Tab through 14 controls left none hidden.
+    Screenshots reviewed: New Category, Add Channel, Notes (list and editor), Accent Color, Manage, Reset (at the
+    top and at max scroll) and Usage in the dark theme, plus Notes in the light theme and with Vision Mode on;
+    the shared header, hairline, spacing and bottom action bar read the same in all of them. `npm run build`
+    exit 0. The redesign is in the portable exe built 2026-12-10 13:03 (`app.asar` has the 720 × 640 frame,
+    `--dlg-pad:36px` and the sticky bar, and the exe starts), but the seven dialogs were not measured in it.
+    Not verified: a real screen reader, the dialog sizes in that exe, how the sticky bar behaves with a very long
+    note title, and the scrollbar look in the exe.
 

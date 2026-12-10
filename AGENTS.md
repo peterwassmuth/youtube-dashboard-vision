@@ -118,9 +118,15 @@ and look like data shipped inside the public exe (this happened on 2026-12-05; s
 
 - Build output: **`release/`** (configured in `package.json` → `build.directories.output`; a relative path, so
   it resolves to the project root, and git-ignored). The test build goes to **`release-test/`**.
-- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — the **v0.1.2 release** built 2026-12-10
-  09:21 (93 691 917 bytes, sha256 `8061404c…`), with the sidebar following the text size and the test-build
-  profile split (see `docs/verification.md`). The exe released as v0.1.1 on 2026-12-05 (93 689 632 bytes,
+- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — built 2026-12-10 13:03 (93 692 039 bytes,
+  sha256 `489c37a5…`) with the unified dialog design system (defect 41: 720 × 640 frame, 18 px `em` type scale,
+  52 px A−/A/A+ targets, sticky action bar) on top of the shared dialog frame (defect 40), the one-line sidebar
+  labels (defects 38–39) and the v0.1.2 code: every dialog opens at the same size with its actions pinned to the
+  bottom, the sidebar follows the text size, “📋 Manage” keeps the full name in `aria-label`/`title`, and the
+  test-build profile split is in place (see `docs/verification.md`). This is **not the approved release yet** —
+  the owner is testing it. The build 12:12 (93 690 892 bytes, sha256 `2219bf11…`) was overwritten by this one,
+  as was the trial build 11:33 (93 690 949 bytes, sha256 `99bd51b0…`). The v0.1.2 release built 09:21 (93 691 917 bytes, sha256 `8061404c…`) was overwritten in place,
+  but the uploaded copy is kept in `release/v0.1.2/`. The exe released as v0.1.1 on 2026-12-05 (93 689 632 bytes,
   sha256 `435fd652…`) is kept beside it as `release/YouTube-Dashboard-Vision-portable.exe`; the two uploaded
   v0.1.2 assets are staged in `release/v0.1.2/` (the exe under that same name plus `SHA256SUMS.txt`), and the
   trial build of the same code is `release/YouTube-Dashboard-Vision-portable-0.1.2-preview.exe`. The test build is
@@ -180,6 +186,31 @@ and look like data shipped inside the public exe (this happened on 2026-12-05; s
 | `electron/main.cjs` | Loads `../dist/index.html`; `nodeIntegration:false`, `contextIsolation:true`, no preload. |
 | `vite.config.js` | `vite-plugin-singlefile` → everything is inlined into a single `dist/index.html`. |
 | `public/sw.js` | PWA cache for the web version: network-first for navigation, cache-first for other GETs. Not used in the exe. |
+
+**Sidebar layout:** `.sidebar` is a flex column, not a single scroll container. `.sidebar-scroll` holds the
+items from Home to Vision and is the only part that scrolls; `.sidebar-footer` holds the text-size controls and
+Usage and is always visible, with a `.has-more` fade above it while items are still hidden below. Do not move
+these two blocks back into the scrolling list — that is defect 37 (the A−/A/A+ row was clipped at the default
+size in a 1280×800 window). `Sidebar.jsx` sets `has-more`. The menu's width comes from `--sidebar-width` in
+`src/styles/layout.css`: 220 px at the default 16 px text, growing to 275 px at the 28 px maximum (formula
+`clamp(220px, calc(220px + 73.4px * (var(--ui-scale) - 1)), 280px)`), so no label has to wrap mid-phrase.
+`.sidebar`, `#statsPanel` and `.main` all read that variable — change them together, or the two columns drift
+apart (defects 38 and 39). The Manage Categories button shows “📋 Manage” and keeps the full name in `aria-label`
+and `title`; do not lengthen the visible text without checking the 28 px case, or the last line breaks again.
+
+**Dialog layout — one design system:** every dialog renders through `src/components/Modal.jsx` and the token
+block at the top of `src/styles/modals.css`. `.modal` is 720 × 640 at the default text size
+(`width: min(92vw, 720px)`, `min-height: min(82vh, 640px)`), growing to `90vh` and scrolling when the content
+needs more. All type is `em` against one base, `font-size: calc(18px * var(--ui-scale))`, so a single A−/A/A+
+step scales headings (1.45em), labels (0.95em), fields (1em), hints (0.9em) and actions (1em) together. Do not
+add a per-dialog pixel font size or give one dialog its own width/height — that is what defects 40–41 were
+about. Spacing comes from `--dlg-space-1…5` and `--dlg-pad` (36 px; 22 px on mobile); use those instead of new
+numbers. `.modal-buttons` is sticky at the bottom edge (`bottom: 0`, card background + hairline, bottom half of
+`--dlg-pad`), so Reset and Usage keep their actions visible while scrolling; `.modal`'s `scroll-padding-bottom`
+keeps keyboard focus out from behind that bar. A `.modal-btn` that is a direct child of the dialog must not get
+`flex: 1`, because in a column it stretches in height. Dialog inner lists (`.notes-list`,
+`.category-manage-list`, `.reset-list`, `.usage-sections`) must not get their own `max-height` — the dialog is
+the only scroll region. The mobile rule in `responsive.css` (`width: 95%`, `--dlg-pad: 22px`) stays.
 
 The default channels' `img` values are external `yt3.googleusercontent.com` URLs, and YouTube stops serving old
 avatar assets (HTTP 403). Since 2026-12-02 `ChannelCard` catches the error through `onError` and shows

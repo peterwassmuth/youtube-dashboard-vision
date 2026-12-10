@@ -301,6 +301,288 @@ inside the project. The user's real profile was untouched.
   title.
 - Not verified: the appearance with the eyes; only edges and box heights were read.
 
+### Sidebar footer outside the scroll area (0.1.3.0, 2026-12-10) (Chrome 159 headless, `vite preview` of the product build, and the packaged trial exe)
+
+- The finding from the visual review — A− / A / A+ cut in half and “❓ Usage” below the bottom edge at the
+  default size — is fixed by splitting the menu: `.sidebar` is a flex column with `overflow: hidden`,
+  `.sidebar-scroll` (the items from Home to Vision) shrinks and scrolls (`min-height: 0`, `overflow-y: auto`),
+  and `.sidebar-footer` (text size + Usage) is `flex: 0 0 auto` and therefore always on screen.
+- A fade above the footer (`.sidebar-footer::before`, 18 px, `pointer-events: none`) is shown only while the item
+  list still has something below the visible part. `Sidebar.jsx` sets `.has-more` from
+  `scrollHeight - scrollTop - clientHeight > 1`, re-checked on scroll, on a `ResizeObserver` of the list and on
+  a text-size change. It is decorative; the scrollbar is still the real indicator, so the fade is not the only
+  signal (Vision rule). Dark gradient `rgba(15, 15, 18, …)`, light `rgba(242, 242, 242, …)`.
+- The same structure is used in the mobile drawer, so nothing extra was needed there; `.sidebar h2 + .nav-item`
+  became `.sidebar-scroll > .nav-item:first-child` in `layout.css` (19.5 px) and `responsive.css` (8 px).
+- Measured at 1280×800 and 1024×700, dark theme, real scrollbar (no `--hide-scrollbars`), five sizes each:
+
+  | viewport | 12 px | 16 px | 20 px | 24 px | 28 px |
+  | --- | --- | --- | --- | --- | --- |
+  | 1280×800, footer (top..bottom) | 662..785 | 653..785 | 645..785 | 637..785 | 630..785 |
+  | 1024×700, footer (top..bottom) | 562..685 | 553..685 | 545..685 | 537..685 | 530..685 |
+
+  In all ten cases the footer bottom is 15 px inside the window (the sidebar padding), the A−/A/A+ group and
+  Usage are fully visible, the item list still overflows (e.g. 503 px visible against 611 px at 16 px), and
+  `.has-more` is `true` with `::before` opacity 1 at the top.
+- After scrolling the list to its end `.has-more` is `false` and the fade opacity 0 in every case (e.g. 16 px:
+  scrollTop 108 = 611 − 503). The 15 px scrollbar stays at the right edge of the list, inside the sidebar
+  padding; `document.documentElement.scrollWidth` never exceeds the viewport (`hScroll` false).
+- Mobile drawer 380×780 at 28 px: sidebar 260×780, footer 610..765, group 651..687, Usage 702..757, list
+  537.5 px visible against 783 px, `.has-more` true, no horizontal scroll.
+- Light theme at 16 px: same geometry, fade opacity 1 with the light gradient.
+- `npm run build` exit 0 (`dist/index.html` 283.74 kB, no `asset not inlined` note). 0 exceptions and 0
+  `console.error` calls while the empty product build was driven through all twelve measurements.
+- Screenshots reviewed: 1280×800 at 16 and 28 px (list scrolled to the end, so the last item is clipped under
+  the title as before — that is the scroll edge, not a layout fault), 1024×700 at 16 px, and the 380×780 drawer
+  at 28 px. The footer sits below a visible separator, the A−/A/A+ row is complete, and nothing overlaps it.
+- The window-resize path was driven as well (same build, CDP `Emulation.setDeviceMetricsOverride`): at 1280
+  wide, 16 px, the list went from 503/611 px (`has-more` true, fade 1) at 800 px height to 1303/1303 px
+  (`has-more` false, fade 0) at 1600 px and back to 503/611 and true; with the 380 px drawer open at 28 px,
+  538/783 px and true at 780 px height became 1158/1158 px and false at 1400 px. So the `ResizeObserver` path
+  updates the fade on a real viewport change, not only on a text-size change.
+- The same change in the **packaged trial exe** (`npx electron-builder --win portable -c.directories.output=release-verify`,
+  exit 0): `release-verify/YouTube Dashboard Vision-portable.exe`, 93 691 263 bytes, sha256
+  `1365e28e…`; no "default Electron icon is used" in the log. `win-unpacked/resources/app.asar`
+  (8 062 847 bytes) has 6 matches for `sidebar-footer`, 2 for `has-more` and 4 for `sidebar-scroll` in
+  `dist/index.html`, 0 for `Britec09`/`LearnLinuxTV` and 1 for the welcome text, so the package carries the
+  new menu and the empty release build. `release/` was not touched and `package.json` stays at 0.1.2.
+- Started with an isolated profile (`--user-data-dir` in `.verify-tmp`, deleted afterwards). The window as it
+  opened: 1264×761 CSS px, dpr 1, title "YouTube Dashboard Vision", 0 channel cards, sidebar 86..761, footer
+  614..746, A−/A/A+ group 645..681, Usage 696..738, list 464 px visible against 611 px, `.has-more` true,
+  fade 1, no horizontal scroll.
+- Emulated 1280×800 and 1024×700 in the exe: footer 653..785 / 553..685 at 16 px and 630..785 / 530..685 at
+  28 px, group and Usage fully visible in all four, `.has-more` true at the top and false with fade 0 after
+  scrolling the list to its end. The 380×780 drawer at 28 px: footer 610..765, Usage 702..757, list 538/783.
+- Footer buttons in the exe: two A+ clicks changed `yt-font-size` to 20 with no reload and the footer followed
+  (645..785, group 679..715, Usage 730..777, `.has-more` still true); A reset it to 16; Usage opened the
+  dialog labelled "How to Use This Dashboard" and Escape closed it; after scrolling to the end the last item
+  (`👁 Vision OFF`, 594..637) sat inside the list box (142.5..645) and `.has-more` was false. 0 exceptions and
+  0 console errors during the run. The exe was closed with `Browser.close`, not `taskkill`.
+- Not verified: a real screen reader, scrolling with the mouse wheel or keyboard in Electron, resizing the real
+  window (only emulated viewports), and window heights other than 800/700/780/1400/1600 px. The change has not
+  been packaged into `release/` and no version was bumped.
+
+### Sidebar at large text sizes (0.1.3.0, 2026-12-10) (Chrome 159 headless, `vite preview` of the product build with 8 seeded channels, and the packaged trial exe)
+
+- Before the change, at 28 px text (A+ six times): menu 220 px, one-line item 52 px, the label filling 47 % of
+  the button, four labels wrapped mid-phrase (Add Channel, New Category, Manage Categories, Accent Color) at
+  80 px, and `👁 Vision OFF` 84 px because of the emoji font's line box. At 16 px the same numbers were 39 px
+  and 36 %, with no wrapping.
+- After: `--sidebar-width` is `clamp(220px, calc(220px + 58.7px * (var(--ui-scale) - 1)), 260px)` in
+  `src/styles/layout.css`, read by `.sidebar`, `#statsPanel` and `.main`; item padding is
+  `calc(10px * clamp(1, var(--ui-scale), 1.5))`, the vertical margin `calc(8px * clamp(1, var(--ui-scale),
+  1.25))`, and `.nav-item` has `line-height: 1.35`. Measured at 1280×800, real scrollbar:
+
+  | text size | menu width | one-line item | wrapped labels (height) | `👁 Vision OFF` |
+  | --- | --- | --- | --- | --- |
+  | 12 px | 220 px | 34.2 px | none | 38.2 px |
+  | 16 px | 220 px | 38.9 px | none | 42.9 px |
+  | 20 px | 234.7 px | 48.6 px | Manage Categories, 72.3 px | 52.6 px |
+  | 24 px | 249.3 px | 58.3 px | Manage Categories, 86.7 px | 62.3 px |
+  | 28 px | 260 px | 63.1 px | New Category and Manage Categories, 96.1 px | 67.1 px |
+
+  The same heights were measured at 1024×700. `.main` starts 20 px right of the menu at every size (240 /
+  254.7 / 269.3 / 280 px) and `#statsPanel` starts at the menu width, so the columns stay aligned. No horizontal
+  scroll in any of the ten states; at 16 px the layout is unchanged (item 38.9 px instead of 39 px).
+  `👁 Vision OFF` keeps a permanent 2 px border from `vision-mode.css`, which is the remaining 4 px.
+- The width is pure CSS, so it follows a text-size change without a reload: two A+ clicks from 16 px took the
+  menu 220 → 234.7 px, `.main` 240 → 254.7 px and the stats bar 220 → 234.7 px; the footer sat at 640.9..785
+  with its buttons in view.
+- With 8 seeded channels (2 categories, one 37-character name): 4 columns at 1280 and 1024, 2 at 800; card
+  widths 235 → 221.3 px (1280), 167.3 → 157.3 px (1024), 242.5 → 222.5 px (800) from 16 to 28 px; the rightmost
+  card stayed inside the window and `hScroll` was false in all six states. The narrower content column at 28 px
+  means `ExplainingComputers` now splits inside the word at 1280 (it already did at 1024 and 800).
+- Light theme and Vision mode at 28 px: menu 260 px, footer bottom 785 px, the A−/A/A+ group visible, no
+  horizontal scroll; `.nav-vision` `aria-pressed="true"`, 2 px border, height 67.1 px, light Vision accent
+  `#0055cc`.
+- `npm run build` exit 0 (`dist/index.html` 284.00 kB, no `asset not inlined` note); 0 exceptions and 0
+  `console.error` calls during both runs.
+- Trial exe: `release-verify/win-unpacked` was locked (`EBUSY` on `app.asar`), so it was built to a temporary
+  output and copied: `npx electron-builder --win portable -c.directories.output=release-verify-tmp`, exit 0,
+  `release-verify/YouTube Dashboard Vision-portable.exe`, 93 690 576 bytes, sha256 `673b8f86…`, no
+  “default Electron icon is used”. `app.asar` has 5 matches for `--sidebar-width`, 1 for `line-height:1.35`
+  and 1 for `clamp(1, var(--ui-scale), 1.5)`, 0 for `Britec09`, and the welcome text. `release/` was not touched
+  and `package.json` stays at 0.1.2.
+- In the exe (isolated profile, closed with `Browser.close`): the window as it opened (1264×761) had menu 220 px,
+  `.main` 240..1264, stats 220, footer 614.1..746, 0 cards, no horizontal scroll. At 1280×800: 220 px and 38.9 px
+  items at 16 px; 260 px menu, `.main` 280..1265, stats 260, footer 621.9..785, list 463/987 and 4 columns of
+  221.3 px cards at 28 px. 1024×700 showed the same 260 px at 28 px. The 380×780 drawer at 28 px: menu 260 px,
+  footer 601.9..765, list 529/943, 1 column, no horizontal scroll. Two A+ clicks without a reload took the menu
+  from 220 to 234.7 px, `.main` to 254.7 and the stats bar to 234.7; 0 exceptions and 0 console errors.
+- Screenshots reviewed: the exe at 1280×800 with 16 px and 28 px text and the 380×780 drawer at 28 px. At 28 px
+  the items visibly have room around their labels, the two wrapped labels keep even leading, and the footer
+  stays below the fade; the content column is narrower as described.
+- Not verified: a real screen reader, scrolling with the mouse wheel or keyboard in Electron, resizing the real
+  window (only emulated viewports), and the change in `release/` (no release build was made).
+
+### Official product build with the large-text sidebar, 2026-12-10 10:59 (portable exe)
+
+- `npm run electron:build` exit 0 → `release/YouTube Dashboard Vision-portable.exe`, 93 690 578 bytes, sha256
+  `0f8644876c86f54440bc4d7c4b63b0e2922eb5a2e3deee107031a2493ce231ac`. The log has no "default Electron icon is
+  used", no errors and no `asset not inlined` note in this run.
+- That build replaced the 0.1.2 exe in `release/`, which was the same binary as the released v0.1.2. The released
+  file is still on disk as `release/v0.1.2/YouTube-Dashboard-Vision-portable.exe` (93 691 917 bytes, sha256
+  `8061404c…`) next to its `SHA256SUMS.txt`. `release/YouTube-Dashboard-Vision-portable.exe` (v0.1.1, 93 689 632
+  bytes) and `release/YouTube-Dashboard-Vision-portable-0.1.2-preview.exe` were not touched.
+- Payload checked by unpacking the portable itself (NSIS → `$PLUGINSDIR/app-64.7z` → `resources/app.asar`,
+  8 063 111 bytes) rather than by trusting `release/win-unpacked`: `dist/index.html` is 284 004 bytes and
+  byte-identical to the current `dist/`, with 5 matches for `--sidebar-width`, 1 for `line-height:1.35`, 1 for
+  `clamp(1, var(--ui-scale), 1.5)`, 0 for `Britec09` and 1 for the welcome text.
+- Started with an isolated profile (`--user-data-dir` inside the project, closed with `Browser.close`): title
+  and `h1` "YouTube Dashboard Vision", welcome screen, 0 channel cards, 0 sections, `🕒 Recently watched:
+  None`, the 11 `yt-*` keys, and a 220 px sidebar at `--ui-scale` 1.
+- After writing `yt-font-size` = 28 and reloading in the same exe: `--ui-scale` 1.75, sidebar 260 px, one-line
+  item 63.1 px with 15 px padding, `.main` starting at 280 px, no horizontal scroll, the footer inside the
+  window and the welcome screen still shown.
+- `package.json` stays at 0.1.2 and the packaged app reports 0.1.2. No version bump, tag, commit or push was
+  made; the build is a product build from the current tree, not a published release.
+- Not verified: a real screen reader, scrolling with the mouse wheel or keyboard in Electron, and the exe on
+  another machine.
+
+### One-line labels at every text size, 2026-12-10 (Chrome 159 headless, `vite preview` of the product build)
+
+- Before: “📋 Manage Categories” was the only two-line item from 18 px upwards. Its text needed 163.5 px against
+  159.8 px available at 18 px, 181.6 against 164.7 at 20 px and 254.3 against 185 at 28 px; the row measured
+  72.25 / 86.69 / 96.13 px against 48.63 / 58.34 / 63.06 px for one-line items. “📋 New Category” also overflowed
+  at 28 px (195.7 against 185 px).
+- After: the button reads “📋 Manage” (73.72 px of text at 16 px) with `aria-label` and `title` =
+  “Manage Categories”, and `--sidebar-width` is `clamp(220px, calc(220px + 73.4px * (var(--ui-scale) - 1)),
+  280px)`. Measured, 8 text sizes × 1280×800, 1024×700 and the 380×780 drawer:
+
+  | text size | menu width | one-line item | wrapped labels |
+  | --- | --- | --- | --- |
+  | 12 px | 220 px | 34.17 px | none |
+  | 16 px | 220 px | 38.89 px | none |
+  | 18 px | 229.17 px | 43.75 px | none |
+  | 20 px | 238.34 px | 48.63 px | none |
+  | 22 px | 247.52 px | 53.48 px | none |
+  | 24 px | 256.69 px | 58.34 px | none |
+  | 26 px | 265.88 px | 60.7 px | none |
+  | 28 px | 275.05 px | 63.06 px | none |
+
+  All 12 items share one height at each size; “👁 Vision OFF” is 4 px taller from its permanent 2 px border, as
+  before. The mobile drawer measured 260 px at 12–24 px (unchanged), 265.88 px at 26 px and 275.05 px at 28 px.
+- `.main` starts 20 px right of the menu at every size (240 px at 16 px, 295.05 px at 28 px, was 280 px),
+  `#statsPanel` starts at the menu width, the footer ends at 785/800 and 685/700 px, and `hScroll` was false in
+  all 24 states. `npm run build` exit 0, `dist/index.html` 284.10 kB, 0 exceptions and 0 `console.error` calls.
+- The label text was not inspected visually in the browser; the change was measured, not looked at.
+- Packaged exe, built 2026-12-10 11:33: `npm run electron:build` stopped with the documented `EBUSY` on
+  `release\win-unpacked\resources\app.asar` (no project process held it), so electron-builder wrote to
+  `release-tmp` (exit 0) and the artifact was copied over. `release/YouTube Dashboard Vision-portable.exe`,
+  93 690 949 bytes, sha256 `99bd51b0…`. `app.asar` contains `max(260px, min(var(--sidebar-width),
+  calc(100vw - 40px)))`, `+ 73.4px` and “Manage Categories”; `dist/index.html` inside it is 284 104 bytes.
+  Launched with an isolated profile (`--user-data-dir`, debug port 9345): with `yt-font-size` = 28 px the menu
+  measured 275.05 px, `.main` started at 295.05 px, and all 13 items were 63.06 px high (33.08 px line height
+  = one line + 2×15 px padding), “👁 Vision OFF” 67.06 px from its border; no horizontal scroll. In the 380 px
+  drawer the items were 245.05 px wide at the same height, no horizontal scroll. The user's own profile was
+  not written (last change 11:14, before the 11:33 launch); `release/win-unpacked` still holds the previous
+  build, since only the portable exe was copied.
+- Not verified: a real screen reader, whether “📋 Manage” alone is clear to someone who never hovers for the
+  tooltip, and how the wider menu looks visually at 26–28 px.
+
+### Shared dialog size, 2026-12-10 (Chrome 159 headless, `vite preview` of the product build)
+
+- Before, at 1280×800 and 16 px text, every `.modal` was 500 px wide but the height followed the content:
+  Manage Categories 162 px, Notes 248, New Category 349, Accent Color 385, Add Channel 423, Reset 539 and Usage
+  720 (its 90vh cap, with its 1 010 px of content scrolling). At 28 px the same dialogs were 162 / 248 / 405 /
+  434 / 552.5 / 539 / 720.
+- After: `width: min(92vw, 640px)`, `max-width: 640px`, `min-height: min(80vh, 600px)`, unchanged
+  `max-height: 90vh` and `overflow-y: auto`; `.modal` is a flex column and `.modal-buttons` is pinned with
+  `margin-top: auto` + `padding-top: 20px`. Measured at 16 px and 28 px, 1280×800: all eight states were
+  640×600, top 100 / bottom 700, and the button row ended 30 px above the modal edge. Usage alone grew to
+  640×720 and scrolls (content 1 010 px at 16 px, 1 893 px at 28 px), as before.
+- Window sizes: 800×500 → the dialogs were 400–450 px tall, top 25–50 and bottom ≤ 475, with no page scroll;
+  911×512 at 28 px → 460.8 px, where Add Channel (527 px of content) and Usage scroll instead of overflowing.
+  380×780 at 28 px → 361×600 (mobile `width: 95%`, padding 20 px), buttons 20 px above the edge, no
+  horizontal scroll; Add Channel grew to 615 px on its content.
+- Bug found by the first screenshot: `.modal-btn { flex: 1 }` was written for the button row, but as a direct
+  child of the new flex column it stretched Notes' “+ New Note” to 380 px of height. `flex: 1` now applies only
+  to `.modal-buttons .modal-btn`; re-measured and re-inspected in a screenshot, where the button is one line
+  high again.
+- Checked in screenshots (dark theme, 16 px, empty release data): Manage, Notes and Accent Color all render at
+  the same size with the actions at the bottom, so the space under short content reads as part of the shared
+  frame. Light theme, Vision Mode, a real screen reader and the packaged exe (not rebuilt) were not checked.
+
+### Official build with the shared dialog size, 2026-12-10 12:12 (portable exe)
+
+- `npm run electron:build` built the app (`vite build`, `dist/index.html` 284.17 kB) and then stopped with the
+  documented `EBUSY` on `release\win-unpacked\resources\app.asar`, so electron-builder wrote to `release-tmp`
+  (`npx electron-builder --win portable -c.directories.output=release-tmp`, exit 0) and the artifact was copied
+  over. `release/YouTube Dashboard Vision-portable.exe`, 93 690 892 bytes, sha256
+  `2219bf116db998d777073933a5c71a58a32ec5d67d56be4ee7aedc25cbc0f985`; the copy and the built file have the
+  same hash. Nothing else in `release/` changed: `win-unpacked` keeps its 11:31 timestamp and the previous trial
+  build, as before.
+- Payload read from `app.asar` (`@electron/asar`): `dist/index.html` is 284 179 bytes and byte-identical to the
+  current `dist/`, with `width:min(92vw,640px)`, `min-height:min(80vh,600px)`, `margin-top:auto` and
+  `.modal-buttons .modal-btn` present, 6 matches for `sidebar-footer`, 0 for `Britec09`/`LearnLinuxTV` and 1 for
+  the welcome text — the empty release build with the dialog frame.
+- Started with an isolated profile (`--user-data-dir` inside the project, debug port 9346; the profile was
+  deleted afterwards). The window as it opened: 1264×761 CSS px, title “YouTube Dashboard Vision”, `h1` the same,
+  welcome screen, 0 channel cards, 0 sections, the 11 `yt-*` keys and `--ui-scale` 1.
+- All seven dialogs measured at 16 px, then again after writing `yt-font-size` = 28 and reloading (`--ui-scale`
+  1.75): New Category, Add Channel, Notes, Accent Color, Manage Categories and Reset are **640×600** at top 80.5 /
+  bottom 680.5, with the button row 30 px above the edge and no horizontal scroll; Usage is 640×684.9 (its 90vh
+  of this 761 px window) and scrolls (content 1 010 px at 16 px, 1 893 px at 28 px). Escape closed every dialog.
+- A screenshot of Notes in the exe (dark theme, 16 px) shows the shared frame, “+ New Note” one line high and
+  Close at the bottom.
+- Removed afterwards: `release-tmp`, the isolated profile, the CDP script and the screenshot. `package.json`
+  stays at 0.1.2; no version bump, tag, commit or push, and the owner's own profile was not touched.
+- Not verified: console errors (no listener was installed, so a clean console is not claimed for this build), a
+  second launch at the same time, light theme and Vision Mode in the exe, a real screen reader, and the exe on
+  another machine.
+
+### The dialog design system packaged, 2026-12-10 13:03 (portable exe)
+
+- `npm run electron:build` built `dist/index.html` (285.15 kB) and then stopped on the documented `EBUSY` on
+  `release\win-unpacked\resources\app.asar`, so electron-builder wrote to `release-tmp`
+  (`npx electron-builder --win portable -c.directories.output=release-tmp`, exit 0) and the artifact was copied
+  over: `release/YouTube Dashboard Vision-portable.exe`, 93 692 039 bytes, sha256
+  `489c37a5dd10dfdbff24f44f64018e0cdfb43ba13ab7ae08319d20aeeecfebc0`; the built file and the copy have the same
+  hash. `release-tmp` was deleted afterwards and nothing else in `release/` was touched.
+- Payload: `release-tmp/win-unpacked/resources/app.asar` (8 064 266 bytes) contains `min(92vw,720px)`,
+  `min(82vh,640px)`, `--dlg-pad:36px`, `calc(18px * var(--ui-scale))`, `scroll-padding-bottom` and
+  `position:sticky` — the design system of defect 41, not the 640 × 600 frame of the 12:12 build. The `.exe` is a
+  compressed NSIS package, so a raw string search on the exe itself proves nothing either way; the asar it was
+  built from is the evidence.
+- Started the copied exe with an isolated profile (`--user-data-dir` in `$TEMP`, deleted afterwards): the window
+  opened with the title “YouTube Dashboard Vision”, and every process it started was terminated afterwards. The
+  dialogs themselves were **not** measured in this exe.
+- Not verified: dialog sizes in this exe, a real screen reader, light theme and Vision Mode in the exe.
+
+### Unified dialog design system, 2026-12-10 (Chrome 159 headless, `vite preview` of the product build)
+
+- The frame is now 720 × 640 at the default text size (`width: min(92vw, 720px)`,
+  `min-height: min(82vh, 640px)`, `max-height: 90vh`), and the type is one `em` scale against
+  `font-size: calc(18px * var(--ui-scale))` (was 13–15 px per element, inline). All seven dialogs were measured at
+  16 px (empty release data, 1280×800): New Category, Add Channel, Notes (list and editor), Accent Color, Manage
+  and Reset are **720×640** at top 80 / bottom 720; Usage is 720×720. Base 18 px, `h3` 26.1 px / 700, label
+  17.1 px / 600, text field 51.2 px tall, hint 16.2 px, primary action 52 px (53.6 with the 1 px row border),
+  `.font-btn` 52×52 with an 18.9 px glyph, dialog padding `36px 36px 0`.
+- Action bar: `position: sticky; bottom: 0` with the card background, a hairline on top and `--dlg-pad` of bottom
+  padding, so its box ends exactly at the frame edge and the buttons sit 36 px above it (row top 607 / bottom
+  720). Reset (1 018 px of content) and Usage (5 573 px) scroll with the bar visible; at max scroll (302 px) the
+  danger row's bottom is 635.3 against the bar's top 643.3, so the last row clears it. Focusing the last enabled
+  Reset checkbox scrolls it to `scrollTop` 266 with its bottom at 535.3 — 112 px above the bar (this is what
+  `scroll-padding-bottom` is for); tabbing through 14 controls left none hidden behind it.
+- Text size: at 28 px (`--ui-scale` 1.75) the base is 31.5 px, `h3` 45.7, label 29.9 (the 0.95em step), action
+  65.8, field 72.1, and the `font-btn` glyph caps at 24 px inside the same 52 px target. At 12 px the base is
+  13.5 and `h3` 19.6; nothing overflows and no dialog gains a horizontal scrollbar. The Reset primary button
+  wraps to two lines at 28 px (107.6 px tall) because its label does not fit in half the row — accepted, it stays
+  inside the frame.
+- Window sizes: 800×500 → 720×450, top 25 / bottom 475, inside the viewport at both 16 and 28 px, bar visible,
+  no horizontal scroll. 380×780 (mobile rule) → 361×639.6, padding 22 px, `--dlg-pad` 22 px, heading 22.5 px,
+  fields 51.2 px, two-line hint, no horizontal scroll.
+- The four inner scroll areas (`.notes-list`, `.category-manage-list`, `.reset-list`, `.usage-sections`) report
+  `max-height: none`; the dialog is the only scroll region. No element in any dialog measured outside the frame
+  (`contentOverflow` false in every state).
+- Screenshots reviewed with the eye (dark theme, empty release data, 16 px): New Category, Add Channel, Notes
+  list, Notes editor, Accent Color, Manage, Reset at the top and at max scroll, and Usage — same header with its
+  hairline, same 36 px side padding, same bottom action bar. Light theme and light + Vision Mode were checked for
+  Notes: white card, `#ddd` secondary button, blue focus rings and blue `font-btn` borders in Vision Mode.
+- `npm run build` exit 0 (`dist/index.html` 285.15 kB). Not verified: a real screen reader, the packaged exe
+  (not rebuilt — this change is in the source and `dist/` only), the sticky bar with a very long note title, and
+  how the dialog scrollbar looks in the exe.
+
 Browser (Chrome 158 headless against the dev server, empty profile):
 
 - Startup: 10 categories and 42 channels render, no JS errors in the console.
