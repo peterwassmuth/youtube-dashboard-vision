@@ -1,8 +1,20 @@
+/* The menu is 220px at the default 16px text and grows to at most 280px as the text size
+   grows: "➕ Add Channel", "📋 New Category" and "🎨 Accent Color" wrapped mid-phrase at 28px
+   in a fixed 220px column. The slope is set so that the longest label that is still shown in
+   full fits on one line at 28px: "📋 New Category" needs about 196px of text inside the item,
+   which is 275px of menu (15px menu padding + 15px scrollbar + 15px item padding on each
+   side). The cap is a guard, not a limit the app reaches in its 12–28px range. The stats bar
+   and .main read the same variable, so the offset between the columns stays exactly 20px at
+   every size. */
+:root {
+  --sidebar-width: clamp(220px, calc(220px + 73.4px * (var(--ui-scale) - 1)), 280px);
+}
+
 /* STATS PANEL */
 #statsPanel {
   position: fixed;
   top: 0;
-  left: 220px;
+  left: var(--sidebar-width);
   right: 0;
   display: flex;
   justify-content: center;
@@ -50,24 +62,74 @@ h1 {
 
 /* SIDEBAR */
 .sidebar {
-  width: 220px;
+  width: var(--sidebar-width);
   background: rgba(15, 15, 18, 0.92);
   /* body has padding-top: 86px for the stats panel; without an explicit top the fixed menu
      started there and was still a full 100vh tall, so it hung 86px below the window and its
      last buttons could not be reached on short screens. */
   top: 86px;
   height: calc(100vh - 86px);
-  overflow-y: auto;
+  /* The item list scrolls (see .sidebar-scroll) and the last two blocks — text size and
+     Usage — stay in a footer that is always visible. Scrolling the whole menu used to clip the
+     A− / A / A+ row against the bottom edge at the default 16px in a 1280×800 window, with no
+     hint that "❓ Usage" was below it. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 15px;
   position: fixed;
   box-sizing: border-box;
 }
 
+.sidebar-scroll {
+  flex: 1 1 auto;
+  /* Without min-height: 0 a flex item refuses to shrink below its content height, so the list
+     would push the footer out of the menu instead of scrolling. */
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The footer draws the fade above itself from this box, so it has to be the positioning parent. */
+.sidebar-footer {
+  flex: 0 0 auto;
+  position: relative;
+  margin-top: 8px;
+}
+
+/* The text-size block already has its separator (from .sidebar-section); inside the footer its
+   own top margin would only add an unexplained gap below the fade. */
+.sidebar-footer .sidebar-section {
+  margin-top: 0;
+}
+
+/* Fade above the footer: visible only while the list has more items than fit. Purely
+   decorative — the scrollbar is still the real indicator — so it must not take clicks. */
+.sidebar-footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 18px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  background: linear-gradient(to top, rgba(15, 15, 18, 0.9), rgba(15, 15, 18, 0));
+}
+
+.sidebar-footer.has-more::before {
+  opacity: 1;
+}
+
+body.light .sidebar-footer::before {
+  background: linear-gradient(to top, rgba(242, 242, 242, 0.92), rgba(242, 242, 242, 0));
+}
+
 .sidebar h2 {
   /* 24px is the browser's default h2 size, written out so the menu title can follow the text
-     size setting like the page heading does. Capped at 30px: the fixed 220px sidebar fits
-     "📺 YouTube" up to that size and wraps the title onto two lines above it (measured 36px at
-     24px text size). */
+     size setting like the page heading does. Capped at 30px: the menu fits "📺 YouTube" up to
+     that size and wraps the title onto two lines above it (measured 36px at 24px text size,
+     when the menu was fixed at 220px). */
   font-size: clamp(24px, calc(24px * var(--ui-scale)), 30px);
   /* The sidebar title (24px) and the page heading (32px) must sit on the same baseline, or the
      two columns look off. Measured difference between their baselines is 9.5px, so the title is
@@ -75,7 +137,7 @@ h1 {
   margin-top: 9.5px;
 }
 
-.sidebar h2 + .nav-item {
+.sidebar-scroll > .nav-item:first-child {
   /* "Home" must sit level with the "Recently watched" bar on the right. Centering the button
      against that bar needs 11.5px more than the 8px every other item already has. Only the
      first item is set; the rest of the menu follows it in normal flow. */
@@ -96,8 +158,11 @@ h1 {
 }
 
 .nav-item {
-  padding: 10px;
-  margin: 8px 0;
+  /* The padding follows the text size, but only up to the 1.5 cap: at 28px text a fixed 10px
+     left the label filling 47% of the button (36% at 16px) and the rows looked squeezed.
+     The cap keeps the menu from growing much taller than the list it navigates. */
+  padding: calc(10px * clamp(1, var(--ui-scale), 1.5));
+  margin: calc(8px * clamp(1, var(--ui-scale), 1.25)) 0;
   background: #222;
   border-radius: 8px;
   cursor: pointer;
@@ -107,11 +172,15 @@ h1 {
   text-align: left;
   font: inherit;
   /* The menu used to stay at 14px while the dashboard followed the text size setting, so the
-     two columns drifted apart at 20px and 28px. The padding stays fixed: scaling it as well
-     made the menu much taller than the content it navigates. */
+     two columns drifted apart at 20px and 28px. */
   font-size: calc(14px * var(--ui-scale));
-  /* At large sizes "📋 Manage Categories" wraps; the break keeps a single long label from
-     spilling out of the fixed 220px sidebar. */
+  /* An explicit line height does two jobs: wrapped labels keep even leading, and the tall line
+     box of the emoji font no longer inflates one item — with the default `normal`, "👁 Vision
+     OFF" measured 84px at 28px text while its neighbours were 52px. */
+  line-height: 1.35;
+  /* Safety net only: every label fits on one line from 12 to 28px at this width (the label
+     that used to wrap, "📋 Manage Categories", is now shown as "📋 Manage"). A future longer
+     label still breaks inside the menu instead of spilling out of it. */
   overflow-wrap: anywhere;
   display: block;
   appearance: none;
@@ -198,11 +267,12 @@ body.light .sidebar-section {
 
 /* MAIN */
 .main {
-  margin-left: 240px;
+  margin-left: calc(var(--sidebar-width) + 20px);
   padding: 20px;
-  /* The 240px menu offset is already a margin, so it must be subtracted here; 100% alone
-     pushed the content past the right edge of the window. */
-  width: calc(100% - 240px);
+  /* The menu offset is already a margin, so it must be subtracted here; 100% alone
+     pushed the content past the right edge of the window. 20px is the gap the sidebar leaves
+     on its left (the menu itself starts at 0). */
+  width: calc(100% - var(--sidebar-width) - 20px);
   box-sizing: border-box;
 }
 
