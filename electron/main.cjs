@@ -4,6 +4,16 @@ const path = require('path');
 // Chromium scales by 1.2^level, so one level is +20% — a step that is actually noticeable.
 const ZOOM_STEP = 1;
 
+// The test build and `electron .` have the same app identity as the release, so Electron would put
+// them in the release profile (%APPDATA%\youtube-dashboard-vision). Anything added while testing
+// then shows up when the release exe is started on the same machine, which looks like channels
+// shipped inside the build. Only the packaged release uses the normal profile; the test build marks
+// itself with build.extraMetadata.testBuild (see the electron:build:test script).
+const isTestProfile = !app.isPackaged || require('../package.json').testBuild === true;
+if (isTestProfile) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'youtube-dashboard-vision-test'));
+}
+
 let mainWindow = null;
 
 function createWindow() {
