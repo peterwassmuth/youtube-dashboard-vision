@@ -11,10 +11,38 @@ proves that it builds, not that the app works.
 - The export format and the backup routine are described in `AGENTS.md`; the passes that measured them are
   collected below with the other runs.
 
-Run 2026-11-28 – 2026-12-04. Electron and the exe were run with an isolated profile (`--user-data-dir` in
+Run 2026-11-28 – 2026-12-05. Electron and the exe were run with an isolated profile (`--user-data-dir` in
 `%TEMP%`). Paths in this section that point outside the project are historical: everything built before
 2026-12-04 went to a release folder outside the repository; builds now go to `release/` and `release-test/`
 inside the project. The user's real profile was untouched.
+
+### Clean first start and the local profile, 2026-12-05 (v0.1.1 release exe)
+
+- Reported: the downloaded v0.1.1 exe opened with the owner's own channels. The build is not the source:
+  `dist/index.html` and `release/win-unpacked/resources/app.asar` have 0 matches for the test channels
+  (`Britec09`, `LearnLinuxTV`, `ufo disclosure`) and contain the welcome text.
+- Source: Electron stores `localStorage` in `%APPDATA%\youtube-dashboard-vision`, and earlier dev/test runs had
+  filled that profile. Reproduced against the same release exe with a **copy** of the profile
+  (`--user-data-dir` in `.verify-tmp`, the real profile untouched): no welcome screen, 11 channel cards, and
+  stats "11 Channels / 0 Favorites / 8 Recent / 3 Categories", with 11 custom channels and 3 custom categories
+  in storage. The same exe with an empty profile showed the welcome screen, 0/0/0/0 and the 11 `yt-*` keys.
+  The channels therefore came from the local profile, not from the download.
+- Fix (root cause): the test build and `electron .` had the same app identity as the release, so Electron used
+  one profile for all of them. `electron/main.cjs` now sends everything that is not the packaged release
+  (`!app.isPackaged`, or `testBuild` from `build.extraMetadata`) to
+  `%APPDATA%\youtube-dashboard-vision-test`; `electron:build:test` passes `-c.extraMetadata.testBuild=true`.
+  The release keeps the normal path, so no user data moves and the public build is unchanged.
+- The filled profile was moved (not deleted) to
+  `%APPDATA%\youtube-dashboard-vision-backup-2026-12-05`.
+- Measured after the change: `vite build --mode test` + `electron .` opened 42 test channels with
+  `youtube-dashboard-vision-test` created and no personal data in it; the release exe started normally (no
+  `--user-data-dir`) showed the welcome screen, 0/0/0/0, and created a new, empty
+  `youtube-dashboard-vision`. A packaged `--dir` build with the test flag had 1 match each for `"testBuild"`
+  and `youtube-dashboard-vision-test` in `app.asar`, and 0 for the test channels. `npm run build` exit 0;
+  `dist/index.html` 282.60 kB with 0 test channels and the welcome text.
+- Not verified: the packaged test exe was not started (only its `app.asar` was checked), and the published
+  v0.1.1 binary still contains the old `main.cjs`. That changes nothing for a new user, because the release
+  path and the empty build are untouched.
 
 ### First release build and first start, 2026-12-05 (v0.1.1, portable exe)
 
@@ -120,8 +148,9 @@ inside the project. The user's real profile was untouched.
 - `useFontSize.js` sets `--ui-scale` (`stored px / 16`) on `<html>` at module load and on every change, so a
   saved size applies before the first paint. `:root` declares the 1 fallback in `variables.css`. The dashboard
   scales channel names, category titles, the Recent bar, the empty-category message, the welcome heading, text
-  and button, and `h1`. The sidebar, stats bar, search field, toasts and modal chrome keep their fixed sizes;
-  modal content already scales through its own inline `fontSize` from the same `yt-font-size`.
+  and button, and `h1`. The stats bar, search field, toasts and modal chrome keep their fixed sizes; modal
+  content already scales through its own inline `fontSize` from the same `yt-font-size`. The sidebar menu
+  follows the setting since 1.2 as well (see the next section).
 - The controls sit in the sidebar between Vision and Usage: a visible “Text size” label, A− / A / A+ using the
   existing `.font-btn`, and a hidden `role="status"` line. Bounds are 12/28 with a “Minimum/Maximum text size”
   announcement instead of a silent no-op; A resets to 16. The buttons are `<button>` elements with `aria-label`
@@ -156,6 +185,67 @@ inside the project. The user's real profile was untouched.
 - Not verified: a real screen reader (the live region is only checked in the DOM), the built exe/Electron (not
   rebuilt on purpose), and the appearance on a screenshot. The 45-combination run used the dev build; the empty
   welcome state was checked against `vite preview` of the product build.
+
+### Sidebar follows the text size (1.2, 2026-12-10) (Chrome 158 headless, dev build)
+
+- The menu used to stay at 14 px while the dashboard followed the setting, so at 20 and 28 px the two columns
+  drifted apart. `.nav-item` now uses `calc(14px * var(--ui-scale))` and `.text-size-label`
+  `calc(12px * var(--ui-scale))`. The sidebar title uses `clamp(24px, calc(24px * var(--ui-scale)), 30px)`.
+  Everything else keeps its size: the sidebar width (220 px, 260 px drawer), the stats bar, `.main`, and the
+  A−/A/A+ boxes (36×36 px with their 14/16 px letters).
+- The title is capped because the fixed 220 px sidebar fits “📺 YouTube” at 30 px but wrapped it onto two
+  lines at 36 px (measured before the cap, at 24 px text size). `.nav-item` also gets `overflow-wrap:
+  anywhere`, so a long label cannot spill out of the menu.
+- 25 combinations (360/500/900/1280/1920 px × 12/16/20/24/28 px, 800 px window height): 0 document
+  horizontal overflow, 0 labels wider than their button, the title on one line, and the last item (“❓ Usage”)
+  reachable after scrolling the sidebar. The padding stays 10 px, so the menu grows taller and scrolls
+  (`overflow-y: auto`, defect 20): at 900 px and wider the sidebar is 816 px at 16 px and 1 143 px at 28 px
+  against a 714 px viewport.
+- Labels wrap instead of shrinking. At 900 px and wider: at 20 px “📋 Manage Categories”; at 24 px also
+  “📋 New Category”; at 28 px also “➕ Add Channel”, “🎨 Accent Color” and “👁 Vision OFF”. In the 260 px
+  drawer (360/500 px) only “📋 Manage Categories” wraps at 24 px, and it plus “📋 New Category” at 28 px.
+- `npm run build` passed (282.71 kB, the usual `html5-*.png` note). No console errors.
+- Not verified: the result with the eyes (wrapping and row heights are measured, not visually judged), and a
+  real screen reader.
+
+### 0.1.2 preview exe, 2026-12-10 08:29 (portable exe)
+
+- `npm run electron:build` exit 0 → `release/YouTube Dashboard Vision-portable.exe`, 93 690 360 bytes, sha256
+  `78a4bad29204030181d9a87d088fb4999e1a130fb239123671b31ef6ea52c0ad`. The build log has no "default Electron
+  icon is used", no errors and only the usual `html5-*.png` note.
+- That build replaced the v0.1.1 exe in `release/`. The released binary itself is still on disk: it is kept as
+  `release/YouTube-Dashboard-Vision-portable.exe` (93 689 632 bytes, sha256 `435fd652…`, the name
+  `SHA256SUMS.txt` refers to) and was not touched. The preview build was also copied to
+  `release/YouTube-Dashboard-Vision-portable-0.1.2-preview.exe` (same bytes and hash) so the trial build has a
+  name that cannot be confused with the release.
+- `app.asar` (8 061 845 bytes): 1 match for `calc(14px * var(--ui-scale))` and 2 for `ui-scale`, 0 matches for
+  `Britec09` and `LearnLinuxTV`, 1 for the welcome text — the packaged app is the empty release build with the
+  sidebar rule.
+- Started with an isolated profile (`--user-data-dir` in `%TEMP%`) and read through CDP (window 1264×761 CSS
+  px): the welcome screen, 0 channel cards and the title "YouTube Dashboard Vision". `.nav-item` / the text-size
+  label / the sidebar title measured 14 / 12 / 24 px at the default 16 px, 24.5 / 21 / 30 px after
+  `yt-font-size` 28 (scale 1.75) and 10.5 / 9 / 24 px after 12 (scale 0.75), each read after a real reload.
+- Not verified: the appearance with the eyes, the wrapped labels and the menu's own scrolling in the exe (those
+  are measured in the dev build only), and a release build — `package.json` is still at 0.1.1.
+
+### Menu start vs the "Recently watched" bar, 2026-12-10 (measured, nothing changed)
+
+- Reported: the Home button looked slightly higher than the "Recently watched" bar. Measured top edge in the
+  dev build at 1024/1280/1440/1920 px (800 px tall, dark theme): at 16 px text Home is at 162 and the bar at
+  161 (Home 1 px lower); at 20 px 170 vs 166 (4 px lower); at 24 px 170 vs 176 (6 px higher); at 28 px 170 vs
+  186 on 1440/1920 (16 px higher) and 236 on 1024/1280 (66 px higher).
+- Cause: the sidebar is fixed at 86 px and `.sidebar h2` stops growing at 30 px, while the page heading keeps
+  scaling (56 px at 28 px text) and makes the header taller; the bar's own text grows linearly with the
+  setting. From about 1300 px and below at 28 px the search field and theme button wrap to a second header row
+  (header 65 → 115 px), which moves the whole content column down while the menu stays put.
+- The difference is therefore not a constant but 0–66 px depending on text size and window width, so no single
+  margin can keep the two columns level. Pushing Home down to follow the bar at 28 px would leave an ~85 px
+  gap under "📺 YouTube" and would still be wrong wherever the header wraps.
+- Decision 2026-12-10: keep the current 19.5 px first-item margin, which is level at 100 %. If the drift at
+  large sizes becomes a problem, the options are to let the menu follow the bar's measured position
+  (ResizeObserver writing a CSS variable) or to drop the alignment and let Home sit directly under the menu
+  title.
+- Not verified: the appearance with the eyes; only edges and box heights were read.
 
 Browser (Chrome 158 headless against the dev server, empty profile):
 

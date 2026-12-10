@@ -64,6 +64,11 @@ h1 {
 }
 
 .sidebar h2 {
+  /* 24px is the browser's default h2 size, written out so the menu title can follow the text
+     size setting like the page heading does. Capped at 30px: the fixed 220px sidebar fits
+     "📺 YouTube" up to that size and wraps the title onto two lines above it (measured 36px at
+     24px text size). */
+  font-size: clamp(24px, calc(24px * var(--ui-scale)), 30px);
   /* The sidebar title (24px) and the page heading (32px) must sit on the same baseline, or the
      two columns look off. Measured difference between their baselines is 9.5px, so the title is
      pushed down by exactly that. Remove this to put the menu back at the top. */
@@ -101,7 +106,13 @@ h1 {
   width: 100%;
   text-align: left;
   font: inherit;
-  font-size: 14px;
+  /* The menu used to stay at 14px while the dashboard followed the text size setting, so the
+     two columns drifted apart at 20px and 28px. The padding stays fixed: scaling it as well
+     made the menu much taller than the content it navigates. */
+  font-size: calc(14px * var(--ui-scale));
+  /* At large sizes "📋 Manage Categories" wraps; the break keeps a single long label from
+     spilling out of the fixed 220px sidebar. */
+  overflow-wrap: anywhere;
   display: block;
   appearance: none;
   -webkit-appearance: none;
@@ -123,7 +134,7 @@ h1 {
 
 .text-size-label {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ui-scale));
   color: #fff;
   opacity: 0.75;
 }

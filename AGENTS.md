@@ -110,13 +110,24 @@ unset and `SHIP_BLANK` is false on its own — it does not read `.env.test`; `el
 test list even though `PROD` is set. Never put channels that are meant to ship into the code — they belong in the
 user's own `localStorage` or in an import file.
 
+**Profiles:** dev and test builds use their own Electron profile, `%APPDATA%\youtube-dashboard-vision-test`,
+while the packaged release uses `%APPDATA%\youtube-dashboard-vision`. `electron/main.cjs` sends everything that
+is not the packaged release there, and `electron:build:test` marks its package with
+`-c.extraMetadata.testBuild=true`. Without the split, channels added while testing land in the release profile
+and look like data shipped inside the public exe (this happened on 2026-12-05; see `docs/verification.md`).
+
 - Build output: **`release/`** (configured in `package.json` → `build.directories.output`; a relative path, so
   it resolves to the project root, and git-ignored). The test build goes to **`release-test/`**.
-- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** (built 2026-12-04 11:11, 93 690 313 bytes,
-  sha256 `41ccfe59…`); the test build is `release-test/YouTube Dashboard Vision Test-portable.exe`. A release
-  build overwrites this exe, so copy it aside before a trial build. `release/archive/` used to hold the
-  2026-12-02 and 2026-12-04 builds; the owner had it deleted on 2026-12-05, so no older exe is on disk any more
-  — rebuild with `npm run electron:build` if one is needed.
+- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — currently the 0.1.2 preview built 2026-12-10
+  08:29 (93 690 360 bytes, sha256 `78a4bad2…`) on top of v0.1.1, with the sidebar following the text size
+  (see `docs/verification.md`). The exe released as v0.1.1 on 2026-12-05 (93 689 632 bytes, sha256
+  `435fd652…`) is kept beside it as `release/YouTube-Dashboard-Vision-portable.exe` — the name
+  `SHA256SUMS.txt` refers to — and a copy of the preview build is
+  `release/YouTube-Dashboard-Vision-portable-0.1.2-preview.exe`. The test build is
+  `release-test/YouTube Dashboard Vision Test-portable.exe`. A release build overwrites this exe, so copy it
+  aside before a trial build. `release/archive/` used to hold the 2026-12-02 and 2026-12-04 builds; the owner
+  had it deleted on 2026-12-05, so no older exe is on disk any more — rebuild with `npm run electron:build` if
+  one is needed.
 - `build.electronDist` = `node_modules/electron/dist`. It is not cosmetic: without it electron-builder unpacks
   the Electron zip into `<output>/win-unpacked.tmp` and then renames that folder, which fails with
   `EPERM: operation not permitted, rename …` inside the project folder on F:. Measured 2026-12-04: the same

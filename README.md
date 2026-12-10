@@ -61,9 +61,9 @@ other:
 - **🎨 Accent Color**: choose the color you see best. The choice is free — nothing stops you, because different
   eyes see differently. If the contrast is weak, a short note appears, but your choice still applies.
 - **A− / A / A+ in the sidebar** (and at the top of every modal) for size: the chosen size scales the
-  dashboard's text — the app title, category headings, channel names, the Recent line and the welcome
-  screen — as well as the modal contents. It is saved, travels with Export/Import and resets to 16 px with
-  Reset. **Zoom (Ctrl + / − / 0)** scales the whole window; the zoom level is stored separately in
+  dashboard's text — the app title, category headings, channel names, the Recent line, the sidebar menu and
+  the welcome screen — as well as the modal contents. It is saved, travels with Export/Import and resets to
+  16 px with Reset. **Zoom (Ctrl + / − / 0)** scales the whole window; the zoom level is stored separately in
   `yt-zoom` and is not part of Export/Import.
 
 ## Requirements
@@ -142,8 +142,9 @@ Empty release: `npm run build` produced 0 channels, 0 categories and the welcome
 `npm run electron:build:test` built the test version without touching the approved release.
 
 The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`, and a release build overwrites it.
-The current exe is the one released as v0.1.1 on 2026-12-05: 93 689 632 bytes, sha256 `435fd652…` (see
-`docs/verification.md`). Apart from the version number it is the 2026-12-04 11:11 build, which contains the
+The current one is a 0.1.2 preview built on 2026-12-10 (93 690 360 bytes, sha256 `78a4bad2…`) that adds the
+sidebar text-size scaling; the exe released as v0.1.1 on 2026-12-05 (93 689 632 bytes, sha256 `435fd652…`) is
+kept beside it as `release/YouTube-Dashboard-Vision-portable.exe` (see `docs/verification.md`). Apart from the version number it is the 2026-12-04 11:11 build, which contains the
 backup routine (dated file names, `yt-last-export`, import protection) and the error boundary with the modal
 focus fix; 93 690 313 bytes, sha256 `41ccfe59…`. The build it replaced was made on 2026-12-02 13:24 with the
 document title `YouTube Dashboard Vision`, so the window title bar shows the
@@ -172,9 +173,10 @@ fresh install, so no channel could be added without first creating a category in
 Zoom: Ctrl +/−/0 changes the zoom level by +20 % per press (dpr 1 → 1.2 → 1.44). The level is stored in
 `yt-zoom` and restored on the next start; Ctrl+0 resets it to 100 %. Text size: A−/A/A+ in the sidebar
 (between Vision and Usage) and at the top of every modal share one saved size (`yt-font-size`). It scales
-the dashboard's text — the app title, category headings, channel names, the Recent line and the welcome
-screen — and the modal contents, while the sidebar, stats bar, search field and modal frame keep their
-fixed sizes. It survives a restart, is included in Export/Import and is reset by Reset All.
+the dashboard's text — the app title, category headings, channel names, the Recent line, the sidebar menu
+and the welcome screen — and the modal contents, while the stats bar, search field and modal frame keep
+their fixed sizes. Long menu labels wrap and the menu scrolls when it no longer fits. It survives a
+restart, is included in Export/Import and is reset by Reset All.
 
 Duplicate names: renaming a category to a name that already exists is rejected with "This category already
 exists!", and new categories cannot be created with the same name (not even with a different emoji prefix or
