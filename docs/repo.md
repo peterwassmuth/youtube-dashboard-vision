@@ -61,6 +61,19 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   check, because GitHub's font did not render it.
 - Not verified: that the exe runs on another machine without the SmartScreen warning, and that the portable
   exe starts from a path with non-ASCII characters (see below).
+- The tag `v0.1.2` is annotated and points at the commit that raises the version and carries this section; its
+  message says what the milestone contains: the sidebar menu following the text size setting, and the split that
+  keeps test builds out of the release's Electron profile.
+- `v0.1.2` is the second GitHub Release
+  ([releases/tag/v0.1.2](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.2)). It
+  carries `YouTube-Dashboard-Vision-portable.exe`, built from that tree with `electron-builder --win portable`
+  (93 691 917 bytes, sha256 `8061404c…`), and `SHA256SUMS.txt`; the README's **Download** section points at it and
+  states the hash. The local copy of the two uploads is `release/v0.1.2/` (git-ignored, like the rest of
+  `release/`).
+- The release notes for v0.1.2 lead with why the change matters: A−/A/A+ is there for readers with low vision,
+  and it used to grow the dashboard while the menu stayed at 14 px, so the part that navigates was the part that
+  stayed small. Known limits (no real screen reader run, the wrapping judged by measurement rather than by eye)
+  are stated in the notes as well.
 - When bumping: change `package.json` and the lockfile root together, commit, then tag that commit with an
   annotated tag whose message says what the milestone contains. Never move an existing tag, and treat pushing
   a tag as the same kind of action as pushing `main` — it needs an explicit instruction.

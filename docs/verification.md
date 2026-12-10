@@ -208,6 +208,26 @@ inside the project. The user's real profile was untouched.
 - Not verified: the result with the eyes (wrapping and row heights are measured, not visually judged), and a
   real screen reader.
 
+### 0.1.2 release, 2026-12-10 (portable exe)
+
+- Version raised to 0.1.2 in `package.json` and the root of `package-lock.json` (both the top-level `version`
+  and `packages[""].version`); nothing else in either file changed.
+- `npm run electron:build` exit 0 → `release/YouTube Dashboard Vision-portable.exe`, 93 691 917 bytes, sha256
+  `8061404c387efcdbd277b715b3378eec78e7f1e5c21c347008abcd5495e8ba2d`. The build log has no "default Electron
+  icon is used", no errors and only the usual `html5-*.png` note.
+- Exe metadata (`VersionInfo`): FileVersion and ProductVersion `0.1.2`, ProductName "YouTube Dashboard Vision".
+- `app.asar` (8 061 845 bytes): 0 matches for `Britec09` and `LearnLinuxTV`, 1 for the welcome text, 2 for
+  `ui-scale` and 1 for `youtube-dashboard-vision-test` — the packaged app is the empty release build with the
+  sidebar rules and the profile split.
+- Started with an isolated profile (`--user-data-dir` in `%TEMP%`) and read through CDP: title "YouTube Dashboard
+  Vision", `h1` "YouTube Dashboard Vision", 0 channel cards, 0 category sections and exactly the 11 `yt-*` keys.
+  `.nav-item` / the sidebar title measured 14 / 24 px at the default 16 px and 24.5 / 30 px after `yt-font-size`
+  28 (scale 1.75), each read after a real reload, with 0 px horizontal overflow at 28 px.
+- Started a second time with a fresh isolated profile: the page contains "Welcome to YouTube Dashboard Vision",
+  the "Create your first category" button and the `MIT License` copyright line.
+- Not verified in this run: console errors (no listener was installed, so a clean console is not claimed for this
+  build), the appearance with the eyes, and the release assets as downloaded from GitHub.
+
 ### 0.1.2 preview exe, 2026-12-10 08:29 (portable exe)
 
 - `npm run electron:build` exit 0 → `release/YouTube Dashboard Vision-portable.exe`, 93 690 360 bytes, sha256

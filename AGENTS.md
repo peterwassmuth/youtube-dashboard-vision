@@ -118,12 +118,12 @@ and look like data shipped inside the public exe (this happened on 2026-12-05; s
 
 - Build output: **`release/`** (configured in `package.json` → `build.directories.output`; a relative path, so
   it resolves to the project root, and git-ignored). The test build goes to **`release-test/`**.
-- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — currently the 0.1.2 preview built 2026-12-10
-  08:29 (93 690 360 bytes, sha256 `78a4bad2…`) on top of v0.1.1, with the sidebar following the text size
-  (see `docs/verification.md`). The exe released as v0.1.1 on 2026-12-05 (93 689 632 bytes, sha256
-  `435fd652…`) is kept beside it as `release/YouTube-Dashboard-Vision-portable.exe` — the name
-  `SHA256SUMS.txt` refers to — and a copy of the preview build is
-  `release/YouTube-Dashboard-Vision-portable-0.1.2-preview.exe`. The test build is
+- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — the **v0.1.2 release** built 2026-12-10
+  09:21 (93 691 917 bytes, sha256 `8061404c…`), with the sidebar following the text size and the test-build
+  profile split (see `docs/verification.md`). The exe released as v0.1.1 on 2026-12-05 (93 689 632 bytes,
+  sha256 `435fd652…`) is kept beside it as `release/YouTube-Dashboard-Vision-portable.exe`; the two uploaded
+  v0.1.2 assets are staged in `release/v0.1.2/` (the exe under that same name plus `SHA256SUMS.txt`), and the
+  trial build of the same code is `release/YouTube-Dashboard-Vision-portable-0.1.2-preview.exe`. The test build is
   `release-test/YouTube Dashboard Vision Test-portable.exe`. A release build overwrites this exe, so copy it
   aside before a trial build. `release/archive/` used to hold the 2026-12-02 and 2026-12-04 builds; the owner
   had it deleted on 2026-12-05, so no older exe is on disk any more — rebuild with `npm run electron:build` if

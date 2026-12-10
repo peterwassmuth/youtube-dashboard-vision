@@ -5,7 +5,7 @@ themes and Vision Mode. React + Vite in Electron, packaged as a single portable 
 
 ## Download
 
-**[Latest release: v0.1.1](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.1)**
+**[Latest release: v0.1.2](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.2)**
 — `YouTube-Dashboard-Vision-portable.exe`, Windows, no installation (93.7 MB).
 
 Start it and build your own dashboard: it opens empty, with a welcome screen that leads you to your first
@@ -21,8 +21,8 @@ certutil -hashfile "YouTube-Dashboard-Vision-portable.exe" SHA256
 sha256sum -c SHA256SUMS.txt      # Git Bash, with both files in the same folder
 ```
 
-SHA-256 for v0.1.1:
-`435fd652b3338039d88d49e8c5c542a4a3f01d5284383b264aa5dcd17b57ca5d`.
+SHA-256 for v0.1.2:
+`8061404c387efcdbd277b715b3378eec78e7f1e5c21c347008abcd5495e8ba2d`.
 
 > [!IMPORTANT]
 > **Some steps belong to your browser, not to this app.**
@@ -142,9 +142,10 @@ Empty release: `npm run build` produced 0 channels, 0 categories and the welcome
 `npm run electron:build:test` built the test version without touching the approved release.
 
 The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`, and a release build overwrites it.
-The current one is a 0.1.2 preview built on 2026-12-10 (93 690 360 bytes, sha256 `78a4bad2…`) that adds the
-sidebar text-size scaling; the exe released as v0.1.1 on 2026-12-05 (93 689 632 bytes, sha256 `435fd652…`) is
-kept beside it as `release/YouTube-Dashboard-Vision-portable.exe` (see `docs/verification.md`). Apart from the version number it is the 2026-12-04 11:11 build, which contains the
+The current one is the v0.1.2 release built on 2026-12-10 (93 691 917 bytes, sha256 `8061404c…`), which adds the
+sidebar text-size scaling and the separate test-build profile; the exe released as v0.1.1 on 2026-12-05
+(93 689 632 bytes, sha256 `435fd652…`) is kept beside it as `release/YouTube-Dashboard-Vision-portable.exe` (see
+`docs/verification.md`). Apart from the version number that one is the 2026-12-04 11:11 build, which contains the
 backup routine (dated file names, `yt-last-export`, import protection) and the error boundary with the modal
 focus fix; 93 690 313 bytes, sha256 `41ccfe59…`. The build it replaced was made on 2026-12-02 13:24 with the
 document title `YouTube Dashboard Vision`, so the window title bar shows the
