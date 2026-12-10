@@ -208,6 +208,32 @@ inside the project. The user's real profile was untouched.
 - Not verified: the result with the eyes (wrapping and row heights are measured, not visually judged), and a
   real screen reader.
 
+### 0.1.2 announcement and sidebar review, 2026-12-10
+
+- The release was announced in Discussions → Announcements:
+  [discussions/5](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/5), "YouTube Dashboard
+  Vision 0.1.2 — the sidebar menu follows your text size". Posted with the GraphQL `createDiscussion` mutation
+  after looking up the Announcements category id. Read back through the API: right category, correct title,
+  3 058 characters of body text, and the page answered `HTTP 200`.
+- The repository has no GitHub milestone objects (`/milestones?state=all` returned `[]`), so there was no
+  milestone to close on GitHub. The v0.1.2 milestone is closed in `docs/repo.md` instead.
+- The menu was reviewed with the eyes for the first time: screenshots of the dev build at 12/16/20/24/28 px in
+  1280×800 and 1024×700, plus the 380×780 mobile drawer at 28 px.
+- What the screenshots show: the title stays on one line at every size, and the labels the earlier run predicted
+  do wrap (`➕ Add Channel`, `📋 New Category`, `📋 Manage Categories`, `🎨 Accent Color` at 28 px). The content
+  column stays aligned and nothing spills out of the menu width.
+- Finding worth acting on: at the default 16 px in a 1280×800 window the menu content is 816 px against 714 px
+  of visible sidebar, so the **A− / A / A+ row is cut in half at the bottom edge and "❓ Usage" is entirely
+  below it**. The menu scrolls (defect 20), so both are reachable, but nothing signals that more follows, and
+  the half-visible buttons look like a rendering fault. This is not new in 0.1.2 — the text-size section was
+  added to a menu that already filled the sidebar — and it is left unfixed pending a decision for 0.1.3.0.
+- Re-measured with the real scrollbar present (headless Chrome without `--hide-scrollbars`), because hiding it
+  gives every item 190 px instead of 175 px: 16 px → 816 px content, 20 px → 913, 24 px → 996, 28 px → 1 143;
+  the sidebar is 220×714. At 28 px four labels take two lines and `👁 Vision OFF` does as well (84 px tall).
+  The earlier 25-combination run reported the same 816/1 143 px, so the numbers agree.
+- Not verified: the announcement as rendered in a browser (only the API body and `HTTP 200`), and window heights
+  other than 800/700 px where the bottom controls are in view.
+
 ### 0.1.2 release, 2026-12-10 (portable exe)
 
 - Version raised to 0.1.2 in `package.json` and the root of `package-lock.json` (both the top-level `version`
