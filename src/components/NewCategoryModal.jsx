@@ -6,7 +6,8 @@ import EmojiPicker from './EmojiPicker';
 
 export default function NewCategoryModal() {
   const { modalNewCat, setModalNewCat, addCategory, allCategories } = useDashboard();
-  const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+  // Type sizes come from the shared dialog scale in modals.css; only the actions live here.
+  const { increaseFont, decreaseFont, resetFont } = useFontSize();
 
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState('');
@@ -37,10 +38,10 @@ export default function NewCategoryModal() {
           <button className="font-btn" onClick={increaseFont} title="Increase text size" aria-label="Increase text size">A+</button>
         </div>
       </div>
-      <label htmlFor="catName" style={{ fontSize }}>Category name</label>
-      <input id="catName" type="text" value={name} onChange={(e) => { setName(e.target.value); setError(''); }} placeholder="e.g. Gaming" spellCheck={false} autoComplete="off" style={{ fontSize }} />
-      <label htmlFor="catEmoji" style={{ fontSize }}>Emoji (optional)</label>
-      <input id="catEmoji" type="text" value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="e.g. 🎮" maxLength={4} spellCheck={false} autoComplete="off" style={{ fontSize }} />
+      <label htmlFor="catName">Category name</label>
+      <input id="catName" type="text" value={name} onChange={(e) => { setName(e.target.value); setError(''); }} placeholder="e.g. Gaming" spellCheck={false} autoComplete="off" />
+      <label htmlFor="catEmoji">Emoji (optional)</label>
+      <input id="catEmoji" type="text" value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="e.g. 🎮" maxLength={4} spellCheck={false} autoComplete="off" />
       <EmojiPicker value={emoji} onSelect={setEmoji} />
       {error && <div className="modal-error show">{error}</div>}
       <div className="modal-buttons">

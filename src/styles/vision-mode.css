@@ -94,9 +94,10 @@ body.vision-mode .modal-error {
   border: 2px dashed #ff9900;
   padding: 10px 12px;
   background: rgba(255, 153, 0, 0.08);
-  border-radius: 6px;
+  border-radius: 8px;
   font-weight: bold;
-  font-size: 14px;
+  /* em so the dialog's shared type scale still applies in Vision Mode. */
+  font-size: 0.95em;
 }
 
 body.light.vision-mode .modal-error {
@@ -318,17 +319,17 @@ body.light.vision-mode .channel .remove-btn:hover {
 .vision-info {
   background: rgba(0, 150, 255, 0.08);
   border: 2px solid rgba(0, 150, 255, 0.25);
-  border-radius: 10px;
-  padding: 14px 16px;
-  margin: 12px 0;
-  font-size: 13px;
-  line-height: 1.7;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 0 0 20px;
+  font-size: 0.9em;
+  line-height: 1.6;
 }
 
 .vision-info strong {
   display: block;
-  margin-bottom: 4px;
-  font-size: 14px;
+  margin-bottom: 6px;
+  font-size: 1em;
 }
 
 

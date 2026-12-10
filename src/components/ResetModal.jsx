@@ -80,7 +80,7 @@ export default function ResetModal() {
         <button type="button" className="cat-action-btn" onClick={() => setSelected([])} disabled={selected.length === 0}>Clear selection</button>
       </div>
 
-      <div className="reset-list" style={{ fontSize }}>
+      <div className="reset-list">
         {options.map(opt => (
           <label className="reset-item" key={opt.key}>
             <input

@@ -1,4 +1,15 @@
-/* MODAL */
+/* =========================================
+   DIALOG DESIGN SYSTEM
+
+   Every dialog renders through Modal.jsx, so all of them share one frame and one type scale
+   instead of per-dialog pixel values. The scale is driven by --ui-scale (written by
+   useFontSize.js), which means A−/A/A+ enlarges the whole dialog proportionally: headings,
+   labels, fields, buttons and the A−/A/A+ controls themselves. The default (scale 1) is 18 px
+   body text, which is comfortable to read without touching the text-size controls.
+
+   Size is expressed in em relative to .modal below, so there is exactly one place to change
+   the dialog typography.
+   ========================================= */
 .modal-overlay {
   display: flex;
   position: fixed;
@@ -12,46 +23,77 @@
   align-items: center;
 }
 
+/* One shared dialog size for every dialog: 720 × 640 at the default text size (was 640 × 600),
+   still capped by 90vh and the viewport width. The height has a common minimum so that short
+   menus read as the same window class as the long ones; content that needs more room grows and
+   then scrolls as before. */
 .modal {
+  /* Spacing scale. All dialog padding and gaps come from these five steps. */
+  --dlg-space-1: 8px;
+  --dlg-space-2: 12px;
+  --dlg-space-3: 18px;
+  --dlg-space-4: 24px;
+  --dlg-space-5: 32px;
+  --dlg-pad: 36px;
+
+  /* Dialog base type. 16 px stored text size → 18 px body, so the default is readable and
+     zoom is an enhancement rather than a requirement. */
+  font-size: calc(18px * var(--ui-scale));
+  line-height: 1.5;
+
+  display: flex;
+  flex-direction: column;
   background: var(--card);
-  border-radius: 16px;
-  padding: 30px;
-  width: 90%;
-  max-width: 500px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  border-radius: 18px;
+  /* No bottom padding here: the action bar owns the bottom edge, so the buttons keep the same
+     36 px gap from the frame whether they rest on the content or stick while it scrolls. */
+  padding: var(--dlg-pad) var(--dlg-pad) 0;
+  width: min(92vw, 720px);
+  max-width: 720px;
+  min-height: min(82vh, 640px);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
   max-height: 90vh;
   overflow-y: auto;
+  /* Keyboard focus scrolls a control into view; without this the pinned action bar would cover
+     it, because scroll-into-view stops at the bottom edge. */
+  scroll-padding-bottom: calc(var(--dlg-space-4) + 3.5em + var(--dlg-pad));
 }
 
+/* The heading grows with the text size instead of sitting at a fixed 20 px. */
 .modal h3 {
-  margin-top: 0;
-  font-size: 20px;
+  margin: 0;
+  font-size: 1.45em;
+  line-height: 1.25;
+  font-weight: 700;
 }
 
 .modal label {
   display: block;
-  margin: 12px 0 4px;
-  font-size: 14px;
-  opacity: 0.8;
+  margin: var(--dlg-space-3) 0 var(--dlg-space-1);
+  font-size: 0.95em;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 .modal input,
 .modal select,
 .modal textarea {
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
   border: 1px solid #444;
   background: var(--bg);
   color: var(--text);
-  font-size: 14px;
+  font-size: 1em;
+  line-height: 1.4;
+  min-height: 48px;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
 }
 
 .modal textarea {
   resize: vertical;
-  margin-top: 4px;
+  min-height: 120px;
 }
 
 .modal select option {
@@ -62,41 +104,50 @@
 .modal-preview {
   display: flex;
   align-items: center;
-  gap: 15px;
-  margin: 15px 0;
-  padding: 12px;
+  gap: var(--dlg-space-3);
+  margin: var(--dlg-space-3) 0;
+  padding: 16px;
   background: var(--bg);
-  border-radius: 10px;
-  min-height: 60px;
+  border-radius: 12px;
+  min-height: 72px;
 }
 
 .modal-preview img {
-  width: 50px;
-  height: 50px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: 2px solid var(--accent);
 }
 
 .modal-preview .preview-name {
   font-weight: bold;
-  font-size: 15px;
+  font-size: 1em;
 }
 
 .modal-preview .preview-placeholder {
-  opacity: 0.5;
-  font-size: 13px;
+  opacity: 0.65;
+  font-size: 0.9em;
 }
 
 .field-hint {
-  margin: 6px 0 0;
-  line-height: 1.5;
-  opacity: 0.65;
+  margin: var(--dlg-space-1) 0 0;
+  font-size: 0.9em;
+  line-height: 1.55;
+  opacity: 0.78;
+}
+
+/* Explanatory line at the top of a dialog (Accent Color, Add Channel's manual form). */
+.modal-note {
+  margin: 0 0 var(--dlg-space-2);
+  font-size: 0.9em;
+  line-height: 1.55;
+  opacity: 0.78;
 }
 
 .modal-error {
   color: #ff6b6b;
-  font-size: 13px;
-  margin-top: 8px;
+  font-size: 0.95em;
+  margin-top: var(--dlg-space-2);
   display: none;
 }
 
@@ -104,20 +155,56 @@
   display: block;
 }
 
+/* The action bar belongs to the frame, not to the content: it rests on the bottom of the shared
+   height, and in a dialog that scrolls (Reset, Usage) it stays visible at the bottom edge
+   instead of ending up below the fold. A hairline separates it from the content that passes
+   underneath, and the card colour hides that content. */
 .modal-buttons {
   display: flex;
-  gap: 10px;
-  margin-top: 20px;
+  gap: var(--dlg-space-2);
+  margin-top: auto;
+  padding-top: var(--dlg-space-4);
+  padding-bottom: var(--dlg-pad);
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--card);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 
-.modal-btn {
+body.light .modal-buttons {
+  border-top-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Equal width inside the button row only: `.modal` is a flex column, so an unscoped
+   flex: 1 would stretch a button that sits directly in the dialog in height as well. */
+.modal-buttons .modal-btn {
   flex: 1;
-  padding: 10px;
-  border-radius: 8px;
+}
+
+/* The dialog's primary action. 52 px tall at the default text size, so it is an easy target
+   and not the smallest thing on screen. */
+.modal-btn {
+  min-height: 52px;
+  padding: 14px 22px;
+  border-radius: 10px;
   border: none;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: bold;
+  font-size: 1em;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Full-width action that sits inside the content (Notes' "+ New Note"). */
+.modal-btn-block {
+  width: 100%;
+  margin-bottom: var(--dlg-space-3);
+}
+
+/* Action that follows a field inside the content (Add Channel's manual "Apply"). */
+.modal-btn-inline {
+  margin-top: var(--dlg-space-3);
 }
 
 .modal-btn-primary {
@@ -149,10 +236,10 @@
 .modal-loading {
   display: none;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  opacity: 0.7;
-  margin: 10px 0;
+  gap: 10px;
+  font-size: 0.9em;
+  opacity: 0.75;
+  margin: var(--dlg-space-2) 0;
 }
 
 .modal-loading.show {
@@ -160,8 +247,8 @@
 }
 
 .modal-loading .spinner {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border: 2px solid #444;
   border-top-color: var(--accent);
   border-radius: 50%;
@@ -173,7 +260,7 @@
 }
 
 body.light .modal {
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.18);
 }
 
 body.light .modal input,
@@ -192,40 +279,43 @@ body.light .modal-btn-secondary:hover {
 }
 
 /* MANAGE CATEGORIES */
+/* No inner scroll area: the dialog itself scrolls, so one scrollbar and one scroll region
+   apply to every dialog. */
 .category-manage-list {
-  max-height: 350px;
-  overflow-y: auto;
-  margin: 10px 0;
+  margin: var(--dlg-space-2) 0;
 }
 
 .category-manage-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  margin: 6px 0;
+  padding: 14px 16px;
+  margin: var(--dlg-space-1) 0;
   background: var(--bg);
-  border-radius: 8px;
-  gap: 10px;
+  border-radius: 10px;
+  gap: var(--dlg-space-2);
 }
 
 .category-manage-item .cat-info {
   flex: 1;
-  font-size: 14px;
+  font-size: 1em;
   font-weight: bold;
 }
 
 .category-manage-item .cat-actions {
   display: flex;
-  gap: 6px;
+  gap: var(--dlg-space-1);
 }
 
 .cat-action-btn {
-  padding: 5px 10px;
-  border-radius: 6px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 8px;
   border: none;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 0.9em;
+  font-family: inherit;
+  font-weight: 600;
   background: #333;
   color: #fff;
 }
@@ -244,12 +334,14 @@ body.light .modal-btn-secondary:hover {
 
 .category-rename-input {
   flex: 1;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
   border: 1px solid #444;
   background: var(--bg);
   color: var(--text);
-  font-size: 14px;
+  font-size: 1em;
+  min-height: 44px;
+  font-family: inherit;
 }
 
 body.light .category-manage-item {
@@ -271,19 +363,20 @@ body.light .category-rename-input {
 
 /* NOTES */
 .notes-list {
-  max-height: 300px;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dlg-space-1);
 }
 
 .note-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  margin: 6px 0;
+  padding: 14px 16px;
   background: var(--bg);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
+  gap: var(--dlg-space-2);
   transition: background 0.15s;
 }
 
@@ -297,20 +390,21 @@ body.light .note-item:hover {
 
 .note-item .note-title {
   flex: 1;
-  font-size: 14px;
+  font-size: 1em;
   font-weight: bold;
 }
 
+/* 0.8em at 0.7 opacity still clears AA on both themes; the old 11 px / 0.5 did not on dark. */
 .note-item .note-date {
-  font-size: 11px;
-  opacity: 0.5;
-  margin-left: 10px;
+  font-size: 0.8em;
+  opacity: 0.7;
+  white-space: nowrap;
 }
 
 .note-item .note-actions {
   display: flex;
-  gap: 4px;
-  margin-left: 10px;
+  gap: 6px;
+  flex: none;
 }
 
 body.light #noteContent,
@@ -320,27 +414,27 @@ body.light .modal textarea {
 
 .notes-empty {
   text-align: center;
-  padding: 20px;
-  opacity: 0.5;
-  font-size: 14px;
+  padding: 28px 20px;
+  opacity: 0.7;
+  font-size: 0.95em;
 }
 
 /* EMOJI PICKER */
 .emoji-picker {
-  margin-top: 8px;
+  margin-top: var(--dlg-space-2);
 }
 
 .emoji-picker-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 8px;
+  gap: var(--dlg-space-1);
+  padding: 10px 16px;
+  border-radius: 10px;
   border: 2px solid var(--accent);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.95em;
   font-weight: bold;
   cursor: pointer;
 }
@@ -350,23 +444,23 @@ body.light .modal textarea {
 }
 
 .emoji-picker-trigger-icon {
-  font-size: 16px;
+  font-size: 1.15em;
 }
 
 .emoji-picker-panel {
-  margin-top: 8px;
-  padding: 10px;
+  margin-top: var(--dlg-space-1);
+  padding: var(--dlg-space-2);
   background: var(--bg);
   border: 1px solid #444;
-  border-radius: 10px;
-  max-height: 288px;
+  border-radius: 12px;
+  max-height: 300px;
   overflow-y: auto;
 }
 
 .emoji-picker-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
+  gap: var(--dlg-space-1);
 }
 
 .emoji-choice {
@@ -378,9 +472,9 @@ body.light .modal textarea {
   padding: 0;
   background: transparent;
   border: 2px solid transparent;
-  border-radius: 8px;
+  border-radius: 10px;
   font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
-  font-size: 22px;
+  font-size: 1.35em;
   line-height: 1;
   cursor: pointer;
 }
@@ -410,13 +504,13 @@ body.vision-mode .emoji-picker-panel {
 .color-picker-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  margin: 15px 0;
+  gap: var(--dlg-space-2);
+  margin: var(--dlg-space-3) 0;
 }
 
 .color-swatch {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: 3px solid transparent;
   cursor: pointer;
@@ -429,7 +523,7 @@ body.vision-mode .emoji-picker-panel {
 }
 
 .color-swatch:hover {
-  transform: scale(1.15);
+  transform: scale(1.12);
   box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
 }
 
@@ -453,13 +547,13 @@ body.vision-mode .emoji-picker-panel {
 .color-custom-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 12px;
+  gap: var(--dlg-space-2);
+  margin-top: var(--dlg-space-3);
 }
 
 .color-custom-row input[type="color"] {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -467,9 +561,10 @@ body.vision-mode .emoji-picker-panel {
   background: none;
 }
 
-.color-custom-row label {
-  font-size: 13px;
-  opacity: 0.7;
+.modal .color-custom-row label {
+  font-size: 0.95em;
+  opacity: 0.85;
+  margin: 0;
 }
 
 body.light .color-swatch.active {
@@ -488,12 +583,13 @@ body.light .color-swatch.active::after {
 
 /* Advice only — the chosen accent is always applied. Icon + text, never colour alone. */
 .accent-hint {
-  margin: 12px 0 0;
-  padding: 10px 12px;
+  margin: var(--dlg-space-3) 0 0;
+  padding: var(--dlg-space-2) 14px;
   border-left: 4px solid #ff9900;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(255, 153, 0, 0.1);
-  line-height: 1.5;
+  font-size: 0.9em;
+  line-height: 1.55;
 }
 
 body.light .accent-hint {
@@ -501,32 +597,43 @@ body.light .accent-hint {
   background: rgba(204, 102, 0, 0.08);
 }
 
-/* USAGE MODAL - ACCESSIBILITY */
+/* DIALOG HEADER — shared by every dialog: title on the left, text-size controls on the right,
+   separated from the content by a hairline so the frame reads the same everywhere. */
 .usage-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--dlg-space-2) var(--dlg-space-3);
+  padding-bottom: var(--dlg-space-3);
+  margin-bottom: var(--dlg-space-4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+body.light .usage-header {
+  border-bottom-color: rgba(0, 0, 0, 0.1);
 }
 
 .usage-header h3 {
   margin: 0;
 }
 
+/* A− / A / A+ — 52 px targets at the default size (was 36). The glyph follows the dialog's type
+   scale up to a cap, so it never becomes larger than its target at the biggest text size. */
 .usage-font-controls {
   display: flex;
-  gap: 4px;
+  gap: 8px;
 }
 
 .font-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
   border: 2px solid var(--accent);
   background: transparent;
   color: var(--text);
-  font-size: 14px;
+  font-size: clamp(18px, 1.05em, 24px);
+  font-family: inherit;
   font-weight: bold;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
@@ -546,28 +653,31 @@ body.light .accent-hint {
 }
 
 .font-btn-reset {
-  font-size: 16px;
+  font-size: clamp(18px, 1.15em, 26px);
 }
 
+/* USAGE MODAL - ACCESSIBILITY */
 .usage-intro {
-  margin: 12px 0 16px;
-  line-height: 1.7;
+  margin: 0 0 var(--dlg-space-4);
+  font-size: 1em;
+  line-height: 1.65;
   opacity: 0.9;
 }
 
+/* One scroll region per dialog (the .modal itself), so the guide no longer scrolls inside a
+   scroll. */
 .usage-sections {
-  max-height: 50vh;
-  overflow-y: auto;
-  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dlg-space-2);
 }
 
 .usage-item {
   background: var(--bg);
-  border-radius: 10px;
-  padding: 16px 18px;
-  margin-bottom: 12px;
+  border-radius: 12px;
+  padding: 18px 20px;
   border-left: 4px solid var(--accent);
-  line-height: 1.7;
+  line-height: 1.6;
   transition: border-color 0.2s;
 }
 
@@ -582,32 +692,34 @@ body.light .usage-item:hover {
 .usage-item-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: var(--dlg-space-2);
+  margin-bottom: var(--dlg-space-1);
 }
 
 .usage-icon {
-  font-size: 1.3em;
+  font-size: 1.25em;
 }
 
 .usage-title {
   font-weight: bold;
-  font-size: 1.15em;
+  font-size: 1.1em;
   /* Accent text adjusted for the active page background (see useTheme.js), because the raw
      accent measured only 3.57:1 on the light theme. */
   color: var(--accent-text);
 }
 
 .usage-desc {
-  margin: 6px 0;
+  margin: var(--dlg-space-1) 0;
+  font-size: 1em;
   opacity: 0.9;
 }
 
 .usage-how {
-  margin: 8px 0 0;
-  padding-top: 8px;
+  margin: var(--dlg-space-2) 0 0;
+  padding-top: var(--dlg-space-2);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  opacity: 0.8;
+  font-size: 0.95em;
+  opacity: 0.85;
 }
 
 body.light .usage-how {
@@ -617,29 +729,30 @@ body.light .usage-how {
 /* Backup status under the Export description. Icon plus text, so the state never depends on
    the highlight colour alone. */
 .usage-backup-status {
-  margin: 8px 0 0;
-  padding: 6px 10px;
-  border-radius: 6px;
+  margin: var(--dlg-space-2) 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--accent) 10%, transparent);
-  font-size: 0.95em;
+  font-size: 0.9em;
 }
 
 .usage-footer {
-  margin-top: 16px;
+  margin-top: var(--dlg-space-4);
 }
 
 .usage-footer h4 {
-  margin: 16px 0 8px;
-  color: var(--accent);
+  margin: var(--dlg-space-4) 0 var(--dlg-space-2);
+  font-size: 1.05em;
+  color: var(--accent-text);
 }
 
 .usage-footer ul {
-  padding-left: 24px;
-  line-height: 1.8;
+  padding-left: var(--dlg-space-4);
+  line-height: 1.7;
 }
 
 .usage-footer li {
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .usage-footer kbd {
@@ -674,15 +787,15 @@ body.light .nav-usage {
 
 /* RESET MENU */
 .reset-hint {
-  margin: 10px 0 0;
-  font-size: 13px;
-  opacity: 0.75;
+  margin: var(--dlg-space-2) 0 0;
+  font-size: 0.9em;
+  opacity: 0.8;
 }
 
 .reset-quick {
   display: flex;
-  gap: 8px;
-  margin: 12px 0 6px;
+  gap: var(--dlg-space-2);
+  margin: var(--dlg-space-2) 0 var(--dlg-space-1);
   flex-wrap: wrap;
 }
 
@@ -692,27 +805,28 @@ body.light .nav-usage {
 }
 
 .reset-list {
-  max-height: 320px;
-  overflow-y: auto;
-  margin: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: var(--dlg-space-1) 0;
 }
 
 /* Specificity beats the generic .modal label / .modal input rules above. */
 .modal .reset-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 6px 0;
-  padding: 10px 12px;
-  border-radius: 8px;
+  gap: var(--dlg-space-2);
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
   background: var(--bg);
   cursor: pointer;
   opacity: 1;
 }
 
 .modal .reset-item input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   flex: none;
   accent-color: var(--accent);
@@ -726,8 +840,8 @@ body.light .nav-usage {
 
 .modal .reset-item .reset-detail {
   margin-left: auto;
-  font-size: 0.8em;
-  opacity: 0.75;
+  font-size: 0.85em;
+  opacity: 0.8;
   text-align: right;
 }
 
@@ -737,7 +851,7 @@ body.light .nav-usage {
 
 /* The one row that deletes content: marked with a border, not colour alone. */
 .modal .reset-item.danger {
-  margin-top: 14px;
+  margin-top: var(--dlg-space-2);
   border: 1px solid rgba(255, 90, 90, 0.6);
 }
 

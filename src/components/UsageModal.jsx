@@ -100,7 +100,8 @@ const SECTIONS = [
 
 export default function UsageModal() {
   const { modalUsage, setModalUsage } = useDashboard();
-  const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+  // Type sizes come from the shared dialog scale in modals.css; only the actions live here.
+  const { increaseFont, decreaseFont, resetFont } = useFontSize();
   // Read on every open, so the line is current after an export.
   const lastBackup = formatLastExport(getLastExport());
 
@@ -115,7 +116,7 @@ export default function UsageModal() {
         </div>
       </div>
 
-      <p className="usage-intro" style={{ fontSize }}>
+      <p className="usage-intro">
         Welcome! This guide explains every button and feature in the sidebar.
         Use the <strong>A− / A / A+</strong> buttons above, or the Text size controls in the sidebar, to
         adjust text size for better readability.
@@ -125,7 +126,7 @@ export default function UsageModal() {
         If you have difficulty distinguishing colors or prefer a clearer interface, enable <strong>Vision Mode</strong> in the sidebar. It adds strong borders, dashed patterns, striped danger indicators, and text labels — so no information depends on color alone. Designed for protanopia, deuteranopia, tritanopia, achromatopsia, and everyone in between.
       </div>
 
-      <div className="usage-sections" style={{ fontSize }}>
+      <div className="usage-sections">
         {SECTIONS.map((s, i) => (
           <div className="usage-item" key={i}>
             <div className="usage-item-header">
@@ -147,16 +148,16 @@ export default function UsageModal() {
 
       <div className="usage-footer">
         <div className="usage-shortcuts">
-          <h4 style={{ fontSize }}>⌨️ Keyboard Shortcuts</h4>
-          <ul style={{ fontSize }}>
+          <h4>⌨️ Keyboard Shortcuts</h4>
+          <ul>
             <li><kbd>Esc</kbd> — Close any open modal/dialog</li>
             <li><kbd>Tab</kbd> / <kbd>Shift + Tab</kbd> — Move between buttons, favorite stars, remove buttons and reorder handles; press <kbd>Enter</kbd> or <kbd>Space</kbd> to activate (on a reorder handle, use <kbd>↑</kbd> / <kbd>↓</kbd> to move the card)</li>
           </ul>
         </div>
 
         <div className="usage-tips">
-          <h4 style={{ fontSize }}>💡 Tips</h4>
-          <ul style={{ fontSize }}>
+          <h4>💡 Tips</h4>
+          <ul>
             <li>Drag the ⠿ handle on channel cards to reorder them within a category, or focus the handle and press <kbd>↑</kbd> / <kbd>↓</kbd></li>
             <li>The ✕ button on channel cards removes them (appears on hover or keyboard focus)</li>
             <li>Click any channel image or name to open it on YouTube</li>
@@ -166,8 +167,8 @@ export default function UsageModal() {
         </div>
       </div>
 
-      <div className="modal-buttons" style={{ marginTop: 20 }}>
-        <button className="modal-btn modal-btn-primary" style={{ width: '100%' }} onClick={() => setModalUsage(false)}>
+      <div className="modal-buttons">
+        <button className="modal-btn modal-btn-primary" onClick={() => setModalUsage(false)}>
           Close
         </button>
       </div>

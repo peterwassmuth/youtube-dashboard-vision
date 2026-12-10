@@ -11,7 +11,8 @@ const FETCH_BUDGET_MS = 12000;
 
 export default function AddChannelModal() {
   const { modalAdd, setModalAdd, addChannel, allCategories, addCategory } = useDashboard();
-  const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+  // Type sizes come from the shared dialog scale in modals.css; only the actions live here.
+  const { increaseFont, decreaseFont, resetFont } = useFontSize();
 
   const [url, setUrl] = useState('');
   const [preview, setPreview] = useState(null);
@@ -170,20 +171,20 @@ export default function AddChannelModal() {
           <button className="font-btn" onClick={increaseFont} title="Increase text size" aria-label="Increase text size">A+</button>
         </div>
       </div>
-      <label htmlFor="addChannelUrl" style={{ fontSize }}>YouTube-URL</label>
-      <input id="addChannelUrl" type="text" value={url} onChange={handleUrlChange} placeholder="https://www.youtube.com/@channelname" spellCheck={false} autoComplete="off" style={{ fontSize }} />
+      <label htmlFor="addChannelUrl">YouTube-URL</label>
+      <input id="addChannelUrl" type="text" value={url} onChange={handleUrlChange} placeholder="https://www.youtube.com/@channelname" spellCheck={false} autoComplete="off" />
       {loading && (
         <div className="modal-loading show"><div className="spinner" /><span>Fetching channel info...</span></div>
       )}
       {error && <div className="modal-error show">⚠️ {error}</div>}
       {manualMode && (
         <div style={{ textAlign: 'left' }}>
-          <p style={{ margin: '0 0 10px', fontSize: Math.max(13, fontSize - 3), opacity: 0.7 }}>Could not auto-fetch. Enter details manually:</p>
-          <label htmlFor="manualName" style={{ fontSize }}>Channel name</label>
-          <input id="manualName" type="text" value={manualName} onChange={(e) => setManualName(e.target.value)} spellCheck={false} autoComplete="off" style={{ fontSize }} />
-          <label htmlFor="manualImg" style={{ fontSize }}>Image URL</label>
-          <input id="manualImg" type="text" value={manualImg} onChange={(e) => setManualImg(e.target.value)} placeholder="https://yt3.googleusercontent.com/..." spellCheck={false} autoComplete="off" style={{ fontSize }} />
-          <button className="modal-btn modal-btn-primary" style={{ marginTop: 10 }} onClick={applyManual}>Apply</button>
+          <p className="modal-note">Could not auto-fetch. Enter details manually:</p>
+          <label htmlFor="manualName">Channel name</label>
+          <input id="manualName" type="text" value={manualName} onChange={(e) => setManualName(e.target.value)} spellCheck={false} autoComplete="off" />
+          <label htmlFor="manualImg">Image URL</label>
+          <input id="manualImg" type="text" value={manualImg} onChange={(e) => setManualImg(e.target.value)} placeholder="https://yt3.googleusercontent.com/..." spellCheck={false} autoComplete="off" />
+          <button className="modal-btn modal-btn-primary modal-btn-inline" onClick={applyManual}>Apply</button>
         </div>
       )}
       {preview && !manualMode && (
@@ -193,13 +194,13 @@ export default function AddChannelModal() {
           ) : (
             <img src={preview.img} alt="" onError={() => setPreviewImgFailed(true)} />
           )}
-          <span className="preview-name" style={{ fontSize }}>{preview.name}</span>
+          <span className="preview-name">{preview.name}</span>
         </div>
       )}
       {!loading && !manualMode && !preview && (
         <div className="modal-preview"><span className="preview-placeholder">Paste a URL above to preview</span></div>
       )}
-      <label htmlFor="addChannelCat" style={{ fontSize }}>Category</label>
+      <label htmlFor="addChannelCat">Category</label>
       <input
         id="addChannelCat"
         type="text"
@@ -210,14 +211,13 @@ export default function AddChannelModal() {
         spellCheck={false}
         autoComplete="off"
         aria-describedby="addChannelCatHint"
-        style={{ fontSize }}
       />
       <datalist id="addChannelCatOptions">
         {allCategories.map(c => (
           <option key={c.key} value={c.name} />
         ))}
       </datalist>
-      <p id="addChannelCatHint" className="field-hint" style={{ fontSize: Math.max(13, fontSize - 3) }}>
+      <p id="addChannelCatHint" className="field-hint">
         Type a name that does not exist yet and the category is created when you add the channel.
       </p>
       {catError && <div className="modal-error show">{catError}</div>}

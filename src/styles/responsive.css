@@ -13,7 +13,10 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 260px;
+    /* 260px is the drawer's own width at the default text size; above it the drawer follows
+       the desktop menu so its labels keep their single line, capped so the page stays visible
+       behind it on narrow screens. */
+    width: max(260px, min(var(--sidebar-width), calc(100vw - 40px)));
     height: 100vh;
     z-index: 50;
     transform: translateX(-100%);
@@ -32,7 +35,7 @@
 
   /* The drawer starts at the top of the screen, so the extra room that lines "Home" up with
      the content on desktop only wastes space here: keep the plain 8px gap. */
-  .sidebar h2 + .nav-item { margin-top: 8px; }
+  .sidebar-scroll > .nav-item:first-child { margin-top: 8px; }
 
   .sidebar-overlay.active { display: block; }
 
@@ -85,8 +88,9 @@
 }
 
 @media (max-width: 600px) {
-  .modal { padding: 20px; width: 95%; }
-  .modal h3 { font-size: 17px; }
+  /* Same dialog frame, just less outer padding: the heading stays on the shared em scale. The
+     action bar keeps half of that padding, as on desktop. */
+  .modal { --dlg-pad: 22px; padding: 22px 22px 0; width: 95%; }
   .channel .remove-btn { opacity: 0.7; width: 26px; height: 26px; font-size: 16px; }
   .category-manage-item { flex-wrap: wrap; }
   .category-manage-item .cat-actions { width: 100%; justify-content: flex-end; }
@@ -102,8 +106,8 @@
 }
 
 @media (max-width: 600px) {
-  .usage-sections { max-height: 40vh; }
-  .usage-item { padding: 12px 14px; }
-  .usage-header { flex-direction: column; align-items: flex-start; }
+  .usage-item { padding: 14px 16px; }
+  .usage-header { flex-direction: row; align-items: center; }
+  .usage-header h3 { font-size: 1.25em; }
 }
 

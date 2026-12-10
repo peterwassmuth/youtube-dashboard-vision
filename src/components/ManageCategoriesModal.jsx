@@ -5,7 +5,8 @@ import Modal from './Modal';
 
 export default function ManageCategoriesModal() {
   const { modalManageCats, setModalManageCats, allCategories, allChannels, renameCategory, deleteCategory } = useDashboard();
-  const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+  // Type sizes come from the shared dialog scale in modals.css; only the actions live here.
+  const { increaseFont, decreaseFont, resetFont } = useFontSize();
 
   const [editing, setEditing] = useState(null);
   const [editValue, setEditValue] = useState('');
@@ -52,7 +53,6 @@ export default function ManageCategoriesModal() {
                 <>
                   <input
                     className="category-rename-input"
-                    style={{ fontSize }}
                     id="catRename"
                     aria-label="Category name"
                     value={editValue}
@@ -70,7 +70,7 @@ export default function ManageCategoriesModal() {
                 </>
               ) : (
                 <>
-                  <span className="cat-info" style={{ fontSize }}>
+                  <span className="cat-info">
                     {cat.name} ({count}){!isCustom ? ' [built-in]' : ''}
                   </span>
                   <div className="cat-actions">

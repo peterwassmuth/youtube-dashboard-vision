@@ -28,7 +28,8 @@ const MIN_CONTRAST = 3; // WCAG 1.4.11, non-text contrast
 
 export default function ColorPickerModal() {
   const { modalColor, setModalColor, accentColor, setAccentColor, isLight, visionMode } = useDashboard();
-  const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+  // Type sizes come from the shared dialog scale in modals.css; only the actions live here.
+  const { increaseFont, decreaseFont, resetFont } = useFontSize();
 
   // Advice only: whatever the user picks is saved and applied, never blocked.
   const ratio = contrastRatio(accentColor, isLight ? BACKGROUND.light : BACKGROUND.dark);
@@ -44,7 +45,7 @@ export default function ColorPickerModal() {
           <button className="font-btn" onClick={increaseFont} title="Increase text size" aria-label="Increase text size">A+</button>
         </div>
       </div>
-      <p style={{ fontSize: Math.max(13, fontSize - 3), opacity: 0.7, margin: '0 0 5px' }}>Choose an accent color for the dashboard:</p>
+      <p className="modal-note">Choose an accent color for the dashboard:</p>
       <div className="color-picker-grid">
         {ACCENT_PRESETS.map(p => {
           const isActive = accentColor.toLowerCase() === p.color.toLowerCase();
@@ -68,16 +69,16 @@ export default function ColorPickerModal() {
           value={accentColor}
           onChange={(e) => setAccentColor(e.target.value)}
         />
-        <label htmlFor="customAccent" style={{ fontSize }}>Custom color</label>
+        <label htmlFor="customAccent">Custom color</label>
       </div>
       {visionMode && (
-        <p className="accent-hint" role="status" style={{ fontSize: Math.max(13, fontSize - 3) }}>
+        <p className="accent-hint" role="status">
           👁 Vision Mode is on, so the blue accent is used instead. Your color is saved and applies when
           Vision Mode is turned off.
         </p>
       )}
       {!visionMode && lowContrast && (
-        <p className="accent-hint" role="status" style={{ fontSize: Math.max(13, fontSize - 3) }}>
+        <p className="accent-hint" role="status">
           ⚠️ Low contrast on this background ({ratio.toFixed(1)}:1, below {MIN_CONTRAST}:1). Your color is
           still applied — try a lighter or darker shade, or turn on 👁 Vision Mode.
         </p>

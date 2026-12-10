@@ -5,7 +5,8 @@ import Modal from './Modal';
 
 export default function NotesModal() {
   const { modalNotes, setModalNotes, notes, saveNote, deleteNote } = useDashboard();
-  const { fontSize, increaseFont, decreaseFont, resetFont } = useFontSize();
+  // Type sizes come from the shared dialog scale in modals.css; only the actions live here.
+  const { increaseFont, decreaseFont, resetFont } = useFontSize();
 
   const [view, setView] = useState('list');
   const [editId, setEditId] = useState(null);
@@ -51,10 +52,10 @@ export default function NotesModal() {
       </div>
       {view === 'list' ? (
         <>
-          <button className="modal-btn modal-btn-primary" style={{ width: '100%', marginBottom: 12 }} onClick={() => openEditor(null)}>
+          <button className="modal-btn modal-btn-primary modal-btn-block" onClick={() => openEditor(null)}>
             + New Note
           </button>
-          <div className="notes-list" style={{ fontSize }}>
+          <div className="notes-list">
             {sorted.length === 0 ? (
               <div className="notes-empty">No notes yet. Click "+ New Note" to create one.</div>
             ) : (
@@ -70,16 +71,16 @@ export default function NotesModal() {
               ))
             )}
           </div>
-          <div className="modal-buttons" style={{ marginTop: 12 }}>
-            <button className="modal-btn modal-btn-secondary" style={{ width: '100%' }} onClick={() => setModalNotes(false)}>Close</button>
+          <div className="modal-buttons">
+            <button className="modal-btn modal-btn-secondary" onClick={() => setModalNotes(false)}>Close</button>
           </div>
         </>
       ) : (
         <>
-          <label htmlFor="noteTitle" style={{ fontSize }}>Title</label>
-          <input id="noteTitle" type="text" value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="Note title..." spellCheck={false} autoComplete="off" autoFocus style={{ fontSize }} />
-          <label htmlFor="noteContent" style={{ fontSize }}>Content</label>
-          <textarea id="noteContent" value={content} onChange={(e) => setContent(e.target.value)} placeholder="Write your note here..." rows={8} spellCheck={false} style={{ fontSize }} />
+          <label htmlFor="noteTitle">Title</label>
+          <input id="noteTitle" type="text" value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="Note title..." spellCheck={false} autoComplete="off" autoFocus />
+          <label htmlFor="noteContent">Content</label>
+          <textarea id="noteContent" value={content} onChange={(e) => setContent(e.target.value)} placeholder="Write your note here..." rows={8} spellCheck={false} />
           {error && <div className="modal-error show">⚠️ {error}</div>}
           <div className="modal-buttons">
             <button className="modal-btn modal-btn-secondary" onClick={() => setView('list')}>Cancel</button>
