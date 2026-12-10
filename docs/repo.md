@@ -79,6 +79,14 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   [discussions/5](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/5). GitHub has no
   milestone object for 0.1.x (`/milestones?state=all` is empty), so the closure is recorded here instead of by
   closing a milestone on GitHub; nothing from 0.1.2 is open, and development continues on 0.1.3.0.
+- The tag `v0.1.4.0` is annotated and points at the release commit that carries this section. Its message says
+  what the milestone contains: every dialog rebuilt as one design system (720 × 640 frame, 18 px `em` scale,
+  52 px A−/A/A+ targets, action bar pinned to the bottom) and a menu footer that keeps the text-size row and
+  Usage reachable at every text size. The planning label 0.1.3.0 (the sidebar footer, the breathing room at large
+  text sizes and the one-line labels) was never released on its own and is folded into this version.
+- The package version is `0.1.4`, not `0.1.4.0`: npm's `version` field accepts three parts only, and the exe's
+  `VersionInfo` follows it. The tag and the release title keep the fourth digit the milestones are planned with,
+  which is the same convention the documents already used for “0.1.3.0”.
 - When bumping: change `package.json` and the lockfile root together, commit, then tag that commit with an
   annotated tag whose message says what the milestone contains. Never move an existing tag, and treat pushing
   a tag as the same kind of action as pushing `main` — it needs an explicit instruction.

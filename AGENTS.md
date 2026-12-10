@@ -118,18 +118,19 @@ and look like data shipped inside the public exe (this happened on 2026-12-05; s
 
 - Build output: **`release/`** (configured in `package.json` → `build.directories.output`; a relative path, so
   it resolves to the project root, and git-ignored). The test build goes to **`release-test/`**.
-- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — built 2026-12-10 13:03 (93 692 039 bytes,
-  sha256 `489c37a5…`) with the unified dialog design system (defect 41: 720 × 640 frame, 18 px `em` type scale,
-  52 px A−/A/A+ targets, sticky action bar) on top of the shared dialog frame (defect 40), the one-line sidebar
-  labels (defects 38–39) and the v0.1.2 code: every dialog opens at the same size with its actions pinned to the
-  bottom, the sidebar follows the text size, “📋 Manage” keeps the full name in `aria-label`/`title`, and the
-  test-build profile split is in place (see `docs/verification.md`). This is **not the approved release yet** —
-  the owner is testing it. The build 12:12 (93 690 892 bytes, sha256 `2219bf11…`) was overwritten by this one,
-  as was the trial build 11:33 (93 690 949 bytes, sha256 `99bd51b0…`). The v0.1.2 release built 09:21 (93 691 917 bytes, sha256 `8061404c…`) was overwritten in place,
-  but the uploaded copy is kept in `release/v0.1.2/`. The exe released as v0.1.1 on 2026-12-05 (93 689 632 bytes,
-  sha256 `435fd652…`) is kept beside it as `release/YouTube-Dashboard-Vision-portable.exe`; the two uploaded
-  v0.1.2 assets are staged in `release/v0.1.2/` (the exe under that same name plus `SHA256SUMS.txt`), and the
-  trial build of the same code is `release/YouTube-Dashboard-Vision-portable-0.1.2-preview.exe`. The test build is
+- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — the v0.1.4.0 release, built 2026-12-10 13:24
+  (93 692 652 bytes, sha256 `4c1ccc5b…`; `VersionInfo` 0.1.4): the unified dialog design system (defect 41:
+  720 × 640 frame, 18 px `em` type scale, 52 px A−/A/A+ targets, sticky action bar) on top of the shared dialog
+  frame (defect 40) and the menu footer with one-line labels (defects 37–39). Every dialog opens at the same size
+  with its actions pinned to the bottom, the menu follows the text size, “📋 Manage” keeps the full name in
+  `aria-label`/`title`, and the test-build profile split is in place (see `docs/verification.md`). The owner
+  approved this version on 2026-12-10. The 13:03 build (93 692 039 bytes, sha256 `489c37a5…`) and the 12:12 build
+  (93 690 892 bytes, sha256 `2219bf11…`) were overwritten by it. The exe released as v0.1.1 on 2026-12-05
+  (93 689 632 bytes, sha256 `435fd652…`) is kept beside it as
+  `release/YouTube-Dashboard-Vision-portable.exe`; the two uploaded
+  v0.1.2 assets are staged in `release/v0.1.2/` (the exe under `YouTube-Dashboard-Vision-portable.exe` plus
+  `SHA256SUMS.txt`), and the trial build of that code is
+  `release/YouTube-Dashboard-Vision-portable-0.1.2-preview.exe`. The test build is
   `release-test/YouTube Dashboard Vision Test-portable.exe`. A release build overwrites this exe, so copy it
   aside before a trial build. `release/archive/` used to hold the 2026-12-02 and 2026-12-04 builds; the owner
   had it deleted on 2026-12-05, so no older exe is on disk any more — rebuild with `npm run electron:build` if

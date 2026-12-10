@@ -5,8 +5,9 @@ themes and Vision Mode. React + Vite in Electron, packaged as a single portable 
 
 ## Download
 
-**[Latest release: v0.1.2](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.2)**
-— `YouTube-Dashboard-Vision-portable.exe`, Windows, no installation (93.7 MB).
+**[Latest release: v0.1.4.0](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.4.0)**
+— `YouTube-Dashboard-Vision-portable.exe`, Windows, no installation (93.7 MB). What changed in each version is
+in the [changelog](docs/CHANGELOG.md).
 
 Start it and build your own dashboard: it opens empty, with a welcome screen that leads you to your first
 category. The app never asks for your Google account — channel links open in your regular browser, where you
@@ -21,8 +22,8 @@ certutil -hashfile "YouTube-Dashboard-Vision-portable.exe" SHA256
 sha256sum -c SHA256SUMS.txt      # Git Bash, with both files in the same folder
 ```
 
-SHA-256 for v0.1.2:
-`8061404c387efcdbd277b715b3378eec78e7f1e5c21c347008abcd5495e8ba2d`.
+SHA-256 for v0.1.4.0:
+`4c1ccc5b1cf35972aa722ceb71aa4f5a71987ebddf7f22de2b35fbb57da38324`.
 
 > [!IMPORTANT]
 > **Some steps belong to your browser, not to this app.**
@@ -142,8 +143,10 @@ Empty release: `npm run build` produced 0 channels, 0 categories and the welcome
 `npm run electron:build:test` built the test version without touching the approved release.
 
 The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`, and a release build overwrites it.
-The current one is the v0.1.2 release built on 2026-12-10 (93 691 917 bytes, sha256 `8061404c…`), which adds the
-sidebar text-size scaling and the separate test-build profile; the exe released as v0.1.1 on 2026-12-05
+The current one is the v0.1.4.0 release built on 2026-12-10 (93 692 652 bytes, sha256 `4c1ccc5b…`): every
+dialog rebuilt as one design system (720 × 640 frame, 18 px base, 52 px text-size buttons, action bar pinned to
+the bottom) and a menu whose text-size row and Usage stay reachable, on top of the sidebar text-size scaling and
+the separate test-build profile; the exe released as v0.1.1 on 2026-12-05
 (93 689 632 bytes, sha256 `435fd652…`) is kept beside it as `release/YouTube-Dashboard-Vision-portable.exe` (see
 `docs/verification.md`). Apart from the version number that one is the 2026-12-04 11:11 build, which contains the
 backup routine (dated file names, `yt-last-export`, import protection) and the error boundary with the modal

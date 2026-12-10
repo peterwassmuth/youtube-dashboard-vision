@@ -745,6 +745,25 @@ Scaling (DPI), maximizing and heavy load, measured 2026-12-02 in the exe above v
   no left/right. The order was stored correctly in `yt-channelOrder`. The behavior is kept and is documented here
   (decision 2026-12-02); how it *feels* to sort that way has still not been assessed.
 
+### Release 0.1.4.0, 2026-12-10 13:24 (portable exe, isolated profile)
+
+- Version raised to `0.1.4` in `package.json` and in both version fields at the root of `package-lock.json` (the
+  milestone tag keeps the fourth digit, `v0.1.4.0`; npm accepts three parts only). `npm run build` produced
+  `dist/index.html` 285.15 kB, and `npx electron-builder --win portable -c.directories.output=release-tmp`
+  (exit 0 — the documented `EBUSY` workaround, `release/win-unpacked` was locked) wrote the artifact, which was
+  copied over `release/YouTube Dashboard Vision-portable.exe`: **93 692 652 bytes**, sha256
+  `4c1ccc5b1cf35972aa722ceb71aa4f5a71987ebddf7f22de2b35fbb57da38324`; the built file and the copy have the same
+  hash. `release-tmp` was deleted afterwards.
+- Exe metadata: `FileVersion` and `ProductVersion` `0.1.4`, `ProductName` "YouTube Dashboard Vision". The payload
+  (`app.asar`) contains `min(92vw,720px)`, `--dlg-pad:36px`, `calc(18px * var(--ui-scale))` and
+  `sidebar-footer` — the dialog design system on top of the menu footer.
+- Started with an isolated profile (`--user-data-dir` in `$TEMP`, deleted afterwards): the window opened with the
+  title “YouTube Dashboard Vision”; every process it started was terminated afterwards. The seven dialogs were
+  **not** re-measured in this build — the measurements are the Chrome 159 runs above, and the 13:03 build of the
+  same code (93 692 039 bytes) was started the same way.
+- Not verified: a real screen reader, the dialog sizes inside this exe, light theme and Vision Mode in the exe,
+  and how the sticky action bar behaves with a very long note title.
+
 ### Channel ids, saved order and accessibility, 2026-12-04 (Chrome 158 headless, dev build and `vite preview` of the product build)
 
 - Channel ids: two adds in the dev build gave `custom-channel-mx8avj4k` and `custom-channel-mx8avszq` (42 →
