@@ -225,8 +225,16 @@ inside the project. The user's real profile was untouched.
   28 (scale 1.75), each read after a real reload, with 0 px horizontal overflow at 28 px.
 - Started a second time with a fresh isolated profile: the page contains "Welcome to YouTube Dashboard Vision",
   the "Create your first category" button and the `MIT License` copyright line.
+- Tagged `v0.1.2` (annotated tag object `726c565…`, peeling to the version-bump commit `cb92f26`); the tag and
+  `main` were pushed together. Release id 476360552.
+- Release assets: the exe (93 691 917 bytes, asset id 859386027) and `SHA256SUMS.txt` (104 bytes, asset id
+  859386450). Downloaded both anonymously from `releases/download/v0.1.2/` into an empty folder: `HTTP 200`,
+  93 691 917 and 104 bytes, and `sha256sum -c SHA256SUMS.txt` gave `OK`. The release page answered `HTTP 200` as
+  a signed-out visitor and shows the title "v0.1.2 — the sidebar menu follows your text size" and
+  `SHA256SUMS.txt`; `/releases/latest` returns `v0.1.2`.
 - Not verified in this run: console errors (no listener was installed, so a clean console is not claimed for this
-  build), the appearance with the eyes, and the release assets as downloaded from GitHub.
+  build), the appearance with the eyes, and how the release page and README render in a browser (only the served
+  HTML was string-matched).
 
 ### 0.1.2 preview exe, 2026-12-10 08:29 (portable exe)
 
