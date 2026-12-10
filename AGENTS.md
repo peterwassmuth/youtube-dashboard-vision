@@ -124,7 +124,7 @@ and look like data shipped inside the public exe (this happened on 2026-12-05; s
   frame (defect 40) and the menu footer with one-line labels (defects 37–39). Every dialog opens at the same size
   with its actions pinned to the bottom, the menu follows the text size, “📋 Manage” keeps the full name in
   `aria-label`/`title`, and the test-build profile split is in place (see `docs/verification.md`). The owner
-  approved this version on 2026-12-10. The 13:03 build (93 692 039 bytes, sha256 `489c37a5…`) and the 12:12 build
+  approved this version on 2026-12-10, and it is published as GitHub Release 476636183. The 13:03 build (93 692 039 bytes, sha256 `489c37a5…`) and the 12:12 build
   (93 690 892 bytes, sha256 `2219bf11…`) were overwritten by it. The exe released as v0.1.1 on 2026-12-05
   (93 689 632 bytes, sha256 `435fd652…`) is kept beside it as
   `release/YouTube-Dashboard-Vision-portable.exe`; the two uploaded

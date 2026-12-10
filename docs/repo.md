@@ -78,7 +78,8 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   documentation are published, and the release was announced in Discussions → Announcements:
   [discussions/5](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/5). GitHub has no
   milestone object for 0.1.x (`/milestones?state=all` is empty), so the closure is recorded here instead of by
-  closing a milestone on GitHub; nothing from 0.1.2 is open, and development continues on 0.1.3.0.
+  closing a milestone on GitHub; nothing from 0.1.2 is open, and development moved to 0.1.3.0, whose work
+  shipped in 0.1.4.0.
 - The tag `v0.1.4.0` is annotated and points at the release commit that carries this section. Its message says
   what the milestone contains: every dialog rebuilt as one design system (720 × 640 frame, 18 px `em` scale,
   52 px A−/A/A+ targets, action bar pinned to the bottom) and a menu footer that keeps the text-size row and
@@ -87,6 +88,19 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
 - The package version is `0.1.4`, not `0.1.4.0`: npm's `version` field accepts three parts only, and the exe's
   `VersionInfo` follows it. The tag and the release title keep the fourth digit the milestones are planned with,
   which is the same convention the documents already used for “0.1.3.0”.
+- `v0.1.4.0` is the third GitHub Release, release id 476636183
+  ([releases/tag/v0.1.4.0](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.4.0)). It
+  carries `YouTube-Dashboard-Vision-portable.exe` (93 692 652 bytes, sha256 `4c1ccc5b…`, asset id 860283171) and
+  `SHA256SUMS.txt` (104 bytes, asset id 860283611). The local copy of the exe is
+  `release/YouTube Dashboard Vision-portable.exe`.
+- The release notes for v0.1.4.0 open with why the dialogs mattered: they are where channels, notes and settings
+  are entered, and at 13–15 px they were the smallest text in an app built for readers who need larger text. The
+  notes list the shared frame, the one `em` scale, the larger targets, the sticky action bar, the menu footer
+  and the one-line labels, and state the known limits (no real screen reader run, the scrollbar look in the exe,
+  Reset's label wrapping at the largest size) instead of leaving them out.
+- The v0.1.4.0 milestone is closed on 2026-12-10, and the release was published from the tagged commit with the
+  two assets. GitHub has no milestone object for 0.1.x, so the closure is recorded here as for 0.1.2; nothing
+  from this version is open, and development continues on 0.1.5.0.
 - When bumping: change `package.json` and the lockfile root together, commit, then tag that commit with an
   annotated tag whose message says what the milestone contains. Never move an existing tag, and treat pushing
   a tag as the same kind of action as pushing `main` — it needs an explicit instruction.

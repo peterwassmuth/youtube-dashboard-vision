@@ -761,8 +761,14 @@ Scaling (DPI), maximizing and heavy load, measured 2026-12-02 in the exe above v
   title “YouTube Dashboard Vision”; every process it started was terminated afterwards. The seven dialogs were
   **not** re-measured in this build — the measurements are the Chrome 159 runs above, and the 13:03 build of the
   same code (93 692 039 bytes) was started the same way.
-- Not verified: a real screen reader, the dialog sizes inside this exe, light theme and Vision Mode in the exe,
-  and how the sticky action bar behaves with a very long note title.
+- Published on 2026-12-10 as GitHub Release 476636183
+  (`releases/tag/v0.1.4.0`) with `YouTube-Dashboard-Vision-portable.exe` (asset id 860283171) and
+  `SHA256SUMS.txt` (asset id 860283611). Checked as a signed-out visitor: `/releases/latest` returns
+  `v0.1.4.0`, both assets download with `HTTP 200`, the downloaded exe is 93 692 652 bytes, and
+  `sha256sum -c SHA256SUMS.txt` reports `OK`.
+- Not verified: the release page rendered in a browser, a download on another machine, a real screen reader, the
+  dialog sizes inside this exe, light theme and Vision Mode in the exe, and how the sticky action bar behaves
+  with a very long note title.
 
 ### Channel ids, saved order and accessibility, 2026-12-04 (Chrome 158 headless, dev build and `vite preview` of the product build)
 
