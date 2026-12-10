@@ -101,6 +101,12 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
 - The v0.1.4.0 milestone is closed on 2026-12-10, and the release was published from the tagged commit with the
   two assets. GitHub has no milestone object for 0.1.x, so the closure is recorded here as for 0.1.2; nothing
   from this version is open, and development continues on 0.1.5.0.
+- The v0.1.4.0 release was announced on 2026-12-10 in Discussions → Announcements:
+  [discussions/6](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/6), created through the
+  GraphQL `createDiscussion` mutation (category `DIC_kwDOV68wbM4DMtw7`); the page answered `HTTP 200` as a
+  signed-out visitor. The post explains why the dialogs mattered, lists the shared frame, the one `em` scale, the
+  larger targets, the sticky action bar and the menu footer, and states the known limits instead of leaving them
+  out. It follows the form of discussions/2 and discussions/5.
 - When bumping: change `package.json` and the lockfile root together, commit, then tag that commit with an
   annotated tag whose message says what the milestone contains. Never move an existing tag, and treat pushing
   a tag as the same kind of action as pushing `main` — it needs an explicit instruction.

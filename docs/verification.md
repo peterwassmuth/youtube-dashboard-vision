@@ -770,6 +770,45 @@ Scaling (DPI), maximizing and heavy load, measured 2026-12-02 in the exe above v
   dialog sizes inside this exe, light theme and Vision Mode in the exe, and how the sticky action bar behaves
   with a very long note title.
 
+### The seven dialogs measured in the released exe, 2026-12-10 (portable exe 0.1.4, isolated profile)
+
+This closes the gap the entry above leaves open: the dialogs were measured in the shipped artifact, not only in
+Chrome against the product build.
+
+- Started `release/YouTube Dashboard Vision-portable.exe` with `--remote-debugging-port=9333` and an isolated
+  profile (`--user-data-dir` in `%TEMP%`, deleted afterwards). Viewport 1264 × 761 CSS px at dpr 1, empty
+  dashboard (0 cards, 0 categories), title “YouTube Dashboard Vision”. Closed with `Browser.close` (no
+  `taskkill`); 0 processes were left. No `Runtime.exceptionThrown` during the run.
+- At 16 px all seven dialogs opened from the menu: Reset, Add Channel, New Category, Manage, Notes, Accent Color
+  and Usage. Every one is **720 px wide** (`min(92vw, 720px)`) and centered (left 272, right 992). Height is 624
+  px for Add Channel, New Category, Manage, Notes and Accent Color — `min(82vh, 640px)` is 624 at this window
+  height, so the 640 px frame only shows on a taller window — and 684.9 px for Reset and Usage, whose content
+  exceeds 640 and is capped by `max-height: 90vh`.
+- Type inside the exe: base 18 px, `h3` 26.1 px, primary action 52 px tall, `.font-btn` 52 × 52 with an 18.9 px
+  glyph, dialog padding `36px 36px 0`. Text field 51.2 px (48 px on Accent Color's swatch row).
+- Action bar: `position: sticky` in all seven, and its bottom edge equals the frame's bottom edge exactly (Reset
+  742.9 / 742.9, Notes 692.5 / 692.5, Usage 722.9 / 722.9). At maximum scroll — Reset `scrollTop` 301 of 986 px
+  of content, Usage 4 857 of 5 542 px — the bar stayed at the same place and the primary button stayed inside
+  the frame (bottom 706.9 and 686.9).
+- One scroll region per dialog: `.reset-list`, `.notes-list`, `.category-manage-list` and `.usage-sections` all
+  report `max-height: none` in the exe. No element measured outside the frame in any dialog (`outsideCount` 0),
+  and `scrollWidth == clientWidth` everywhere, so no dialog has a horizontal scrollbar.
+- At 28 px (`yt-font-size` 28, reload): base 31.5, `h3` 45.675, New Category's field 70.1, primary 65.8, and the
+  `.font-btn` glyph capped at 24 px inside the same 52 × 52 target. Reset is 720 × 684.9, New Category
+  720 × 632.4 and Add Channel 720 × 684.9 with 768 px of content (the dialog scrolls). Reset's primary button is
+  103.6 px tall, i.e. two lines, and its bottom (686.9) stays inside the 722.9 frame edge. Nothing measured
+  outside the frame.
+- Light theme + Vision Mode, clicked in the exe at 16 px: `body` class `light vision-mode`, `yt-theme`
+  `"light"`, `yt-vision-mode` `"true"`, `--accent` `#05c` (#0055cc), white dialog, and Notes still 720 × 624 with
+  a 26.1 px `h3`. The primary button kept `rgb(230, 0, 0)`: `.modal-btn-primary` uses `--accent-btn`, which
+  `useTheme` derives from the stored accent colour and Vision Mode does not replace (it only replaces
+  `--accent`; the Vision rule adds the white border instead). That is unchanged behaviour, and the label plus
+  the border still carry the meaning, so nothing was changed. Recorded because it is easy to assume the button
+  turns blue.
+- Not verified: how the dialog scrollbar looks by eye in the exe, a real screen reader, mouse dragging, export
+  and import in this pass, and the dialogs at 380–800 px window widths inside the exe (the browser runs cover
+  those widths).
+
 ### Channel ids, saved order and accessibility, 2026-12-04 (Chrome 158 headless, dev build and `vite preview` of the product build)
 
 - Channel ids: two adds in the dev build gave `custom-channel-mx8avj4k` and `custom-channel-mx8avszq` (42 →
