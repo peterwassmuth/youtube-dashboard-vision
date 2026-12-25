@@ -78,10 +78,10 @@ export default function NotesModal() {
       ) : (
         <>
           <label htmlFor="noteTitle">Title</label>
-          <input id="noteTitle" type="text" value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="Note title..." spellCheck={false} autoComplete="off" autoFocus />
+          <input id="noteTitle" type="text" value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="Note title..." spellCheck={false} autoComplete="off" autoFocus aria-invalid={error ? true : undefined} aria-describedby={error ? 'noteError' : undefined} />
           <label htmlFor="noteContent">Content</label>
           <textarea id="noteContent" value={content} onChange={(e) => setContent(e.target.value)} placeholder="Write your note here..." rows={8} spellCheck={false} />
-          {error && <div className="modal-error show">⚠️ {error}</div>}
+          {error && <div id="noteError" className="modal-error show" role="alert">⚠️ {error}</div>}
           <div className="modal-buttons">
             <button className="modal-btn modal-btn-secondary" onClick={() => setView('list')}>Cancel</button>
             <button className="modal-btn modal-btn-primary" onClick={save}>Save</button>

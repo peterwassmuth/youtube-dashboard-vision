@@ -174,9 +174,9 @@ export default function AddChannelModal() {
       <label htmlFor="addChannelUrl">YouTube-URL</label>
       <input id="addChannelUrl" type="text" value={url} onChange={handleUrlChange} placeholder="https://www.youtube.com/@channelname" spellCheck={false} autoComplete="off" />
       {loading && (
-        <div className="modal-loading show"><div className="spinner" /><span>Fetching channel info...</span></div>
+        <div className="modal-loading show" role="status"><div className="spinner" /><span>Fetching channel info...</span></div>
       )}
-      {error && <div className="modal-error show">⚠️ {error}</div>}
+      {error && <div className="modal-error show" role="alert">⚠️ {error}</div>}
       {manualMode && (
         <div style={{ textAlign: 'left' }}>
           <p className="modal-note">Could not auto-fetch. Enter details manually:</p>
@@ -210,7 +210,8 @@ export default function AddChannelModal() {
         placeholder="Pick one or type a new name"
         spellCheck={false}
         autoComplete="off"
-        aria-describedby="addChannelCatHint"
+        aria-invalid={catError ? true : undefined}
+        aria-describedby={catError ? 'addChannelCatHint addChannelCatError' : 'addChannelCatHint'}
       />
       <datalist id="addChannelCatOptions">
         {allCategories.map(c => (
@@ -220,7 +221,7 @@ export default function AddChannelModal() {
       <p id="addChannelCatHint" className="field-hint">
         Type a name that does not exist yet and the category is created when you add the channel.
       </p>
-      {catError && <div className="modal-error show">{catError}</div>}
+      {catError && <div id="addChannelCatError" className="modal-error show" role="alert">{catError}</div>}
       <div className="modal-buttons">
         <button className="modal-btn modal-btn-secondary" onClick={() => setModalAdd(false)}>Cancel</button>
         <button className="modal-btn modal-btn-primary" disabled={!preview} onClick={handleAdd}>Add</button>

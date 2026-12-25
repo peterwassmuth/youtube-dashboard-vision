@@ -17,6 +17,21 @@
   /* Written by useFontSize.js as the stored size / 16. Declared here so the dashboard still
      renders at 100 % before the hook runs. */
   --ui-scale: 1;
+  /* Chromium on Windows draws its default scrollbar from the system theme: a bright track with
+     arrow buttons that ignored the dark page (seen in the packaged exe). The standard scrollbar
+     properties give it a thin, arrow-less bar instead, with a neutral thumb that clears 3:1
+     against both the dark surfaces (3.3:1) and the light ones (4.4:1). Inherited by every
+     scrollable area, the dialog included. */
+  scrollbar-color: #6f6f6f transparent;
+}
+
+/* scrollbar-color is inherited, scrollbar-width is not: the scroll regions ask for the thin bar
+   themselves (the dialog, the menu list, the emoji panel and the page). */
+html,
+.modal,
+.sidebar-scroll,
+.emoji-picker-panel {
+  scrollbar-width: thin;
 }
 
 body.light {

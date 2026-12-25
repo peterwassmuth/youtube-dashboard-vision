@@ -39,11 +39,11 @@ export default function NewCategoryModal() {
         </div>
       </div>
       <label htmlFor="catName">Category name</label>
-      <input id="catName" type="text" value={name} onChange={(e) => { setName(e.target.value); setError(''); }} placeholder="e.g. Gaming" spellCheck={false} autoComplete="off" />
+      <input id="catName" type="text" value={name} onChange={(e) => { setName(e.target.value); setError(''); }} placeholder="e.g. Gaming" spellCheck={false} autoComplete="off" aria-invalid={error ? true : undefined} aria-describedby={error ? 'catNameError' : undefined} />
       <label htmlFor="catEmoji">Emoji (optional)</label>
       <input id="catEmoji" type="text" value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="e.g. 🎮" maxLength={4} spellCheck={false} autoComplete="off" />
       <EmojiPicker value={emoji} onSelect={setEmoji} />
-      {error && <div className="modal-error show">{error}</div>}
+      {error && <div id="catNameError" className="modal-error show" role="alert">{error}</div>}
       <div className="modal-buttons">
         <button className="modal-btn modal-btn-secondary" onClick={() => setModalNewCat(false)}>Cancel</button>
         <button className="modal-btn modal-btn-primary" onClick={handleCreate}>Create</button>

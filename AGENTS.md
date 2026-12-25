@@ -210,10 +210,33 @@ add a per-dialog pixel font size or give one dialog its own width/height — tha
 about. Spacing comes from `--dlg-space-1…5` and `--dlg-pad` (36 px; 22 px on mobile); use those instead of new
 numbers. `.modal-buttons` is sticky at the bottom edge (`bottom: 0`, card background + hairline, bottom half of
 `--dlg-pad`), so Reset and Usage keep their actions visible while scrolling; `.modal`'s `scroll-padding-bottom`
-keeps keyboard focus out from behind that bar. A `.modal-btn` that is a direct child of the dialog must not get
-`flex: 1`, because in a column it stretches in height. Dialog inner lists (`.notes-list`,
+keeps keyboard focus out from behind that bar. `.modal-buttons` wraps and `.modal-buttons .modal-btn` uses
+`flex: 1 1 auto`: each button asks for its own label width and the row grows, and when the two labels do not
+fit (a long label at 28 px, or a narrow window) the second button moves to its own full-width row instead of
+breaking the label in half. Because the bar can then be two rows tall, `scroll-padding-bottom` is computed from
+`--dlg-btn-h` for two rows — change them together. A `.modal-btn` that is a direct child of the dialog must not
+get `flex: 1`, because in a column it stretches in height. Dialog inner lists (`.notes-list`,
 `.category-manage-list`, `.reset-list`, `.usage-sections`) must not get their own `max-height` — the dialog is
-the only scroll region. The mobile rule in `responsive.css` (`width: 95%`, `--dlg-pad: 22px`) stays.
+the only scroll region. `.modal .reset-item` wraps (`flex-wrap: wrap`) so the long danger row never makes the
+dialog scroll sideways on a narrow screen at 28 px. The mobile rule in `responsive.css` (`width: 95%`,
+`--dlg-pad: 22px`) stays.
+
+**Scrollbars:** `:root` sets `scrollbar-color: #6f6f6f transparent` (inherited by every scroll area) and
+`html, .modal, .sidebar-scroll, .emoji-picker-panel` set `scrollbar-width: thin` (not inherited). Chromium on
+Windows otherwise draws the light system scrollbar with arrow buttons on the dark dialog (defect 42). Do not
+remove the `:root` rule or the four `scrollbar-width` selectors together, or the white bar comes back in the exe.
+
+**Screen reader layer:** while any dialog is open, `App.jsx` puts the page behind it in a wrapper with `inert`
+and `aria-hidden="true"` — the Windows UI Automation tree otherwise still listed the search field and the
+sidebar while a dialog was open (defect 44). Modals are rendered outside that wrapper, and so are
+`FontSizeStatus` (the single `role="status"` live region for A−/A/A+, fed by `useFontSize`'s shared
+`textSizeStatus`) and `ToastContainer`; keep them outside or announcements stop while a dialog is open. A dialog
+with a field (text/textarea/select) focuses that field on open; a dialog without one (Usage, Reset, Manage,
+Notes list) focuses its own frame (`tabIndex={-1}`, no focus ring — see `.modal:focus` and the Vision override)
+and returns focus to the opener on close. Error lines in the dialogs use `role="alert"`; tie a field to its
+error with `aria-invalid` / `aria-describedby` as in `NewCategoryModal` and `NotesModal`. Menu icons are
+`<span aria-hidden="true">` so names stay "Home", "Vision mode" etc.; the sidebar is a `<nav
+aria-label="Dashboard menu">` and the stats bar a named `<section>`.
 
 The default channels' `img` values are external `yt3.googleusercontent.com` URLs, and YouTube stops serving old
 avatar assets (HTTP 403). Since 2026-12-02 `ChannelCard` catches the error through `onError` and shows

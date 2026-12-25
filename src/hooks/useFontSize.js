@@ -9,6 +9,15 @@ export const STEP = 2;
 // Every modal uses this hook, so the chosen size must be shared between them and survive
 // a restart. A module-level value plus listeners does that without a context provider.
 const listeners = new Set();
+const statusListeners = new Set();
+let status = '';
+
+// One announcement for both places a size can be changed (the sidebar and every dialog's
+// header). App.jsx renders it in a single live region that stays outside the inert background.
+function announce(message) {
+  status = message;
+  statusListeners.forEach(listener => listener(status));
+}
 
 const clamp = (value) => Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, value));
 
@@ -54,17 +63,46 @@ export function setFontSize(value) {
 }
 
 export default function useFontSize() {
-  const [fontSize, setFontSize] = useState(current);
+  const [fontSize, setFontSizeState] = useState(current);
+  const [textSizeStatus, setTextSizeStatus] = useState(status);
 
   useEffect(() => {
-    listeners.add(setFontSize);
-    setFontSize(current);
-    return () => listeners.delete(setFontSize);
+    listeners.add(setFontSizeState);
+    statusListeners.add(setTextSizeStatus);
+    setFontSizeState(current);
+    setTextSizeStatus(status);
+    return () => {
+      listeners.delete(setFontSizeState);
+      statusListeners.delete(setTextSizeStatus);
+    };
   }, []);
 
-  const increaseFont = () => apply(current + STEP);
-  const decreaseFont = () => apply(current - STEP);
-  const resetFont = () => apply(DEFAULT_FONT_SIZE);
+  // The boundary cases are announced too: a click at 12 or 28 changes nothing, so without a
+  // message the button would feel broken to a screen-reader user.
+  const increaseFont = () => {
+    if (current >= MAX_FONT_SIZE) {
+      announce(`Maximum text size is ${MAX_FONT_SIZE} pixels.`);
+      return;
+    }
+    const next = Math.min(MAX_FONT_SIZE, current + STEP);
+    apply(next);
+    announce(`Text size ${next} pixels.`);
+  };
 
-  return { fontSize, increaseFont, decreaseFont, resetFont };
+  const decreaseFont = () => {
+    if (current <= MIN_FONT_SIZE) {
+      announce(`Minimum text size is ${MIN_FONT_SIZE} pixels.`);
+      return;
+    }
+    const next = Math.max(MIN_FONT_SIZE, current - STEP);
+    apply(next);
+    announce(`Text size ${next} pixels.`);
+  };
+
+  const resetFont = () => {
+    apply(DEFAULT_FONT_SIZE);
+    announce(`Text size reset to ${DEFAULT_FONT_SIZE} pixels.`);
+  };
+
+  return { fontSize, increaseFont, decreaseFont, resetFont, textSizeStatus };
 }

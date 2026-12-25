@@ -85,7 +85,7 @@ export default function ManageCategoriesModal() {
           );
         })}
       </div>
-      {error && <div className="modal-error show">⚠️ {error}</div>}
+      {error && <div className="modal-error show" role="alert">⚠️ {error}</div>}
       <div className="modal-buttons">
         <button className="modal-btn modal-btn-secondary" onClick={() => setModalManageCats(false)}>Close</button>
       </div>

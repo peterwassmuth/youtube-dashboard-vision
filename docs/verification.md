@@ -809,6 +809,68 @@ Chrome against the product build.
   and import in this pass, and the dialogs at 380–800 px window widths inside the exe (the browser runs cover
   those widths).
 
+### Pre-0.1.5.0 polish: dialog scrollbar, Reset actions, screen-reader layer, 2026-12-25 (trial exe, isolated profile)
+
+The three items left open by 0.1.4.0 (defects 42–44). The approved release in `release/` was **not** rebuilt or
+touched; the code built with `npm run build` (exit 0, `dist/index.html` 287.28 kB) and packaged to
+`release-verify/YouTube Dashboard Vision-portable.exe` with `npx electron-builder --win portable
+-c.directories.output=release-verify` (exit 0). Every run below used that trial exe, an isolated profile in
+`%TEMP%` and title "YouTube Dashboard Vision" (1264 × 761 CSS px at dpr 1, empty dashboard except where noted).
+
+**Scrollbar (defect 42).** Before, `.modal` was 720 px offset / 705 px client → 15 px scrollbar, `scrollbar-width:
+auto`; the screenshot showed a white track with up/down arrow buttons on the dark card. After `scrollbar-color:
+#6f6f6f transparent` on `:root` and `scrollbar-width: thin` on `html, .modal, .sidebar-scroll,
+.emoji-picker-panel`: offset 720 / client 710 → **10 px**, computed `width: thin`, colour `rgb(111, 111, 111)
+rgba(0, 0, 0, 0)`, no arrow buttons in the screenshot of Usage (dark theme, scrolled to a third). #6f6f6f is
+3.28:1 against the dark card `#1f1f1f` and 4.49:1 against the light page `#f2f2f2`. `color-scheme` is still
+`normal`, so native checkbox/colour-input rendering is unchanged.
+
+**Reset actions (defect 43).** Before at 28 px: Cancel and Reset selected (1) were both 310.5 × 103.6 px
+(Reset's 267.9 px text against 266.5 px of content width wrapped to two lines; Cancel stretched). After
+`flex-wrap: wrap` on `.modal-buttons` and `flex: 1 1 auto` on `.modal-buttons .modal-btn`: Cancel 230.7 × 65.8,
+Reset selected 395.3 × 65.8, **one line each** (same with 7 selected), row 638 px, frame edge 722.9 with buttons
+ending at 686.9. With two custom categories and one custom channel, the danger state gives Cancel 638 × 65.8
+and "Delete 2 categories and 1 channel" 638 × 65.8 on a second row; focusing the last enabled checkbox scrolls
+to `scrollTop` 520 and leaves 8.0 px between the row and the two-row bar (bar 204.6 px, `scroll-padding-bottom`
+215.6 px). At 16 px: Cancel 266 / Reset 360, both 52 px tall, bar 113 px, `scroll-padding-bottom` 188 px, focus
+clearance 7.6 px at max scroll. At 380 × 780 and 28 px with the same custom data, before the change the danger
+row was 42 px wider than its list (`reset-list` scrollWidth 348 vs 307, dialog 370 vs 351); after
+`.modal .reset-item { flex-wrap: wrap }` the dialog's scrollWidth equals clientWidth (351), no element is
+outside the frame, Cancel is 307 × 65.8 on one line and the delete label 307 × 141.4 on three lines, bottom 719
+inside the 741 frame edge, no page horizontal scroll. All seven dialogs opened from the menu at 16 px and 28 px
+(Add Channel, New Category, Manage, Notes list + editor, Accent Color, Reset, Usage): no horizontal scroll in
+the dialog or page, action bar bottom equal to the frame bottom, no button label wrapped on the 1264 px window,
+Reset's primary still disabled with nothing ticked, Notes' `+ New Note` still 52 px high. No `Runtime.
+exceptionThrown` during the passes.
+
+**Screen reader (defect 44), Windows UI Automation tree.** The exe was started with
+`--force-renderer-accessibility` (Chromium exposes its UIA tree without a real screen reader running) and the
+window was matched by process id (the profile marker) so a stray window with the same title could not be dumped.
+- Before, with Usage open: the tree contained `Edit 'Search categories'`, the welcome button and all menu
+  buttons next to the dialog. After: `Document > Group root >` only `StatusBar .sr-only` (text-size live
+  region), `Group .modal-overlay > Window 'How to Use This Dashboard'` (`class='modal'`, focusable, focused) with
+  its content, and `StatusBar .toast-container`; the background elements are gone. Reset likewise shows only
+  `Window 'Reset'` (focused).
+- Focus: Usage and Reset → `Window … focused=True` (the dialog frame); New Category → `Window` not focused and
+  `Edit 'Category name'` (`catName`) focused; Notes editor behaves the same. Escape closed Usage and focus
+  returned to `nav-item nav-usage`, with no `inert` left on the page.
+- Errors and status: New Category with an empty name exposes a node `aid='catNameError'` containing the text
+  "Please enter a category name.", and `catName` reports `aria-invalid="true"` and
+  `aria-describedby="catNameError"`; the DOM element has `role="alert"`. The always-mounted status region
+  contains no text before a change, then "Text size 18 pixels." after A+ inside a dialog, and "Text size reset
+  to 16 pixels." after A; the sidebar's own region was removed.
+- Names and landmarks: the menu is a `nav` named 'Dashboard menu', buttons read ' Home', ' Favorites', …,
+  'Vision mode' (`Toggle=Off`), 'Manage Categories'; the heading reads ' YouTube'; the stats bar is a `section`
+  named 'Dashboard statistics'. The leading spaces come from the layout whitespace after the hidden emoji.
+  Popup hints in Color Picker keep their existing `role="status"`.
+- Vision Mode: with the mode on and Reset focused, the dialog's computed outline is `none 3px` (no ring around
+  the frame; a screenshot was viewed).
+- Not verified: spoken output in Windows Narrator or NVDA (the UIA tree a screen reader consumes was inspected,
+  but no speech was captured; NVDA is not installed here, and the UIA `LiveSetting` property query is
+  unsupported on this Windows build), the mobile drawer's focus order, the light theme scrollbar with the eye,
+  every changed control in a real keyboard-only pass (Escape restore and button focus were exercised), and
+  long-running behaviour (unchanged by this work). The approved exe in `release/` still has the old code.
+
 ### Channel ids, saved order and accessibility, 2026-12-04 (Chrome 158 headless, dev build and `vite preview` of the product build)
 
 - Channel ids: two adds in the dev build gave `custom-channel-mx8avj4k` and `custom-channel-mx8avszq` (42 →

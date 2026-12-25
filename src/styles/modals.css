@@ -54,9 +54,21 @@
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
   max-height: 90vh;
   overflow-y: auto;
+  /* One action button at the current text size: the line plus its vertical padding, floored by
+     the 52 px target. The action bar may wrap to two rows when the labels need the room (see
+     .modal-buttons), so scrolling clears two rows plus a small gap. */
+  --dlg-btn-h: max(52px, calc(1.2em + 28px));
   /* Keyboard focus scrolls a control into view; without this the pinned action bar would cover
      it, because scroll-into-view stops at the bottom edge. */
-  scroll-padding-bottom: calc(var(--dlg-space-4) + 3.5em + var(--dlg-pad));
+  scroll-padding-bottom: calc(var(--dlg-space-4) + 2 * var(--dlg-btn-h) + var(--dlg-space-2) + var(--dlg-pad) + var(--dlg-space-2));
+}
+
+/* Dialogs without a field (Usage, Reset) focus the dialog itself, so the reader starts on its
+   name and content instead of "Decrease text size". The frame is not a control of its own and
+   must not draw a focus ring around the whole window. */
+.modal:focus,
+.modal:focus-visible {
+  outline: none;
 }
 
 /* The heading grows with the text size instead of sitting at a fixed 20 px. */
@@ -161,6 +173,7 @@
    underneath, and the card colour hides that content. */
 .modal-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--dlg-space-2);
   margin-top: auto;
   padding-top: var(--dlg-space-4);
@@ -176,10 +189,13 @@ body.light .modal-buttons {
   border-top-color: rgba(0, 0, 0, 0.1);
 }
 
-/* Equal width inside the button row only: `.modal` is a flex column, so an unscoped
-   flex: 1 would stretch a button that sits directly in the dialog in height as well. */
+/* Inside the button row only: `.modal` is a flex column, so an unscoped flex: 1 would stretch a
+   button that sits directly in the dialog in height as well. The basis is the label's own width
+   and the buttons still grow to fill the row, so a long label gets the room it needs instead of
+   breaking mid-label into an equal half; when the two do not fit together the second one wraps
+   to its own full-width row. */
 .modal-buttons .modal-btn {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 /* The dialog's primary action. 52 px tall at the default text size, so it is an easy target
@@ -811,9 +827,12 @@ body.light .nav-usage {
   margin: var(--dlg-space-1) 0;
 }
 
-/* Specificity beats the generic .modal label / .modal input rules above. */
+/* Specificity beats the generic .modal label / .modal input rules above. The row wraps instead
+   of overflowing the dialog when a long label and its detail no longer fit side by side
+   (measured at 380 px and 28 px text: the danger row was 42 px wider than the list). */
 .modal .reset-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--dlg-space-2);
   margin: 0;

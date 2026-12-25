@@ -478,4 +478,59 @@ Rules for agents, the current behaviour and the open defects are in [`AGENTS.md`
     `--dlg-pad:36px` and the sticky bar, and the exe starts), but the seven dialogs were not measured in it.
     Not verified: a real screen reader, the dialog sizes in that exe, how the sticky bar behaves with a very long
     note title, and the scrollbar look in the exe.
+42. **The dialog scrollbar looked like a white Windows scrollbar on the dark dialog — fixed 2026-12-25.**
+    Seen in the packaged exe (the limit left open by defects 40–41): `.modal` had `overflow-y: auto` but no
+    scrollbar styling, so Chromium drew the system scrollbar — a 15 px light track with arrow buttons (measured
+    `offsetWidth - clientWidth` = 15 on the dark card, `scrollbar-width: auto`, `color-scheme: normal`) at the
+    right edge of Usage and Reset. `:root` now sets `scrollbar-color: #6f6f6f transparent` (inherited; #6f6f6f is
+    3.28:1 on the dark `#1f1f1f` card and 4.49:1 on the light `#f2f2f2` page) and `html, .modal,
+    .sidebar-scroll, .emoji-picker-panel` set `scrollbar-width: thin` (not inherited, so it is listed per scroll
+    region). Measured in the trial exe built 2026-12-25: the bar is 10 px wide (720 → 710 client), no arrow
+    buttons; screenshot of Usage in the dark theme reviewed. No change to `color-scheme`, so the native checkbox
+    and colour input rendering stays as it was. Not verified: the light theme scrollbar with the eye, and mouse
+    wheel/keyboard scrolling (unchanged code path).
+43. **Reset's primary label broke onto two lines at 28 px, and the long danger label overflowed a 380 px dialog —
+    fixed 2026-12-25.**
+    `.modal-buttons .modal-btn { flex: 1 }` gave both buttons half the row, so at 28 px "Reset selected (1)"
+    (text 267.9 px in a 266.5 px content box) wrapped to two lines and Cancel was stretched to the same height
+    (both 310.5 × 103.6 px); the danger label "Delete 2 categories and 1 channel" (506 px of text) took three
+    lines, and at 380 px and 28 px its row was 42 px wider than the list (dialog scrollWidth 370 vs client 351),
+    which made the dialog scroll sideways. `.modal-buttons` now has `flex-wrap: wrap` and
+    `.modal-buttons .modal-btn` uses `flex: 1 1 auto`: each button takes its label width first and they still
+    grow to fill the row; when both labels do not fit together the second button moves to its own full-width
+    row. `.modal`'s `scroll-padding-bottom` now reserves two button rows (`--dlg-btn-h`, the line plus 28 px
+    padding, floored by 52 px). `.modal .reset-item` gained `flex-wrap: wrap` so a row wraps instead of pushing
+    the dialog wider. Measured in the trial exe at 16 px and 28 px: at 28 px Cancel is 230.7 × 65.8 and Reset
+    395.3 × 65.8, both single-line, with 1 or 7 items selected; the danger label is 638 × 65.8 on its own row
+    (single line) and its focus clearance above the bar is 8.0 px, with 12 px extra in `scroll-padding-bottom`
+    for the two-row bar; 16 px buttons are 266 / 360 px wide, single-line, and the focus clearance is 7.6 px at
+    max scroll. At 380 px and 28 px the dialog's `scrollWidth` equals `clientWidth` (351), no element is outside
+    the frame, and the two buttons stack (Cancel one line, delete label three lines inside 307 px). All seven
+    dialogs at 16 and 28 px: no horizontal scroll in the dialog or the page, every button label single-line
+    except the delete label on the 380 px window. Not verified: other languages/longer labels than the shipped
+    English ones, and how the stacked bar feels while scrolling by hand.
+44. **Screen-reader gaps: the page behind a dialog was still exposed, errors were silent, and the dialog
+    focus/copy leaked — fixed 2026-12-25.**
+    Inspected with Windows UI Automation (what Narrator consumes; `--force-renderer-accessibility` in the trial
+    exe). Before: with Usage open, the tree still contained the page behind the dialog (`Edit 'Search
+    categories'`, menu buttons, the welcome button) because `aria-modal` alone does not hide them; focus in
+    Usage/Reset landed on the "Decrease text size" button; modal errors were plain Text nodes with no live role;
+    the dialog's A−/A/A+ buttons changed the size with no announcement (only the sidebar's status region
+    existed); menu names carried emoji ("🏠 Home", "👁 Vision OFF" also changed its name with its state). Now:
+    `App.jsx` wraps the page in `<div inert aria-hidden>` while a dialog is open (modals, `FontSizeStatus` and
+    toasts stay outside); Modal focuses its own frame (`tabIndex={-1}`) when there is no field, else the first
+    field; the size status lives in `useFontSize` and is announced through one always-mounted `role="status"`
+    region in `App.jsx`, so A+/A−/A in any dialog or the sidebar says "Text size 18 pixels." / the limit /
+    "Text size reset to 16 pixels."; error lines use `role="alert"` and New Category, Notes and Add Channel's
+    category field are tied to their error with `aria-invalid` + `aria-describedby`; the loading line in Add
+    Channel is `role="status"`; the sidebar is `<nav aria-label="Dashboard menu">` with emoji hidden
+    (`aria-hidden`), the Vision button is named "Vision mode" with `aria-pressed`, the stats bar is a named
+    `<section>`, and the mobile `#menuToggle` has `aria-expanded`/`aria-controls`. Verified in the trial exe's
+    UI Automation tree: dialog open → only the dialog's `Window` (name 'How to Use This Dashboard' or 'Reset',
+    `focused=True`), the size status bar and the toast bar remain; no background node; New Category focuses the
+    `catName` field and its error is a node `catNameError` with the text "Please enter a category name."; Escape
+    closes and restores focus to the opener with `inert` removed; in Vision Mode the focused dialog reports
+    `outline: none`. Not verified: actual speech in Narrator or NVDA (the UIA tree was inspected; NVDA is not
+    installed, and the UIA `LiveSetting` query is unsupported on this Windows build), the mobile drawer's focus
+    order, and a full keyboard-only pass through every card action after the changes.
 

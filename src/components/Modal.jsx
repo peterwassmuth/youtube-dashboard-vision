@@ -17,12 +17,13 @@ export default function Modal({ open, onClose, children, label }) {
       if (modalRef.current) {
         // Start on the field the modal is about. The text-size toolbar is the first focusable
         // element in the markup, so without this a screen reader announces "Decrease text size"
-        // before the content the modal was opened for.
+        // before the content the modal was opened for. A dialog with no field (Usage, Reset)
+        // focuses its own frame, so the reader starts at the dialog name and content.
         const field = modalRef.current.querySelector(
           'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select'
         );
-        const first = field || modalRef.current.querySelector(FOCUSABLE);
-        if (first) first.focus();
+        if (field) field.focus();
+        else modalRef.current.focus();
       }
     };
     // Try immediately, then after paint, then as fallback
@@ -62,7 +63,7 @@ export default function Modal({ open, onClose, children, label }) {
 
   return (
     <div className="modal-overlay active" onClick={onClose}>
-      <div className="modal" ref={modalRef} role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
+      <div className="modal" ref={modalRef} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
     </div>
