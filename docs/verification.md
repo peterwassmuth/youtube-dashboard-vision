@@ -1550,9 +1550,12 @@ from Simple Icons (CC0) like the rest, so the build still has no extra asset, re
 
 - Finalized after owner approval of the consistent scaling model: `package.json` and both root version fields
   of `package-lock.json` raised from `0.1.4` to `0.1.5`; `docs/CHANGELOG.md` finalized with the `0.1.5.0`
-  heading and date (2026-12-26); README, AGENTS.md, `docs/repo.md` and this record updated; the temporary test
-  and scratch folders (`release-scaling-eval-tmp/`, `release-smoke-copy-tmp/`, `release-smoke-new-tmp/`,
-  `release-smoke-tmp/`, `release-test-tmp/`, `release-test/`, `release-verify/`) removed.
+  heading and date (2026-12-26); README, AGENTS.md, `docs/repo.md` and this record updated; `release-scaling-eval-tmp/`,
+  `release-smoke-copy-tmp/`, `release-smoke-new-tmp/`, `release-verify/` and the removable contents of
+  `release-smoke-tmp/`, `release-test-tmp/`, `release-test/` removed. Each of those last three folders still
+  holds one locked file, `win-unpacked/resources/app.asar`, kept open by a running Visual Studio Code process
+  (PID 7776, confirmed with Windows Restart Manager); the editor was not closed or killed without permission.
+  The folders are untracked and excluded from the release.
 - `npm run electron:build` exit 0: product `dist/index.html` 316.57 kB (gzip 95.09 kB), 0 matches for the test
   channel names (`Britec09`, `LearnLinuxTV`, `ufo disclosure`) and the welcome text present; electron-builder
   26.15.3 / Electron 43.8.13; the usual `html5-*.png` note only, no errors, no "default Electron icon is used".
@@ -1565,10 +1568,17 @@ from Simple Icons (CC0) like the rest, so the build still has no extra asset, re
 - First start of the final exe with an isolated profile (`--user-data-dir` in `%TEMP%`, CDP): page title and
   `h1` "YouTube Dashboard Vision", welcome screen present, 0 channels, 0 categories, statistics 0/0/0/0,
   "Recently watched: None", exactly the 11 default `yt-*` keys, 0 JS errors, closed cleanly via `Browser.close`.
-- Repository state at release time: the release commit contains all 0.1.5.0 source changes (including
+- Repository state at release time: release commit `24837d2` contains all 0.1.5.0 source changes (including
   `AddPlusIcon.jsx`, `CategoryColorModal.jsx`, `SocialMediaModal.jsx` and `socialLinks.js`), the version bump
-  and the documentation; no dependency changes. The tag `v0.1.5.0` is annotated on that commit and the GitHub
-  Release carries the portable exe and `SHA256SUMS.txt` (release id and asset ids recorded in a follow-up docs
-  commit, as for v0.1.4.0).
+  and the documentation; no dependency changes. It was pushed to `main`; the annotated tag `v0.1.5.0` (object
+  `548ff07067ee1994a266c503033cd00dd3497960`, peeling to `24837d2`) was pushed; `npm run build` passed after
+  cleanup (exit 0, `dist/index.html` 316.57 kB, gzip 95.09 kB).
+- GitHub Release `v0.1.5.0`, release id 498120264, published 2026-12-26T06:34:44Z, carrying
+  `YouTube-Dashboard-Vision-portable.exe` (asset id 944908252, 93 701 411 bytes, digest
+  `sha256:3b1f0e6e48fc6005631aa11f9481cad5e75b871a2d33f2f50826313773622a49`) and `SHA256SUMS.txt` (asset id
+  944908739, 104 bytes). Signed-out checks: release API lists tag `v0.1.5.0` as not draft and not prerelease with
+  both assets; both download URLs answered `HTTP 200` (93 701 411 and 104 bytes); `sha256sum -c SHA256SUMS.txt`
+  printed `YouTube-Dashboard-Vision-portable.exe: OK`; release page `HTTP 200`. Release metadata recorded in a
+  follow-up docs commit after publication, as for v0.1.4.0.
 - Not verified in this release pass: a visual screenshot review of the final exe, a real screen reader, mouse
   drag, or long-term use. The owner tested the scaling model side by side in the trial exe and approved it.

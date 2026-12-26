@@ -146,7 +146,22 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   `release/YouTube Dashboard Vision-portable.exe` (93 701 411 bytes, sha256
   `3b1f0e6e48fc6005631aa11f9481cad5e75b871a2d33f2f50826313773622a49`, `VersionInfo` 0.1.5). The v0.1.4.0 exe
   in `release/` was overwritten; the v0.1.1 exe and `release/v0.1.2/` are still beside it.
-- All temporary test and scratch folders were removed: `release-scaling-eval-tmp/`, `release-smoke-copy-tmp/`,
-  `release-smoke-new-tmp/`, `release-smoke-tmp/`, `release-test-tmp/`, `release-test/` and `release-verify/`.
-- The release commit, push, annotated tag `v0.1.5.0` and GitHub Release details are recorded in
-  [`docs/verification.md`](verification.md).
+- Temporary test and scratch folders removed: `release-scaling-eval-tmp/`, `release-smoke-copy-tmp/`,
+  `release-smoke-new-tmp/`, `release-verify/` and the contents of `release-smoke-tmp/`, `release-test-tmp/` and
+  `release-test/` except one file each. Those three folders still contain only
+  `win-unpacked/resources/app.asar`, which a running Visual Studio Code process (PID 7776, confirmed with Windows
+  Restart Manager) holds open; the editor was not closed or killed without the owner's permission. The folders
+  are untracked, are not part of the release, and can be removed with `rm -rf release-smoke-tmp release-test-tmp
+  release-test` once VS Code is closed.
+- The release commit `24837d2` ("chore: release 0.1.5.0 with consistent scaling, category colors and Social
+  Media") was pushed to `main`. The annotated tag `v0.1.5.0` (object
+  `548ff07067ee1994a266c503033cd00dd3497960`, peeling to `24837d2`) marks that commit and was pushed.
+- `v0.1.5.0` is the fourth GitHub Release, release id 498120264
+  ([releases/tag/v0.1.5.0](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.5.0)). It
+  carries `YouTube-Dashboard-Vision-portable.exe` (93 701 411 bytes, sha256 `3b1f0e6e…`, asset id 944908252) and
+  `SHA256SUMS.txt` (104 bytes, asset id 944908739). The local exe is
+  `release/YouTube Dashboard Vision-portable.exe`; the local checksum file is `release/SHA256SUMS.txt`.
+- Checked as a signed-out visitor on 2026-12-26: the release API lists tag `v0.1.5.0` as published (not draft or
+  prerelease) with both assets, both download URLs answered `HTTP 200` (93 701 411 and 104 bytes), and
+  `sha256sum -c SHA256SUMS.txt` printed `YouTube-Dashboard-Vision-portable.exe: OK`; the release page answered
+  `HTTP 200`. The measurements for the exe are in [`docs/verification.md`](verification.md).
