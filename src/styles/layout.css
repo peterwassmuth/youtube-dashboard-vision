@@ -1,13 +1,33 @@
-/* The menu is 220px at the default 16px text and grows to at most 280px as the text size
-   grows: "➕ Add Channel", "📋 New Category" and "🎨 Accent Color" wrapped mid-phrase at 28px
-   in a fixed 220px column. The slope is set so that the longest label that is still shown in
-   full fits on one line at 28px: "📋 New Category" needs about 196px of text inside the item,
-   which is 275px of menu (15px menu padding + 15px scrollbar + 15px item padding on each
-   side). The cap is a guard, not a limit the app reaches in its 12–28px range. The stats bar
-   and .main read the same variable, so the offset between the columns stays exactly 20px at
-   every size. */
+/* The menu width follows --ui-scale: 220px at the default 16px text and 385px at 28px,
+   floored at 220px so the A−/A/A+ row keeps its room at the smallest text size and capped at
+   40vw so the content column keeps its room in narrow windows. The stats bar and .main read
+   the same variable, and .main adds a gap that also follows --ui-scale, so the columns keep
+   their relationship at every size. */
 :root {
-  --sidebar-width: clamp(220px, calc(220px + 73.4px * (var(--ui-scale) - 1)), 280px);
+  --sidebar-width: clamp(220px, calc(220px * var(--ui-scale)), 40vw);
+
+  /* Statistics bar geometry. Every size follows --ui-scale so the four counters grow with
+     the rest of the dashboard, while the caps relative to the width left for the bar keep
+     them on one line when the window is narrow or zoomed in. --stats-available is the
+     viewport minus the desktop sidebar; responsive.css resets it to 100vw where the sidebar
+     becomes a drawer. --stats-height reproduces the rendered height (vertical padding plus
+     one line of value and label at --stats-line), so body padding-top and the fixed sidebar
+     start below the bar at every text size instead of at a hard-coded 86px. */
+  --stats-available: calc(100vw - var(--sidebar-width));
+  --stats-value: min(calc(28px * var(--ui-scale)), calc(var(--stats-available) * 0.09));
+  --stats-label: min(calc(14px * var(--ui-scale)), calc(var(--stats-available) * 0.045));
+  --stats-pad-y: min(calc(14px * var(--ui-scale)), calc(var(--stats-available) * 0.05));
+  --stats-pad-x: min(calc(24px * var(--ui-scale)), calc(var(--stats-available) * 0.05));
+  --stats-gap: min(calc(36px * var(--ui-scale)), calc(var(--stats-available) * 0.075));
+  --stats-label-gap: calc(4px * var(--ui-scale));
+  --stats-line: 1.15;
+  --stats-height: calc(
+    var(--stats-pad-y) * 2 +
+    var(--stats-value) * var(--stats-line) +
+    var(--stats-label-gap) +
+    var(--stats-label) * var(--stats-line)
+  );
+  --content-top: calc(var(--stats-height) + 6px);
 }
 
 /* STATS PANEL */
@@ -18,8 +38,8 @@
   right: 0;
   display: flex;
   justify-content: center;
-  gap: 36px;
-  padding: 14px 24px;
+  gap: var(--stats-gap);
+  padding: var(--stats-pad-y) var(--stats-pad-x);
   background: rgba(0, 0, 0, 0.85);
   z-index: 100;
   border-bottom: none;
@@ -30,19 +50,21 @@
   flex-direction: column;
   align-items: center;
   color: #fff;
-  font-size: 15px;
+  font-size: calc(15px * var(--ui-scale));
 }
 
 .stat-box span {
-  font-size: 28px;
+  font-size: var(--stats-value);
+  line-height: var(--stats-line);
   font-weight: bold;
   color: var(--accent);
 }
 
 .stat-box small {
-  margin-top: 4px;
+  margin-top: var(--stats-label-gap);
   opacity: 0.8;
-  font-size: 14px;
+  font-size: var(--stats-label);
+  line-height: var(--stats-line);
 }
 
 body.light #statsPanel {
@@ -58,17 +80,22 @@ h1 {
   /* Explicit base size: it used to come from the browser's default h1 size, which cannot be
      scaled with the dashboard setting. 32px matches that default at 100 %. */
   font-size: calc(32px * var(--ui-scale));
+  /* At 28px text in a narrow window the sidebar leaves a small content column, while
+     "Dashboard" alone is 292.5px wide at 56px, which pushed the page past the viewport.
+     Wrapping inside the heading's column keeps the title from setting a min-content floor. */
+  overflow-wrap: anywhere;
 }
 
 /* SIDEBAR */
 .sidebar {
   width: var(--sidebar-width);
   background: rgba(15, 15, 18, 0.92);
-  /* body has padding-top: 86px for the stats panel; without an explicit top the fixed menu
-     started there and was still a full 100vh tall, so it hung 86px below the window and its
-     last buttons could not be reached on short screens. */
-  top: 86px;
-  height: calc(100vh - 86px);
+  /* body has padding-top: var(--content-top) for the stats panel; without an explicit top the
+     fixed menu started there and was still a full 100vh tall, so it hung that far below the
+     window and its last buttons could not be reached on short screens. Both values share
+     --content-top so they follow the stats bar as its height changes with the text size. */
+  top: var(--content-top);
+  height: calc(100vh - var(--content-top));
   /* The item list scrolls (see .sidebar-scroll) and the last two blocks — text size and
      Usage — stay in a footer that is always visible. Scrolling the whole menu used to clip the
      A− / A / A+ row against the bottom edge at the default 16px in a 1280×800 window, with no
@@ -76,7 +103,7 @@ h1 {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 15px;
+  padding: calc(15px * var(--ui-scale));
   position: fixed;
   box-sizing: border-box;
 }
@@ -93,7 +120,7 @@ h1 {
 .sidebar-footer {
   flex: 0 0 auto;
   position: relative;
-  margin-top: 8px;
+  margin-top: calc(8px * var(--ui-scale));
 }
 
 /* The text-size block already has its separator (from .sidebar-section); inside the footer its
@@ -110,7 +137,7 @@ h1 {
   left: 0;
   right: 0;
   bottom: 100%;
-  height: 18px;
+  height: calc(18px * var(--ui-scale));
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease;
@@ -127,44 +154,42 @@ body.light .sidebar-footer::before {
 
 .sidebar h2 {
   /* 24px is the browser's default h2 size, written out so the menu title can follow the text
-     size setting like the page heading does. Capped at 30px: the menu fits "📺 YouTube" up to
-     that size and wraps the title onto two lines above it (measured 36px at 24px text size,
-     when the menu was fixed at 220px). */
-  font-size: clamp(24px, calc(24px * var(--ui-scale)), 30px);
+     size setting like the page heading does. */
+  font-size: calc(24px * var(--ui-scale));
   /* The sidebar title (24px) and the page heading (32px) must sit on the same baseline, or the
      two columns look off. Measured difference between their baselines is 9.5px, so the title is
      pushed down by exactly that. Remove this to put the menu back at the top. */
-  margin-top: 9.5px;
+  margin-top: calc(9.5px * var(--ui-scale));
 }
 
 .sidebar-scroll > .nav-item:first-child {
   /* "Home" must sit level with the "Recently watched" bar on the right. Centering the button
      against that bar needs 11.5px more than the 8px every other item already has. Only the
      first item is set; the rest of the menu follows it in normal flow. */
-  margin-top: 19.5px;
+  margin-top: calc(19.5px * var(--ui-scale));
 }
 
 .sidebar .close-btn {
   display: none;
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: calc(10px * var(--ui-scale));
+  right: calc(10px * var(--ui-scale));
   background: none;
   border: none;
   color: #fff;
-  font-size: 24px;
+  font-size: calc(24px * var(--ui-scale));
   cursor: pointer;
-  padding: 5px 10px;
+  padding: calc(5px * var(--ui-scale)) calc(10px * var(--ui-scale));
 }
 
 .nav-item {
-  /* The padding follows the text size, but only up to the 1.5 cap: at 28px text a fixed 10px
-     left the label filling 47% of the button (36% at 16px) and the rows looked squeezed.
-     The cap keeps the menu from growing much taller than the list it navigates. */
-  padding: calc(10px * clamp(1, var(--ui-scale), 1.5));
-  margin: calc(8px * clamp(1, var(--ui-scale), 1.25)) 0;
+  /* The padding follows the text size so the row keeps the same breathing room around its
+     label at every size: at 28px text a fixed 10px left the label filling 47% of the button
+     (36% at 16px) and the rows looked squeezed. */
+  padding: calc(10px * var(--ui-scale));
+  margin: calc(8px * var(--ui-scale)) 0;
   background: #222;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--ui-scale));
   cursor: pointer;
   color: #fff;
   border: none;
@@ -192,17 +217,17 @@ body.light .sidebar-footer::before {
 }
 
 .nav-reset {
-  margin-top: 10px;
+  margin-top: calc(10px * var(--ui-scale));
 }
 
 .sidebar-section {
-  margin-top: 10px;
+  margin-top: calc(10px * var(--ui-scale));
   border-top: 1px solid #333;
-  padding-top: 10px;
+  padding-top: calc(10px * var(--ui-scale));
 }
 
 .text-size-label {
-  margin: 0 0 6px;
+  margin: 0 0 calc(6px * var(--ui-scale));
   font-size: calc(12px * var(--ui-scale));
   color: #fff;
   opacity: 0.75;
@@ -210,7 +235,7 @@ body.light .sidebar-footer::before {
 
 .text-size-controls {
   display: flex;
-  gap: 4px;
+  gap: calc(4px * var(--ui-scale));
 }
 
 /* The sidebar is dark in the dark theme, so the modal button's var(--text) (near-black
@@ -267,12 +292,12 @@ body.light .sidebar-section {
 
 /* MAIN */
 .main {
-  margin-left: calc(var(--sidebar-width) + 20px);
-  padding: 20px;
+  margin-left: calc(var(--sidebar-width) + 20px * var(--ui-scale));
+  padding: calc(20px * var(--ui-scale));
   /* The menu offset is already a margin, so it must be subtracted here; 100% alone
      pushed the content past the right edge of the window. 20px is the gap the sidebar leaves
      on its left (the menu itself starts at 0). */
-  width: calc(100% - var(--sidebar-width) - 20px);
+  width: calc(100% - var(--sidebar-width) - 20px * var(--ui-scale));
   box-sizing: border-box;
 }
 
@@ -281,59 +306,66 @@ body.light .sidebar-section {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: calc(10px * var(--ui-scale));
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: calc(10px * var(--ui-scale));
+  min-width: 0;
+  max-width: 100%;
 }
 
 .menu-toggle {
   display: none;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: calc(8px * var(--ui-scale)) calc(12px * var(--ui-scale));
+  border-radius: calc(8px * var(--ui-scale));
   border: none;
   cursor: pointer;
   background: var(--card);
   color: var(--text);
-  font-size: 20px;
+  font-size: calc(20px * var(--ui-scale));
 }
 
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: calc(10px * var(--ui-scale));
+  min-width: 0;
+  max-width: 100%;
 }
 
 #search {
-  padding: 10px;
-  border-radius: 8px;
+  padding: calc(10px * var(--ui-scale));
+  border-radius: calc(8px * var(--ui-scale));
   border: none;
-  width: 220px;
+  width: calc(220px * var(--ui-scale));
+  max-width: 100%;
   background: var(--card);
   color: var(--text);
+  font-size: calc(13.3333px * var(--ui-scale));
 }
 
 #themeToggle {
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: calc(8px * var(--ui-scale)) calc(14px * var(--ui-scale));
+  border-radius: calc(8px * var(--ui-scale));
   border: none;
   cursor: pointer;
   background: var(--card);
   color: var(--text);
-  font-size: 18px;
+  font-size: calc(18px * var(--ui-scale));
 }
 
 
 
 /* RECENT */
 #recent {
-  margin-top: 15px;
-  padding: 10px;
+  margin-top: calc(15px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale));
   background: #222;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--ui-scale));
   font-size: calc(16px * var(--ui-scale));
 }
 

@@ -1023,3 +1023,552 @@ Not verified:
 - `taskkill` (a hard shutdown) can lose unsaved `localStorage` because Chromium does not get time to write; use a
   normal close when persistence is being tested.
 
+
+### Social Media shortcuts, 2026-12-25 (Chrome 158 headless, `vite preview` of the product build, 22/22)
+
+A new sidebar button below Vision opens a dialog with ten links to social platforms. Not part of a release yet;
+`release/` was not rebuilt or touched.
+
+- Build: `npm run build` exit 0; `dist/index.html` 298.57 kB (gzip 91.09 kB), about 11.3 kB more than the
+  287.28 kB before this feature. All icons are inline SVG paths, so the build still has no extra asset,
+  network request or dependency.
+- Button and placement: `.nav-social` sits directly after `.nav-vision` inside `.sidebar-scroll`, is a
+  `<button>` with the emoji in `span[aria-hidden="true"]` and the visible label "Social Media". At 28 px text
+  its label stays on one line (63.06 px tall, the same as the other plain items; `.nav-vision` is 67.06 px from
+  its 2 px border; menu 275.05 px wide, no overflow inside the button).
+- Dialog: opens with `role="dialog"` and `aria-label="Social Media"`, heading "🌐 Social Media", a note that each
+  link opens the platform's website in the browser, and one Close button. It uses the shared frame (no own
+  size): 720 × 578.09 px at the 705 px viewport height of this run, i.e. `min(82vh, 640px)`; 720 × 634.5 px in
+  the 28 px run. Focus starts on the dialog frame, the background wrapper is `inert`/`aria-hidden`, Tab goes
+  Decrease text size → Reset text size → Increase text size → first link (solid 3 px outline), and Escape
+  closes and restores focus to the Social Media sidebar button.
+- Links: ten `<a>` elements in this order — Facebook `https://www.facebook.com/`, X (Twitter) `https://x.com/`,
+  Instagram `https://www.instagram.com/`, TikTok `https://www.tiktok.com/`, YouTube
+  `https://www.youtube.com/`, Reddit `https://www.reddit.com/`, Discord `https://discord.com/`, Threads
+  `https://www.threads.com/`, LinkedIn `https://www.linkedin.com/`, Bluesky `https://bsky.app/`. Every link has
+  `target="_blank"` and `rel="noopener noreferrer"`, one `svg[aria-hidden="true"]` with a non-empty path
+  (every icon renders with a non-zero box) and the visible platform name plus a visually hidden
+  "(opens in a new tab)". The visible name is part of the accessible name.
+- Layout: five columns × two rows at 16 px (five 120 px tracks inside the 648 px content width). A first fixed
+  100 px minimum was rejected: at 28 px it kept five columns and broke names mid-word ("Faceboo / k",
+  "Instagr / am"). The minimum is now `6.65em`: two columns at 28 px with every name on one line, 10/10 tiles
+  without overflow, no horizontal scroll in the dialog or page, and Close on one line (69.8 px tall with Vision
+  Mode's 2 px button border). At 380 × 780 and 28 px the dialog is 361 × 702 px inside the viewport, one column,
+  no horizontal scroll and no tile overflow.
+- Themes and Vision Mode: light theme gives #f5f5f5 tiles with #111 text and icons, no horizontal scroll; the
+  active adjustments show the blue accent (`#09f` computed in dark mode), a dashed 4 px focus outline and 2 px
+  tile borders. The grid is fully visible in the screenshots reviewed (dark 16 px, light 16 px, light + Vision
+  Mode 16 px, dark 28 px, 380 px + 28 px).
+- Usage guide: the new Social Media section is present with the platform list and the "below Vision in the
+  sidebar" instruction.
+- No JavaScript errors, exceptions or console errors during the pass.
+- Not verified: Electron and the packaged exe (no trial build was made for this feature; the existing
+  `setWindowOpenHandler` is unchanged and already sends `target="_blank"` http(s) links to the external
+  browser), clicking a tile with a real mouse and watching the browser open, Narrator reading the dialog, and
+  the grid at 12 px or in the other dialog widths.
+
+### Social Media: five video platforms added, 2026-12-25 (Chrome 158 headless, `vite preview` of the product build, 17/17)
+
+Rumble, Odysee, Vimeo, Twitch and Dailymotion were added to `SOCIAL_LINKS` after YouTube, so all
+video platforms sit together; the existing ten entries keep their order. Their inline SVG paths come
+from Simple Icons (CC0) like the rest, so the build still has no extra asset, request or dependency.
+
+- Build: `npm run build` exit 0; `dist/index.html` 303.55 kB (gzip 93.42 kB), about 5.0 kB more than
+  the 298.57 kB after the first Social Media pass.
+- Content: the dialog lists 15 links in this order — Facebook, X (Twitter), Instagram, TikTok,
+  YouTube, Rumble `https://rumble.com/`, Odysee `https://odysee.com/`, Vimeo `https://vimeo.com/`,
+  Twitch `https://www.twitch.tv/`, Dailymotion `https://www.dailymotion.com/`, Reddit, Discord,
+  Threads, LinkedIn, Bluesky. Every link is `<a target="_blank" rel="noopener noreferrer">` with one
+  `svg[aria-hidden="true"]` that renders with a non-zero box and an accessible name that includes the
+  visible platform name and the hidden "(opens in a new tab)" hint.
+- Layout at 16 px: five columns × three rows, no horizontal overflow in the dialog or the page; the
+  dialog measures 720 × 653 px (the shared frame still scrolls when the viewport is shorter). Tab
+  from the last font control reaches the first link with a solid 3 px focus ring; Escape closes and
+  returns focus to the `.nav-social` sidebar button.
+- 28 px: two columns, all 15 names on one line, no tile/dialog/page overflow, Close on one line, tile
+  height 124 px. 380 × 780 at 28 px: dialog 361 × 702 px inside the viewport, one column, names on
+  one line, no overflow.
+- Vision Mode: 2 px tile border, as before.
+- Usage guide: the Social Media description now lists the new platforms too.
+- No JavaScript errors or console errors during the pass.
+- Not verified: Electron and the packaged exe (no trial build for this addition), clicking a tile
+  with a real mouse, Narrator reading the five new links, and the grid at 12 px.
+
+### Usage guide: Social Media text and sidebar order, 2026-12-25 (build check, not visually inspected)
+
+- `src/components/UsageModal.jsx`: the Social Media description now says the button gives quick
+  access to the supported social media and video platforms through the default web browser, and
+  the how-to line says the platform opens in the default browser while the dashboard stays open.
+- Section order now follows the sidebar top to bottom: Home, Favorites, Recent, Reset All, Add
+  Channel, New Category, Manage Categories, Notes, Accent Color, Export, Import, Vision Mode,
+  Social Media, Text size. The two header controls (Theme Toggle, Search) moved after Text size,
+  still labelled as header controls, so they no longer interrupt the sidebar sequence.
+- `npm run build` exit 0; `dist/index.html` 303.64 kB (gzip 93.46 kB) and contains the new
+  description and how-to text. The built file was grepped, not opened in a browser for this edit.
+- Not verified: visual check of the Usage dialog after the reorder, Electron/exe, Narrator.
+
+### Welcome screen: one-time note, 2026-12-25 (build check, not visually inspected)
+
+- `src/App.jsx`: between the "Create your first category" button and the copyright line the
+  welcome card now has `p.first-run-note`: "This welcome message is shown only while your
+  dashboard is empty." The wording is deliberate: the screen is rendered whenever there are no
+  categories (`allCategories.length === 0`), so it can also reappear after Reset All removes the
+  content — "shown only once" would not be true.
+- `src/styles/components.css`: `.first-run p.first-run-note` (12 px, line-height 1.4, opacity 0.6,
+  margin 28 px top / 8 px bottom); the copyright line lost its 28 px top margin so the pair sits
+  together at the bottom of the card. No change in Vision Mode or light theme (inherits `--text`).
+- `npm run build` exit 0; `dist/index.html` 303.84 kB (gzip 93.50 kB) contains the new sentence.
+- Not verified: visual check of the welcome card in a browser, Electron/exe, Narrator.
+
+### Welcome screen note: spacing and size refinement, 2026-12-25 (build check, not visually inspected)
+
+- Owner felt the note sat too close to the copyright line. `.first-run p.first-run-note` in
+  `src/styles/components.css` is now 13 px with opacity 0.8 (was 12 px / 0.6) and has 16 px bottom
+  margin (was 8 px), so it reads as its own informational line while the copyright stays at 11 px /
+  opacity 0.45. Text colour still inherits `--text`; contrast improves versus the card background.
+- `npm run build` exit 0; `dist/index.html` rebuilt (303.84 kB class, same markup as before).
+- Not verified: visual check in a browser, Electron/exe, Narrator.
+
+### Add Channel plus icon in yellow, 2026-12-25 (build check, not visually inspected)
+
+- The ➕ emoji rendered purple in Segoe UI Emoji. It is replaced by the text glyph ＋ (U+FF0B)
+  with class `add-plus`, styled `#ffc83d` (dark, the favourite star's yellow) and `#b07d00`
+  (light, for contrast on white) in `src/styles/components.css`. Decorative (`aria-hidden`) and
+  always next to the visible "Add Channel" label, so colour is not the only carrier.
+- Changed in all Add Channel labels: `Sidebar.jsx`, `App.jsx` (welcome message),
+  `CategorySection.jsx` (empty category), `AddChannelModal.jsx` (dialog heading) and
+  `UsageModal.jsx` (usage section icon, via `iconClass`).
+- `npm run build` exit 0; `dist/index.html` 304.21 kB (gzip 93.57 kB) contains `add-plus`.
+- Not verified: visual check in a browser (colour/spacing of the glyph), Electron/exe.
+
+### Add Channel plus icon: slightly larger, 2026-12-25 (build check, not visually inspected)
+
+- Owner felt the text glyph ＋ was smaller than the emoji it replaced. `.add-plus` in
+  `src/styles/components.css` now has `font-size: 1.25em; line-height: 1; display: inline-block;
+  vertical-align: -0.08em` so it has the emoji's visual weight without increasing line height.
+- `src/styles/modals.css`: `.usage-icon.add-plus { font-size: 1.25em }` keeps the Usage dialog's
+  plus level with the other section icons (they are already 1.25em).
+- `npm run build` exit 0; `dist/index.html` 304.31 kB (gzip 93.59 kB).
+- Not verified: visual check in a browser, Electron/exe.
+
+### Add Channel plus: reverted to the ➕ emoji, 2026-12-25 (build check, not visually inspected)
+
+- After seeing the larger yellow text glyph, the owner preferred the original ➕ emoji's visual
+  weight and its match with the other interface emoji. The emoji is decorative (`aria-hidden`,
+  hidden from the accessible name) and always sits beside the visible "Add Channel" label, so the
+  purple colour carries no information and there is no accessibility or functional drawback.
+- Reverted the `add-plus` class in `Sidebar.jsx`, `App.jsx`, `CategorySection.jsx`,
+  `AddChannelModal.jsx`, `UsageModal.jsx` (`iconClass` removed) and the CSS rules in
+  `components.css` / `modals.css`. Files are back to their state before the plus experiment
+  (apart from the welcome-screen note entries above).
+- `npm run build` exit 0; `dist/index.html` contains no `add-plus`.
+- Not verified: visual check in a browser, Electron/exe.
+
+### Add Channel plus: inline SVG in yellow, 2026-12-25 (build check, not visually inspected)
+
+- New `src/components/AddPlusIcon.jsx`: a 24×24 viewBox plus (`M12 4v16M4 12h16`, stroke-width 3.4,
+  round caps, `currentColor`), sized `1.1em` and coloured `#ffc83d` (dark, the favourite star's
+  yellow) / `#b07d00` (light) by `.add-plus-icon` in `src/styles/components.css`. Decorative
+  (`aria-hidden`, `focusable="false"`) and always next to the visible "Add Channel" label. Size is
+  em-based, so it follows the text size setting and looks the same on every OS.
+- Used in the same five places as before: `Sidebar.jsx`, `App.jsx` (welcome), `CategorySection.jsx`
+  (empty category), `AddChannelModal.jsx` (heading) and `UsageModal.jsx` (section icon; the SVG is
+  passed as JSX in SECTIONS, `.usage-icon .add-plus-icon { font-size: 1em }` in `modals.css` keeps
+  it level with the other emoji icons).
+- `npm run build` exit 0; `dist/index.html` 304.30 kB (gzip 93.65 kB) contains `add-plus-icon`.
+- Not verified: visual check in a browser, Electron/exe.
+
+### Add Channel SVG plus: slightly brighter yellow, 2026-12-25 (build check, not visually inspected)
+
+- Owner felt the plus read a touch darker than the favourite star. `.add-plus-icon` in
+  `src/styles/components.css` is now `#ffd84d` on dark (was `#ffc83d`); light theme is unchanged
+  (`#b07d00`). Size and shape untouched.
+- `npm run build` exit 0; `dist/index.html` rebuilt with the new colour.
+- Not verified: visual check in a browser, Electron/exe.
+
+### Add Channel SVG plus: ~5% larger, 2026-12-25 (build check, not visually inspected)
+
+- Owner wanted a touch more presence without changing colour, spacing or layout. `.add-plus-icon` in
+  `src/styles/components.css` is now `font-size: 1.16em` (was `1.1em`, about +5.5 %); the Usage-dialog
+  override in `src/styles/modals.css` went from `1em` to `1.06em` so the same relative growth applies
+  there. Colour (`#ffd84d` dark, `#b07d00` light) and the 24×24 viewBox are unchanged.
+- `npm run build` exit 0; `dist/index.html` rebuilt.
+- Not verified: visual check in a browser, actual layout shift in the sidebar/headings, Electron/exe.
+
+### Per-category title color (Manage Categories), 2026-12-25 (build check, not visually inspected)
+
+- Owner wanted an optional color per category title without a new permanent button or a context
+  menu. The color lives on the category object (`yt-customCategories` → `{ key, name, emoji, color? }`),
+  validated as `#rrggbb`; rename keeps it, delete drops it, export/import/Reset All carry it with no
+  new storage key. `useCategories.js` exposes it on `allCategories`.
+- `SetCategoryColor` in `src/context/DashboardContext.jsx` (`setCategoryColor(key, colorOrNull)`)
+  trims the field when reset. Import validation in `isCategory` refuses a malformed `color`.
+- `ManageCategoriesModal.jsx` shows a round color button beside Rename for custom categories only
+  (built-in test categories have no persisted object, same as Delete). It closes Manage and opens
+  `CategoryColorModal.jsx`, whose Done/Escape/backdrop returns to Manage.
+- `CategoryColorModal.jsx`: 10 presets plus `<input type="color">`, immediate apply, "Use default
+  color" clears the field, advisory contrast hint (same WCAG 3:1 maths as the Accent dialog, never
+  blocks) and a Vision Mode note. `CategorySection.jsx` sets `--category-accent` on the title only;
+  `components.css` border and `animations.css` hover underline fall back to `--accent` when unset.
+  `vision-mode.css` forces every title's border and underline to the blue `--accent`.
+- `npm run build` exit 0; `dist/index.html` 308.78 kB. Not verified: visual check in a browser,
+  click-through of the dialog flow, Electron/exe.
+
+### Usage guide: Manage Categories entry describes category colors, 2026-12-26 (build check, not visually inspected)
+
+- The Manage Categories entry in `src/components/UsageModal.jsx` now explains that custom categories
+  can be recolored: the round swatch beside Rename opens the color dialog (10 presets or a custom
+  color, applies immediately, "Use default color" returns to the dashboard accent), only the title is
+  tinted, and Vision Mode uses blue for every title while keeping the saved color for later.
+- `npm run build` exit 0; `dist/index.html` 309.21 kB (gzip 94.58 kB), rebuilt with the new text.
+- Not verified: opening the Usage dialog in a browser or in the exe to read the new row; Electron/exe.
+
+### Pre-release technical verification and Portable Test EXE, 2026-12-26 (build + artifact checks, not run)
+
+- Scope check: `git status --short` on top of `99cc342` shows only the expected files — source in
+  `src/` (App, AddChannelModal, CategorySection, ManageCategoriesModal, Sidebar, UsageModal,
+  DashboardContext, useCategories, four CSS files), new `AddPlusIcon.jsx`, `CategoryColorModal.jsx`,
+  `SocialMediaModal.jsx`, `socialLinks.js` and the documents (AGENTS.md, README.md, docs/CHANGELOG.md,
+  docs/repo.md, docs/verification.md). `package.json`, `package-lock.json`, `electron/main.cjs` and
+  `public/` are untouched; `release/` was not modified (all entries still dated 2026-12-10 or earlier).
+- No secrets found in `src/` or `electron/` (grep for api key/secret/password/token).
+- Product build: `npm run build` exit 0; `dist/index.html` 309.21 kB (gzip 94.58 kB); 0 hits for
+  the test channels (Britec09, ThioJoe, ExplainingComputers, WCT); contains `cat-color-btn`,
+  `add-plus-icon`, `social-grid`, `first-run-note`, "Category Color" and "Social Media".
+- Test build: `npm run electron:build:test` exit 0 (no `default Electron icon is used` note).
+  Artifact: `release-test/YouTube Dashboard Vision Test-portable.exe`, 93 703 103 bytes, 2026-12-26
+  01:42, sha256 `f937f7ab056d18365116035928eadb25af931e2c2fa41740a542918a14473282`.
+  `release-test/win-unpacked/resources/app.asar` (8 099 555 bytes, 01:41) contains 4× `add-plus-icon`,
+  6× `cat-color-btn`, 2× `Category Color`, 2× `first-run-note`, 2× `social-grid`, 3× `Britec09` (test
+  data as intended) and `testBuild` metadata. The exe was not launched in this pass — the owner
+  verifies it.
+- Product `dist/index.html` was rebuilt after the test build, so the working `dist/` is the empty
+  release build again (309.21 kB, 0 test-channel hits).
+- Documentation updated: README (intro, Vision section, new section "Category colors, Social Media
+  and the new Add Channel icon (unreleased since v0.1.4.0)"), CHANGELOG (Unreleased — planned
+  0.1.5.0), AGENTS.md (category colors and AddPlusIcon notes), docs/repo.md (unreleased state).
+  `package.json` and `package-lock.json` stay at `0.1.4`; no commit, tag, release or push was made.
+
+### Import with no recognised dashboard fields, 2026-12-26 (build check, not run)
+
+- Defect 45: `isBackupData` accepted any JSON object without dashboard fields and `importDashboard` showed
+  "Dashboard imported!" with no changes. `src/context/DashboardContext.jsx` now checks `hasBackupFields`
+  against the fields `exportDashboard` writes and refuses other JSON files with "Not a YouTube Dashboard
+  backup — nothing was changed"; a recognised field with the wrong shape still gives "Backup file is damaged —
+  nothing was changed".
+- `npm run build` exit 0; `dist/index.html` rebuilt (0 test-channel hits) and contains the new message.
+- Not verified: importing a file without fields, a damaged file, and a valid backup in a browser or in the
+  exe; the owner's older backup file was not available, so its format is still unknown.
+
+### Final verification of the empty release build, 2026-12-26 (run)
+
+- Requested by the owner after a successful retest of the test exe (older backup import, Reset All counts
+  and return to test data). Release bundle rebuilt with `npm run build` (exit 0): `dist/index.html`
+  309.40 kB (gzip 94.65 kB), 0 hits for test channels, contains the defect-45 import message and the
+  welcome text.
+- Method: Chrome 160 headless via CDP against `vite preview` of the product `dist/` (fresh profile in
+  `%TEMP%`, `--bypass-lock` on port 4179 because another preview process held the project lock on 4173);
+  the three channel-lookup proxies were blocked so Add Channel fell back to the manual form; downloads
+  went to a temp folder. The driver script lived in `%TEMP%`; no project file was changed for the run.
+- 43/43 checks passed, no JS exceptions or console errors:
+  - Start: welcome screen, `h1` "YouTube Dashboard Vision", 0 channels, 0 category sections, no
+    test-channel names, exactly 11 `yt-*` keys (`yt-theme` dark, `yt-accent` #ff0000, `yt-vision-mode` false).
+  - New Category "Release Music" created from the welcome button; Add Channel (manual fallback) added
+    "Release One" to that category and "Release Two" created "Release Gaming"; stats read 2 Channels /
+    0 Favorites / 0 Recent / 2 Categories; favorite toggled (1 id in `yt-favs`, star `aria-pressed` true);
+    theme dark → light.
+  - Export wrote `youtube-dashboard-backup-<date>.json`: `version` first key with value 1, 2 custom
+    channels, 2 custom categories, theme light, 1 fav id.
+  - Import of that export restored a removed channel/category ("Dashboard imported!"); a legacy-style file
+    without `version` was accepted; `{"hello":"world"}` gave "Not a YouTube Dashboard backup — nothing
+    was changed", `{"version":1,"favs":"oops"}` gave "Backup file is damaged — nothing was changed", and
+    `{"version":2,...}` gave "Backup is from a newer version"; state stayed at 2 channels / 2 categories.
+  - Reset All: row showed "2 categories, 2 channels", primary disabled until ticked, then "Delete 2
+    categories and 2 channels" with confirm; afterwards welcome screen, 0 channels/categories,
+    `yt-customCategories`/`yt-customChannels`/`yt-removedChannels` = `[]`, toast "Dashboard cleared!",
+    while theme light and the favorite stayed. Reopened dialog: "nothing to delete", row and primary
+    disabled. Reload kept the empty welcome and light theme.
+- Not verified here: the packaged portable exe built from this release `dist/` — no new product exe was
+  built, so `release/` still holds the v0.1.4.0 exe from 2026-12-10; visual appearance and screen reader
+  were not checked in this pass.
+
+### Smoke test of the packaged product exe, 2026-12-26 (run)
+
+- Requested by the owner as the last check before the 0.1.5.0 release. Built with `npm run build` (exit 0,
+  `dist/index.html` 309.40 kB) and `npx electron-builder --win portable -c.directories.output=release-smoke-tmp`
+  so the v0.1.4.0 exe in `release/` was left untouched until the version bump. Artefact:
+  `release-smoke-tmp/YouTube Dashboard Vision-portable.exe` (93 700 323 bytes, sha256
+  `f2f92ce916468dea3011955fdd118f1db67d102efa38ab05c2b2c9900a416305`); its version metadata is still
+  `0.1.4` because `package.json` has not been bumped yet.
+- Method: the portable exe was started with an isolated profile (`--user-data-dir` in `%TEMP%`) and
+  `--remote-debugging-port=9377`, driven through CDP with the channel-lookup proxies blocked so Add Channel
+  used the manual fallback. The driver script lived in `%TEMP%`; no source file changed for the run.
+- 45/45 checks passed, no JS exceptions or console errors/warnings:
+  - Start: title and `h1` "YouTube Dashboard Vision", welcome screen, 0 channel cards, 0 category sections,
+    Recent "None", exactly 11 `yt-*` keys (`yt-theme` dark, `yt-accent` #ff0000, `yt-vision-mode` false,
+    `yt-customChannels`/`yt-customCategories` `[]`), no test/demo data.
+  - New Category "Smoke Music" created from the welcome button (welcome hidden, empty-category hint shown).
+    Add Channel opened, invalid/blocked lookup fell back to the manual form; "Smoke Channel One" was added
+    to the existing category without a duplicate category (1 channel, 1 category, card 176 px, broken image
+    fell back to the person icon).
+  - Favorite star toggled (`aria-pressed` false → true, label changed to "Remove Smoke Channel One from
+    favorites", 1 id in `yt-favs`).
+  - After reload: channel, category and favorite persisted, no welcome screen.
+  - Reset All: row "1 category, 1 channel", primary disabled until ticked, label "Delete 1 category and
+    1 channel", confirmation accepted; welcome screen returned, channel/category arrays `[]`, while the
+    favorite and theme stayed.
+- Leftovers: `release-smoke-tmp/` remains in the project (untracked, not in `.gitignore`) until the final
+  release build replaces it or the owner approves removing it.
+- Not verified here: visual appearance and screen reader in the packaged exe; the packaged exe from the
+  final 0.1.5.0 bump is still to be built.
+
+### Statistics bar follows the text size and stays unclipped, 2026-12-26 (defect 46)
+
+- Requested by the owner after the zoom/text-size investigation: the four top counters should follow
+  `--ui-scale` like the rest of the dashboard, with spacing and height adjusting and no clipping at large zoom.
+  Build: `npm run build` exit 0 → `dist/index.html` 310.27 kB (gzip 94.80 kB).
+- Browser: Google Chrome 160.0.8195.19 headless via CDP against `vite preview` of the product build on
+  `127.0.0.1:4175` (started with `--bypass-lock` because another preview for the project held the lock at
+  `4173`; fresh profile in `%TEMP%`, localStorage cleared, 0 cards). Each state checked that the stats bar
+  `scrollWidth == clientWidth`, all four `.stat-box` boxes and their values/labels stayed inside the bar,
+  the bar bottom stayed above `body` padding-top, `.main` started below the bar, the desktop sidebar started
+  below the bar, and the document had no horizontal scroll.
+- 44/44 state combinations passed: 4 text sizes (12/16/20/28 px) × 11 viewports (1280×800, 1024×700, 901×700,
+  601×780, 600×780, 480×780, 380×780, 360×780, 320×700, 253×700, 253×152 — the last two match the CSS viewport
+  at Chromium's 5× zoom cap). No JS exceptions or console errors.
+- Numbers in CSS px: at 1280 px, 12 px text → value/label 21/10.5, bar 68.2, content top 74.23; 16 px → 28/14,
+  bar 80.28, top 86.3 (was fixed 86 before); 20 px → 35/17.5, bar 100.38, top 106.38; 28 px → 49/24.5, bar
+  132.52, top 138.53. At 28 px the fluid caps give 39.6/20.4 at 600 px, 23.76/12.24 at 360 px, 21.51/11.08 at
+  601 px with the desktop sidebar, 16.7/8.6 at 253 px; labels are not wrapped and no box touches the bar edge.
+  The old 22/13 and 20/12 fixed breakpoint rules are gone, so the values scale continuously instead of jumping
+  down at 600/380 px. Vision Mode adds 5 px to the bar (80.28 → 85.28), still 1.0 px below the content top
+  (86.3) and the sidebar top, with no clipping.
+- Live control: clicking A+ in the sidebar at 1280 px changed `--ui-scale` 1 → 1.125, the stats 28/14 →
+  31.5/15.75 px, `body` padding-top and sidebar top 86.3 → 96.34 px, without a reload.
+- Also fixed during the pass: at 28 px / 601 px the `h1` min-content word "Dashboard" (292.5 px) exceeded the
+  251 px content column and made the page 7 px wider than the viewport, and `.header-controls` could not wrap;
+  `.header-controls { flex-wrap: wrap }` and `h1 { overflow-wrap: anywhere }` in `src/styles/layout.css` brought
+  all 44 states to 0 horizontal overflow.
+- Packaged app: `npx electron-builder --win portable -c.directories.output=release-smoke-tmp` exit 0 →
+  `release-smoke-tmp/YouTube Dashboard Vision-portable.exe` (93 699 848 bytes, 2026-12-26 04:35, sha256
+  `151769a4eb0aaf7862addb9f89390692a18054cd1377d0213c137656bd12c08d`); `release/` remained untouched. Ran
+  `release-smoke-tmp/win-unpacked/YouTube Dashboard Vision.exe` (the same packaged app/asar) with an isolated
+  profile in `%TEMP%` and CDP: 3 text sizes (12/16/28) × 7 viewports (1280×800, 1024×700, 901×700, 601×780,
+  600×780, 360×780, 253×152) = 21/21 states clean, 0 JS exceptions, 0 console errors/warnings; live A+ gave
+  the same 28/14 → 31.5/15.75 and 86.3 → 96.34 px, Vision Mode gave 85.28 bar bottom below 86.3 content top,
+  sidebar top 86.3. The two temporary driver scripts in the project root were removed after the run; the
+  measurement JSON stayed in `%TEMP%` (`measure-stats.json`, `measure-stats-exe.json`).
+- Not verified: visual screenshot review, a real screen reader, and a physical high-DPI panel. The final
+  0.1.5.0 product exe has not been built yet.
+
+### Welcome card: larger base size and capped scaling, 2026-12-26 (run)
+
+- Requested by the owner: the fresh-install welcome card felt small at the default text size; larger base
+  size, larger heading/body, more spacing, and graceful scaling with A−/A/A+ without clipping. CSS-only change
+  in `src/styles/components.css` (`.first-run`, `.first-run h2`, `.first-run p`, `.first-run-btn`,
+  `.first-run p.first-run-note`); no JSX change.
+- Before → after at 16 px / 1280×800: max width 620 → 700 px, card padding 40/28 → 48/32 px, top margin
+  40 px (unchanged at 16 px, now scales up to 60 px), heading 22 → 26 px, body 15 → 17 px, button 15 → 17 px
+  with 12/22 → 14/28 px padding, border radius 12 → 14 px; note 13 → 14 px with line-height 1.4 → 1.5 and
+  margins 28/16 → 32/18 px. Copyright stays 11 px. Heading/body/note type follow `--ui-scale`; padding and
+  vertical spacing follow `clamp(1, var(--ui-scale), 1.35–1.5)`, and side padding has an `8vw` cap (min 20 px).
+  `.first-run h2` has `overflow-wrap: anywhere`; `.first-run-btn` has `max-width: 100%` and
+  `overflow-wrap: anywhere` (found during the pass: at 253 px / 28 px the button was 8.8 px wider than the
+  card content box before the fix).
+- Build: `npm run build` exit 0 → `dist/index.html` 310.72 kB (gzip 94.89 kB).
+- Browser: Google Chrome 160 headless via CDP against `vite preview` of the product build on
+  `127.0.0.1:4181` (`--bypass-lock`; fresh profile in `%TEMP%`, welcome state with 0 cards). Each state set
+  `--ui-scale` and waited two animation frames (Chrome reports stale computed styles for some elements in
+  the same task when a custom property changes). Checked that the card and its children stayed inside the
+  card, the card fit the viewport, nothing extended past the viewport edge, and the page had no horizontal
+  scroll. 44/44 state combinations passed: 4 text sizes (12/16/20/28 px = scale 0.75/1/1.25/1.75) × 11
+  viewports (1280×800, 1024×700, 901×700, 601×780, 600×780, 480×780, 380×780, 360×780, 320×700, 253×700,
+  253×152). No JS exceptions from the driver.
+- Measured (CSS px): at 1280 px, 12 px text → card 700×343.7, heading 19.5, body/button 12.75, note 14;
+  16 px → card 700×368.3, padding 48/32, heading 26, body/button 17, button 291 wide, note 14; 28 px → card
+  700×691.1, padding 67.2/41.6, top margin 60, heading 45.5, body/button 29.75, note 21. Side padding cap:
+  28.8 px at 360 px, 20.24 px at 253 px. Live A+ click (scale 1 → 1.25) at 1280 px: heading 26 → 32.5,
+  body/button 17 → 21.25, note 14 → 17.5, card padding 48/32 → 60/40, top margin 40 → 50 px.
+- Not verified: visual screenshot review, screen reader, packaged exe (not rebuilt for this CSS change;
+  `release/` untouched), and physical high-DPI panel. The 0.1.5.0 release exe and bump are still pending.
+
+### Welcome note follows the text size, 2026-12-26 (run)
+
+- Requested by the owner: at A+ the informational line ("This welcome message is shown only while your
+  dashboard is empty.") should follow the UI scaling more, while the copyright line stays discreet. The smoke
+  exe the owner tested (`release-smoke-tmp`, 04:35) contained the old welcome card with a fixed 13 px note.
+- `src/styles/components.css`: `.first-run p.first-run-note` font-size changed from
+  `calc(14px * clamp(1, var(--ui-scale), 1.5))` to `calc(14px * var(--ui-scale))`. Copyright unchanged at
+  11 px. No JSX change.
+- Build: `npm run build` exit 0 → `dist/index.html` 310.74 kB (gzip 94.90 kB).
+- Measured in Google Chrome 160 headless via CDP against the product `dist/index.html` (fresh profile, empty
+  dashboard): note 14 px at scale 1, 17.5 px at 1.25 and 24.5 px at 1.75 (body 17 / 21.25 / 29.75 px, so the
+  note stays smaller than the main text); copyright 11 px at every scale; no horizontal scroll. At 0.75 the
+  note is 10.5 px (smaller than the 11 px copyright, as with the previous capped scaling 1).
+- Not verified: visual screenshot review, packaged exe (not rebuilt), screen reader.
+
+### Smoke exe with the scaled copyright line, 2026-12-26 (run)
+
+- Requested by the owner: a new smoke exe to check the copyright line visually before 0.1.5.0. `npm run build`
+  exit 0 (`dist/index.html` 310.77 kB), then `npx electron-builder --win portable
+  -c.directories.output=release-smoke-copy-tmp` exit 0; the exe was copied over
+  `release-smoke-tmp/YouTube Dashboard Vision-portable.exe`.
+- Artefact: `release-smoke-tmp/YouTube Dashboard Vision-portable.exe` (93 699 742 bytes, 2026-12-26 05:26,
+  sha256 `8a128db4e25614eb172ec07bb1dd2d0b7b75da276bb3a36c8bbeb099b2c1ec97`), version metadata still `0.1.4`.
+  Its `app.asar` contains `.first-run p.first-run-copy{font-size:calc(11px * var(--ui-scale))…}` and the
+  scaled note.
+- Ran `release-smoke-copy-tmp/win-unpacked/YouTube Dashboard Vision.exe` with an isolated profile and CDP:
+  empty start (0 cards), title `YouTube Dashboard Vision`, no horizontal scroll; copyright 11 / 13.75 /
+  19.25 px at scale 1 / 1.25 / 1.75 (note 14 / 17.5 / 24.5 px, body 17 / 21.25 / 29.75 px).
+- `release-smoke-tmp/win-unpacked/` still holds the 04:35 build and `release-smoke-new-tmp/` the 05:17 build;
+  `release-smoke-copy-tmp/` is the 05:26 build output. Run the portable exe in `release-smoke-tmp/`.
+- `release/YouTube Dashboard Vision-portable.exe` (v0.1.4.0) untouched.
+- Not verified: visual screenshot review, screen reader.
+
+### New smoke exe with the updated welcome card, 2026-12-26 (run)
+
+- Requested by the owner for a final visual check before 0.1.5.0. `npm run build` exit 0 (`dist/index.html`
+  310.74 kB), then `npx electron-builder --win portable -c.directories.output=release-smoke-new-tmp` exit 0.
+  The direct output to `release-smoke-tmp` failed with `EBUSY` on the old `win-unpacked/resources/app.asar`
+  (no app process was running; file handle left over), so the new exe was copied over
+  `release-smoke-tmp/YouTube Dashboard Vision-portable.exe`.
+- Artefact: `release-smoke-tmp/YouTube Dashboard Vision-portable.exe` (93 699 751 bytes, 2026-12-26 05:17,
+  sha256 `12b9936a514ef027c92e931f071defb23c7a2a1eca0c20fe376f57afdc6219cd`), version metadata still `0.1.4`.
+  Its `app.asar` contains `.first-run p.first-run-note{…font-size:calc(14px * var(--ui-scale))…}`, the 11 px
+  copyright, `max-width:700px` and the welcome text.
+- Ran `release-smoke-new-tmp/win-unpacked/YouTube Dashboard Vision.exe` with an isolated profile and CDP:
+  empty start (0 cards), title `YouTube Dashboard Vision`, no horizontal scroll; note 14 / 17.5 / 24.5 px at
+  scale 1 / 1.25 / 1.75 (body 17 / 21.25 / 29.75 px, copyright 11 px).
+- Note: `release-smoke-tmp/win-unpacked/` still holds the previous build (the locked asar); run the portable
+  exe in `release-smoke-tmp/` for the new card. `release-smoke-new-tmp/` is untracked scratch.
+- `release/YouTube Dashboard Vision-portable.exe` (v0.1.4.0) untouched.
+- Not verified: visual screenshot review, screen reader.
+
+### Copyright line follows the text size, 2026-12-26 (run)
+
+- Requested by the owner: the copyright line at the bottom of the welcome card stayed at 11 px even at the
+  maximum text size; it should follow `--ui-scale` while remaining slightly smaller than the rest.
+- `src/styles/components.css`: `.first-run p.first-run-copy` font-size changed from `11px` to
+  `calc(11px * var(--ui-scale))`; line-height 1.4 and opacity 0.45 unchanged. No JSX change.
+- Build: `npm run build` exit 0 → `dist/index.html` 310.77 kB (gzip 94.90 kB).
+- Measured in Google Chrome 160 headless via CDP against the product `dist/index.html` (fresh profile, empty
+  dashboard): copyright 11 px at scale 1, 13.75 px at 1.25 and 19.25 px at 1.75 (note 14 / 17.5 / 24.5 px,
+  body 17 / 21.25 / 29.75 px), so the copyright stays the smallest line; at 0.75 it is 8.25 px. The line
+  stayed inside the card and there was no horizontal scroll at every scale.
+- Not verified: visual screenshot review, packaged exe (not rebuilt), screen reader.
+
+### Scale comparison v0.1.4.0 vs current candidate, 2026-12-26 (run)
+
+- Owner reported that the app seemed to open at a larger visual scale than before and asked for a measurement
+  against the older stable version before any change. No code was changed for this.
+- Compared `release/YouTube Dashboard Vision-portable.exe` (v0.1.4.0, sha256 `4c1ccc5b…`, 2026-12-10 13:24)
+  with `release-smoke-tmp/YouTube Dashboard Vision-portable.exe` (current candidate, sha256 `8a128db4…`,
+  2026-12-26 05:26). Both run as portable exes, each with a fresh isolated `--user-data-dir` in `%TEMP%`,
+  driven through CDP with `Emulation.setDeviceMetricsOverride` 1280×800, dpr 1; dark theme, Vision off,
+  neutral text size 16 px (`--ui-scale: 1`), empty dashboard. Baseline window was 1280×800; the measured
+  values are CSS px.
+- Identical at neutral scale: `h1` 32 px (412.48×37 px), header/search/theme sizes, `.main` 1040 px wide
+  (left 240), `.sidebar` 220 px, `.sidebar h2` 24 px, `.nav-item` 14 px / 38.89 px high, text-size label
+  12 px, A−/A/A+ 18/18.4/18 px in 52×52 px buttons, `#statsPanel` padding 14/24 px, stat value 28 px,
+  stat label 14 px, `#recent` 16 px, body font 16 px Arial, no horizontal scroll. No element outside the
+  welcome card changed its font size.
+- Small non-scale differences: stats panel height 80 → 80.28 px (`line-height: 1.15` added), so
+  `body` padding-top and fixed sidebar top are 86 → 86.3 px; thin scrollbar changed nav-item width
+  175 → 180 px; "Add Channel" now uses the yellow SVG plus (height 38.89 → 39.02 px); "Social Media"
+  added to the menu. Old scrollbar was 15 px wide, new thin bar is 10 px.
+- Welcome card (the redesigned card from this cycle) is the only real size change at neutral scale:
+  max-width 620 → 700 px, padding 40/28 → 48/32 px, height 285.39 → 368.27 px, heading 22 → 26 px,
+  body 15 → 17 px, button 15 → 17 px with padding 12/22 → 14/28 px. The informational note (14 px) is
+  new; the copyright line stays at 11 px at neutral scale (it scales above 1 now).
+- Conclusion: the base UI scale at neutral zoom is unchanged since v0.1.4.0; the impression comes from the
+  redesigned welcome card (and slightly taller stats bar). Existing `--ui-scale` multipliers are the same.
+
+### Consistent UI scaling evaluated, approved and made permanent, 2026-12-26 (run)
+
+- Requested by the owner: evaluate a more consistent `--ui-scale` model without redesigning the app, keeping
+  fixed sizes only where genuinely useful (accessibility targets or intentional guards), in a separate temporary
+  exe so the owner could compare side by side and keep the main project untouched. The temporary CSS changes
+  were applied to seven style files (`animations.css`, `components.css`, `layout.css`, `modals.css`,
+  `responsive.css`, `variables.css`, `vision-mode.css`) and built into a separate test exe with test data and
+  `-c.extraMetadata.testBuild=true`:
+  `release-scaling-eval-tmp/YouTube Dashboard Vision Scaling Test-portable.exe`, 93 703 625 bytes, sha256
+  `6f2561a9c2df848d902b143a0ca188649ac1f270be67ffce110807a1f1df7fef`. The exact temporary diff was kept in
+  `release-scaling-eval-tmp/scaling-test-changes.diff`. The source was restored byte-for-byte after building the
+  test exe, and `release/YouTube Dashboard Vision-portable.exe` (v0.1.4.0, sha256 `4c1ccc5b…`) was untouched.
+- Temporary model: all type, padding, margins, gaps, radii, icons, avatars, card surfaces, sidebar width,
+  search/theme controls, Recent bar, stats bar, welcome card and dialog frame/fields/buttons scale linearly with
+  `--ui-scale`; the old `clamp(1, …)` caps were removed. Intentional fixed minimums were kept: A−/A/A+ 52×52 px,
+  modal action buttons min 52 px, inputs min 48 px, remove button min 22 px, colour-swatch/checkbox floors, and
+  sidebar min 220 px. Viewport guards stayed: dialog 92vw/90vh, sidebar max 40vw, welcome side padding 8vw, stats
+  counters' fluid caps against `--stats-available`. The grid became
+  `repeat(auto-fill, minmax(min(100%, calc(200px * var(--ui-scale))), 1fr))` with a scaled gap; the fixed
+  2-column rule at ≤900 px in `responsive.css` was removed, mobile ≤600 px remains one column.
+- Temporary browser checks (Chrome 160 headless, dev server): 12/16/20/24/28 px at 1280×800 had no horizontal
+  overflow or overlap; at 16 px the default welcome card stayed 700×368.27, sidebar 220, 4 columns; at 28 px h1
+  56, sidebar 385, stats 140.52, card 364.5×309, avatar 175, 2 columns. Width sweep 16/28 px at 1280, 900, 700,
+  601, 600, 500, 380 had overflowX 0, offscreen 0, statsOverflow 0, all cards fit avatars. Modal at 28 px:
+  inputs 84 px high, font 31.5 px, buttons 91 px; scrolls rather than shrinking fields. A newly added 2-column
+  behaviour at 700/601 px at 16 px (previously 2 columns up to 900) was noted honestly to the owner.
+- Temporary exe checks (actual exe via CDP, test data, isolated test profile): 42 cards, 10 categories, title
+  "YouTube Dashboard Vision", no horizontal overflow; scale followed font size linearly (measured at 18 px then
+  28 px: all components 1.556×). The test profile's `yt-font-size` was restored to 18 afterwards.
+- Owner feedback after side-by-side testing: the result is "absolutely fantastic", everything scales together in
+  a consistent and natural way, wider windows keep cards at a comfortable size and add columns instead of
+  stretching them, the layout looks more balanced and professional than before, and the implementation should be
+  kept **exactly as it is**. This is the explicit approval to make the CSS model permanent.
+- Permanent application: `patch -p1 < release-scaling-eval-tmp/scaling-test-changes.diff` applied cleanly to the
+  seven style files (405 insertions, 238 deletions). Only comments that still described the old caps/formulas
+  were corrected (`layout.css`, `components.css`, `modals.css`, `responsive.css`) and the documentation was
+  updated; no JSX, `package.json`, `electron/` or `release/` was touched. `npm run build` exit 0 →
+  `dist/index.html` 316.57 kB (gzip 95.09 kB), the usual `html5-*.png` note only.
+- Focused browser check of the rebuilt product `dist/` (Chrome 160 headless via CDP against `vite preview` on
+  `127.0.0.1:4201 --bypass-lock`, fresh profile, 14 injected custom channels in one category; 37/37 states, 0 JS
+  errors, 0 horizontal overflow, 0 elements outside the viewport, 0 stats-bar overflow, 0 avatars outside their
+  card): 5 text sizes (12/16/20/24/28 px) × 7 widths (1280/900/700/601/600/500/380, 800 px tall) plus 2 welcome
+  card states at 1280. Measured CSS px:
+
+  | text size | 1280 px | 900 px | 700 px | 601 px | ≤600 px |
+  | --- | --- | --- | --- | --- | --- |
+  | 12 px | 6 cols, card 156.66, sidebar 220, stats 60.2 | 3 cols, 201.66 | 2 cols, 210 | 2 cols, 160.5 | 1 col, 577.5 |
+  | 16 px | 4 cols, 235, sidebar 220, stats 80.28 | 2 cols, 300 | 2 cols, 200 | 1 col, 321 | 1 col, 570 |
+  | 20 px | 3 cols, 293.33, sidebar 275, stats 100.38 | 2 cols, 262.5 | 1 col, 350 | 1 col, 285.59 | 1 col, 562.5 |
+  | 24 px | 2 cols, 415, sidebar 330, stats 120.44 | 1 col, 480 | 1 col, 330 | 1 col, 270.59 | 1 col, 555 |
+  | 28 px | 2 cols, 377.5, sidebar 385, stats 140.52 | 1 col, 435 | 1 col, 315 | 1 col, 255.59 | 1 col, 547.5 |
+
+  Avatar sizes followed `--ui-scale` (75/100/125/150/175 px on desktop; 60/80/100/120/140 px mobile and
+  52.5/70/87.5/105/122.5 px at ≤380 px), `h1` 24/32/40/48/56 px, category title 18/24/30/36/42 px.
+- Welcome card at 1280 px: at 16 px it remained 700×368.27 with padding 48/32, heading 26, body 17, note 14,
+  copyright 11; at 28 px it was 790×781.47 (max-width token 1225 px, constrained by the content column) with
+  padding 84/56, heading 45.5, body 29.75, note 24.5, copyright 19.25; no horizontal overflow either time.
+- Not verified in this permanent-build pass: visual screenshot review, real screen reader, mouse drag, a
+  physical high-DPI panel, and the packaged release exe (no release build was made; `release/` still holds
+  v0.1.4.0 and `package.json` remains 0.1.4). The earlier temporary-exe run did not visually inspect screenshots
+  either; the owner tested it side by side and approved. The temporary `release-scaling-eval-tmp/` directory was
+  left in place pending owner approval to clean it up.
+
+### Release 0.1.5.0, 2026-12-26 (portable exe, isolated profile)
+
+- Finalized after owner approval of the consistent scaling model: `package.json` and both root version fields
+  of `package-lock.json` raised from `0.1.4` to `0.1.5`; `docs/CHANGELOG.md` finalized with the `0.1.5.0`
+  heading and date (2026-12-26); README, AGENTS.md, `docs/repo.md` and this record updated; the temporary test
+  and scratch folders (`release-scaling-eval-tmp/`, `release-smoke-copy-tmp/`, `release-smoke-new-tmp/`,
+  `release-smoke-tmp/`, `release-test-tmp/`, `release-test/`, `release-verify/`) removed.
+- `npm run electron:build` exit 0: product `dist/index.html` 316.57 kB (gzip 95.09 kB), 0 matches for the test
+  channel names (`Britec09`, `LearnLinuxTV`, `ufo disclosure`) and the welcome text present; electron-builder
+  26.15.3 / Electron 43.8.13; the usual `html5-*.png` note only, no errors, no "default Electron icon is used".
+- Artifact: `release/YouTube Dashboard Vision-portable.exe`, 93 701 411 bytes, sha256
+  `3b1f0e6e48fc6005631aa11f9481cad5e75b871a2d33f2f50826313773622a49`; `VersionInfo`: ProductName "YouTube
+  Dashboard Vision", ProductVersion and FileVersion `0.1.5`, CompanyName "Peter Wassmuth". The packaged
+  `release/win-unpacked/resources/app.asar` (8 095 683 bytes) contains the empty product build: 0 test-data
+  matches and the welcome text, Social Media, "Use default color", the Add Channel plus, the backup-validation
+  message and the scaled 200 px grid rule.
+- First start of the final exe with an isolated profile (`--user-data-dir` in `%TEMP%`, CDP): page title and
+  `h1` "YouTube Dashboard Vision", welcome screen present, 0 channels, 0 categories, statistics 0/0/0/0,
+  "Recently watched: None", exactly the 11 default `yt-*` keys, 0 JS errors, closed cleanly via `Browser.close`.
+- Repository state at release time: the release commit contains all 0.1.5.0 source changes (including
+  `AddPlusIcon.jsx`, `CategoryColorModal.jsx`, `SocialMediaModal.jsx` and `socialLinks.js`), the version bump
+  and the documentation; no dependency changes. The tag `v0.1.5.0` is annotated on that commit and the GitHub
+  Release carries the portable exe and `SHA256SUMS.txt` (release id and asset ids recorded in a follow-up docs
+  commit, as for v0.1.4.0).
+- Not verified in this release pass: a visual screenshot review of the final exe, a real screen reader, mouse
+  drag, or long-term use. The owner tested the scaling model side by side in the trial exe and approved it.

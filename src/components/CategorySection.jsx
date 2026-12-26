@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useDashboard } from '../context/DashboardContext';
 import ChannelCard from './ChannelCard';
+import AddPlusIcon from './AddPlusIcon';
 
 export default function CategorySection({ category }) {
   const { favs, toggleFav, removeChannel, watch, handleDrop } = useDashboard();
@@ -61,12 +62,12 @@ export default function CategorySection({ category }) {
 
   return (
     <div className="category" data-key={category.key} data-custom={category.custom ? 'true' : undefined}>
-      <h2 className="category-title">{category.name}</h2>
+      <h2 className="category-title" style={category.color ? { '--category-accent': category.color } : undefined}>{category.name}</h2>
       {/* Announced after a keyboard move; visually hidden. */}
       <p className="sr-only" role="status">{announcement}</p>
       {category.channels.length === 0 ? (
         <div className="empty-category">
-          <p>No channels yet — use <strong>➕ Add Channel</strong> to add one!</p>
+          <p>No channels yet — use <strong><AddPlusIcon /> Add Channel</strong> to add one!</p>
         </div>
       ) : (
         <div className="grid">

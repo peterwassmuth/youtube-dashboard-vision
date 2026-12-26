@@ -124,3 +124,29 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   it.
 - Not verified: how GitHub renders the license once the repository is public (the license detection needs the
   web UI, and the repository is private).
+
+## Release 0.1.5.0 (2026-12-26)
+
+- The owner approved the consistent `--ui-scale` model on 2026-12-26 and instructed the full 0.1.5.0 release: version
+  bump, changelog/docs, final portable exe, cleanup of the temporary test/scratch folders, verification, one
+  release commit, push, and the annotated tag/release. `package.json` and both root version fields of
+  `package-lock.json` were raised from `0.1.4` to `0.1.5`.
+- The release contains the Social Media dialog and `src/data/socialLinks.js`, the welcome-screen note, the yellow
+  inline SVG Add Channel plus (`AddPlusIcon.jsx`), the per-category title color (`CategoryColorModal.jsx`, swatch
+  in Manage Categories), the Usage-guide updates, the statistics bar following `--ui-scale` (defect 46), the
+  larger scaled welcome card and the consistent scaling applied to seven style files (`animations.css`,
+  `components.css`, `layout.css`, `modals.css`, `responsive.css`, `variables.css`, `vision-mode.css`): all type,
+  padding, margins, gaps, radii, icons, avatars, cards, sidebar width, header controls, Recent/stats bars, welcome
+  card and dialog frame/fields/buttons follow `--ui-scale` together; fixed floors remain only for accessibility
+  targets and viewport guards. The channel grid uses
+  `repeat(auto-fill, minmax(min(100%, calc(200px * var(--ui-scale))), 1fr))`, so wider windows add columns
+  instead of stretching cards.
+- `npm run electron:build` (exit 0, usual `html5-*.png` note only) rebuilt the product `dist/index.html`
+  (316.57 kB, gzip 95.09 kB, 0 test-data matches) and wrote
+  `release/YouTube Dashboard Vision-portable.exe` (93 701 411 bytes, sha256
+  `3b1f0e6e48fc6005631aa11f9481cad5e75b871a2d33f2f50826313773622a49`, `VersionInfo` 0.1.5). The v0.1.4.0 exe
+  in `release/` was overwritten; the v0.1.1 exe and `release/v0.1.2/` are still beside it.
+- All temporary test and scratch folders were removed: `release-scaling-eval-tmp/`, `release-smoke-copy-tmp/`,
+  `release-smoke-new-tmp/`, `release-smoke-tmp/`, `release-test-tmp/`, `release-test/` and `release-verify/`.
+- The release commit, push, annotated tag `v0.1.5.0` and GitHub Release details are recorded in
+  [`docs/verification.md`](verification.md).

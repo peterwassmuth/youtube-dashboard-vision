@@ -4,9 +4,49 @@ What changed in each version, newest first, written for the people who use the a
 build it. The measurements behind every claim are in [`docs/verification.md`](verification.md); the defect history
 is in [`docs/defects.md`](defects.md).
 
-The version in the tag carries a fourth digit (`v0.1.4.0`) because that is how the milestones are planned. The
-`version` field in `package.json` cannot: npm only accepts three parts, so the package reports `0.1.4` and the exe's
+The version in the tag carries a fourth digit (`v0.1.5.0`) because that is how the milestones are planned. The
+`version` field in `package.json` cannot: npm only accepts three parts, so the package reports `0.1.5` and the exe's
 `VersionInfo` does too.
+
+## 0.1.5.0 — everything scales together, with category colors and Social Media (2026-12-26)
+
+- **Category colors.** Manage Categories now has a round color swatch beside Rename for your own categories.
+  It opens a color dialog with ten presets and a custom color picker; the heading and its hover underline take
+  the color while channel cards keep the dashboard accent. "Use default color" returns to the accent, and a
+  weak contrast shows a short note without blocking the choice. The color is saved with the category, so
+  Rename, Delete, Export/Import and Reset All handle it. Vision Mode keeps every title blue and restores your
+  own color when it is turned off.
+- **Social Media.** A new button below Vision in the sidebar opens a dialog with 15 platform shortcuts:
+  Facebook, X (Twitter), Instagram, TikTok, YouTube, Rumble, Odysee, Vimeo, Twitch, Dailymotion, Reddit,
+  Discord, Threads, LinkedIn and Bluesky. Each tile shows the icon and the platform name and opens the site in
+  your default browser, leaving the dashboard open. The icons travel inside the app, so nothing extra is
+  fetched.
+- **A new Add Channel plus.** The purple ➕ emoji is replaced by a yellow SVG plus that looks the same on
+  every system and follows the text-size setting, in the sidebar, the welcome screen, empty categories, the
+  Add Channel dialog and the Usage guide.
+- **Welcome screen.** A line under "Create your first category" explains that the welcome message is shown
+  only while the dashboard is empty.
+- **A clearer welcome card.** The first screen of a fresh installation is now larger and easier to read: the
+  card is wider (up to 700 px), the heading grows from 22 to 26 px, the body text and button from 15 to 17 px,
+  and the note from 13 to 14 px, with more padding and space between the parts. The note follows A−/A/A+ like the
+  rest of the card's text (up to 24.5 px at 28 px), and the copyright line grows with it too (11 → 19.25 px) while
+  staying the smallest, dimmest line. The whole card — padding, spacing, width and radius as well as the text —
+  follows A−/A/A+ together, and on narrow windows the side padding shrinks so nothing is clipped or pushes the
+  page sideways.
+- **Usage guide.** The sections now follow the sidebar order, describe the Social Media dialog and the
+  category colors, and list Text size. Theme Toggle and Search moved to the end as header controls.
+- **Statistics follow your text size.** The four counters in the top bar (Channels, Favorites, Recent and
+  Categories) now grow with A−/A/A+ like the rest of the dashboard, and the bar's height and spacing adjust with
+  them so the content and the menu keep their place below it. In narrow windows or at high zoom the counters
+  scale down just enough to stay on one line without clipping. Header controls and the heading can also wrap
+  instead of pushing the page sideways.
+- **Everything scales together.** A−/A/A+ now grows the whole dashboard as one piece: text, padding,
+  margins, gaps, radii, icons, avatars, cards, the sidebar, search and theme controls, the Recent line, the
+  statistics bar, the welcome card and the whole dialog frame and its contents. Only accessibility targets keep
+  fixed minimum sizes (such as the 52 × 52 px A−/A/A+ buttons, 52 px dialog actions and 48 px fields), and the
+  viewport guards for narrow windows stay. Cards keep a comfortable minimum width, so a wider window adds
+  columns instead of stretching them, while a narrower window or larger text shows fewer. The layout and design
+  at the default 16 px text are unchanged.
 
 ## 0.1.4.0 — one dialog design, and a menu that stays usable (2026-12-10)
 

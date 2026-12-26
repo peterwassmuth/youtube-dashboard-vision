@@ -2,6 +2,7 @@ import useFontSize from '../hooks/useFontSize';
 import { useDashboard } from '../context/DashboardContext';
 import { getLastExport, formatLastExport } from '../hooks/lastExport';
 import Modal from './Modal';
+import AddPlusIcon from './AddPlusIcon';
 
 const SECTIONS = [
   {
@@ -29,7 +30,7 @@ const SECTIONS = [
     usage: 'Tick the parts you want to reset and click "Reset selected". Only the Categories & channels box is permanent — it asks for confirmation and shows how many categories and channels will be deleted. ⚠️ Use Export first if you want a backup!'
   },
   {
-    icon: '➕',
+    icon: <AddPlusIcon />,
     title: 'Add Channel',
     description: 'Add a new YouTube channel to your dashboard. The app will try to automatically fetch the channel name and profile picture. The fetch goes through public proxy services (allorigins.win, corsproxy.io, codetabs.com, tried in turn), so the channel URL leaves your computer; if you enter the details manually, no proxy is used.',
     usage: 'Click this button, paste a YouTube channel URL (e.g. https://www.youtube.com/@channelname), select a category, and click Add. If auto-fetch fails, you can enter the details manually.'
@@ -43,8 +44,8 @@ const SECTIONS = [
   {
     icon: '📋',
     title: 'Manage Categories',
-    description: 'Rename or delete your own categories. Built-in categories cannot be renamed or deleted, because they ship with the dashboard. Custom categories can be both renamed and deleted.',
-    usage: 'Click this button to see all categories and how many channels each one has. Use Rename on a custom category to change its name, or Delete to remove it together with its channels.'
+    description: 'Rename, recolor or delete your own categories. Each custom category can have its own title color, which tints the category heading and its underline while channel cards keep the dashboard accent. Built-in categories cannot be renamed, recolored or deleted, because they ship with the dashboard.',
+    usage: 'Click this button to see all categories and how many channels each one has. Use the round color swatch beside Rename to choose a title color from 10 presets or any custom color — changes apply immediately, and "Use default color" returns to the dashboard accent. Rename changes the name, and Delete removes the category together with its channels. With 👁 Vision Mode on, every category title uses the blue accent, but your chosen color is saved and returns when Vision Mode is turned off.'
   },
   {
     icon: '📝',
@@ -71,6 +72,25 @@ const SECTIONS = [
     usage: 'Click this button, select a .json backup file from your computer, and your dashboard will be restored. ⚠️ This will overwrite your current data.'
   },
   {
+    icon: '👁',
+    title: 'Vision Mode (ON/OFF)',
+    description: 'A high-contrast accessibility mode designed for users with color vision deficiency (colorblindness), low vision, or anyone who prefers a clearer interface. When activated, the accent color changes from red to blue (visible for all types of colorblindness), danger buttons get striped patterns instead of relying on red alone, error messages show warning icons and dashed borders, remove buttons become always visible with orange color, and all interactive elements get thicker borders and stronger focus outlines.',
+    usage: 'Click "👁 Vision ON" or "👁 Vision OFF" in the sidebar to toggle the mode. The button shows the current state. Works with both dark and light themes. Your preference is saved automatically and included in Export/Import backups.'
+  },
+  {
+    icon: '🌐',
+    title: 'Social Media',
+    description: 'Provides quick access to the supported social media and video platforms through your default web browser: Facebook, X (Twitter), Instagram, TikTok, YouTube, Rumble, Odysee, Vimeo, Twitch, Dailymotion, Reddit, Discord, Threads, LinkedIn and Bluesky.',
+    usage: 'Click "🌐 Social Media" below Vision in the sidebar, then click the platform you want to visit. The platform\'s official website opens in your default web browser, outside the app, and the dashboard stays open.'
+  },
+  {
+    icon: '🔤',
+    title: 'Text size (A− / A / A+)',
+    description: 'Changes the size of the dashboard text — the app title, category headings, channel names, the Recent line and the welcome screen — and of the text inside every modal. One saved size is used everywhere and is included in Export/Import.',
+    usage: 'Use A− and A+ in the sidebar between Vision and Usage. A resets the size to 16 px, and at the smallest or largest size the status is announced instead of changing anything. The same buttons also sit at the top of every modal.'
+  },
+  // Header controls sit after the sidebar items so the list above follows the menu top to bottom.
+  {
     icon: '☀️',
     title: 'Theme Toggle',
     description: 'Choose dark mode (🌙), light mode (☀️) or follow the system setting (🖥️). Found in the top-right header area, not in the sidebar.',
@@ -83,18 +103,6 @@ const SECTIONS = [
     // Filtering happens at category level, so a match shows the whole category instead of
     // hiding cards; the text has to say so.
     usage: 'Type a channel name or a category keyword in the search field. A category is shown if any of its channels matches, and the whole category is displayed — filtering happens at category level, so no cards are hidden.'
-  },
-  {
-    icon: '👁',
-    title: 'Vision Mode (ON/OFF)',
-    description: 'A high-contrast accessibility mode designed for users with color vision deficiency (colorblindness), low vision, or anyone who prefers a clearer interface. When activated, the accent color changes from red to blue (visible for all types of colorblindness), danger buttons get striped patterns instead of relying on red alone, error messages show warning icons and dashed borders, remove buttons become always visible with orange color, and all interactive elements get thicker borders and stronger focus outlines.',
-    usage: 'Click "👁 Vision ON" or "👁 Vision OFF" in the sidebar to toggle the mode. The button shows the current state. Works with both dark and light themes. Your preference is saved automatically and included in Export/Import backups.'
-  },
-  {
-    icon: '🔤',
-    title: 'Text size (A− / A / A+)',
-    description: 'Changes the size of the dashboard text — the app title, category headings, channel names, the Recent line and the welcome screen — and of the text inside every modal. One saved size is used everywhere and is included in Export/Import.',
-    usage: 'Use A− and A+ in the sidebar between Vision and Usage. A resets the size to 16 px, and at the smallest or largest size the status is announced instead of changing anything. The same buttons also sit at the top of every modal.'
   },
 ];
 

@@ -118,16 +118,16 @@ and look like data shipped inside the public exe (this happened on 2026-12-05; s
 
 - Build output: **`release/`** (configured in `package.json` → `build.directories.output`; a relative path, so
   it resolves to the project root, and git-ignored). The test build goes to **`release-test/`**.
-- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — the v0.1.4.0 release, built 2026-12-10 13:24
-  (93 692 652 bytes, sha256 `4c1ccc5b…`; `VersionInfo` 0.1.4): the unified dialog design system (defect 41:
-  720 × 640 frame, 18 px `em` type scale, 52 px A−/A/A+ targets, sticky action bar) on top of the shared dialog
-  frame (defect 40) and the menu footer with one-line labels (defects 37–39). Every dialog opens at the same size
-  with its actions pinned to the bottom, the menu follows the text size, “📋 Manage” keeps the full name in
-  `aria-label`/`title`, and the test-build profile split is in place (see `docs/verification.md`). The owner
-  approved this version on 2026-12-10, it is published as GitHub Release 476636183, announced in Discussions as
-  `discussions/6`, and the seven dialogs were measured inside this very exe (see “The seven dialogs measured in
-  the released exe” in `docs/verification.md`). The 13:03 build (93 692 039 bytes, sha256 `489c37a5…`) and the 12:12 build
-  (93 690 892 bytes, sha256 `2219bf11…`) were overwritten by it. The exe released as v0.1.1 on 2026-12-05
+- Artifact: **`release/YouTube Dashboard Vision-portable.exe`** — the v0.1.5.0 release, built 2026-12-26 07:30
+  (93 701 411 bytes, sha256 `3b1f0e6e…`; `VersionInfo` 0.1.5): consistent `--ui-scale` scaling across the whole
+  dashboard (with the channel grid adding columns on wider windows), per-category title colors, the Social Media
+  dialog, the yellow SVG Add Channel plus, the larger welcome card, the statistics bar following the text size,
+  stricter backup validation and the 0.1.4.0 dialog design system (defect 41: 720 × 640 frame, 18 px `em` type
+  scale, 52 px A−/A/A+ targets, sticky action bar) with the menu footer and the test-build profile split. The
+  owner approved the scaling model on 2026-12-26 and requested this final release; the exe was verified with an
+  isolated profile (welcome screen, 0 channels/categories, 11 `yt-*` keys, asar without test data; see
+  `docs/verification.md`). The v0.1.4.0 exe (93 692 652 bytes, sha256 `4c1ccc5b…`, GitHub Release 476636183,
+  `discussions/6`) was overwritten by this build. The exe released as v0.1.1 on 2026-12-05
   (93 689 632 bytes, sha256 `435fd652…`) is kept beside it as
   `release/YouTube-Dashboard-Vision-portable.exe`; the two uploaded
   v0.1.2 assets are staged in `release/v0.1.2/` (the exe under `YouTube-Dashboard-Vision-portable.exe` plus
@@ -186,29 +186,56 @@ and look like data shipped inside the public exe (this happened on 2026-12-05; s
 | `src/hooks/lastExport.js` | `yt-last-export` (ISO time of the last export), the date-stamped backup file name and its display form. Not part of Export/Import and not touched by Reset All. |
 | `src/components/ErrorBoundary.jsx` | Catches render errors below it, shows a readable screen with the message and a reload button. Wrapped around the provider in `src/main.jsx`. |
 | `src/data/channels.js` | Test data: default channels and built-in categories, empty in the release build (`SHIP_BLANK`). |
+| `src/data/socialLinks.js` | Social platform list for the Social Media dialog: names, official URLs and inline SVG brand paths. |
 | `electron/main.cjs` | Loads `../dist/index.html`; `nodeIntegration:false`, `contextIsolation:true`, no preload. |
 | `vite.config.js` | `vite-plugin-singlefile` → everything is inlined into a single `dist/index.html`. |
 | `public/sw.js` | PWA cache for the web version: network-first for navigation, cache-first for other GETs. Not used in the exe. |
 
+**Consistent scaling model (owner-approved 2026-12-26):** every dashboard and dialog dimension that can sensibly
+grow should follow `--ui-scale` together — type, padding, margins, gaps, radii, icons, avatars, card surfaces,
+sidebar width, search/theme controls, Recent bar, stats bar, welcome card, and the dialog frame, fields and
+buttons. Do not add a new `clamp(1, ...)` cap or a fixed px value for a dimension that should grow with the text;
+keep fixed sizes only as intentional accessibility floors (A−/A/A+ 52×52 px, modal action buttons min 52 px,
+inputs min 48 px, remove button min 22 px, colour-swatch/checkbox floors, sidebar min 220 px). Keep the viewport
+guards: dialog `92vw`/`90vh`, sidebar `40vw`, welcome side padding `8vw`, and the stats counters' fluid caps
+against `--stats-available`. The channel grid uses
+`repeat(auto-fill, minmax(min(100%, calc(200px * var(--ui-scale))), 1fr))` with a scaled gap, so cards keep a
+comfortable minimum width and add columns when the window gets wider instead of stretching; mobile ≤600 px stays
+one column. `src/styles/responsive.css` deliberately no longer has a fixed 2-column rule at ≤900 px.
+
 **Sidebar layout:** `.sidebar` is a flex column, not a single scroll container. `.sidebar-scroll` holds the
-items from Home to Vision and is the only part that scrolls; `.sidebar-footer` holds the text-size controls and
+items from Home to Social Media and is the only part that scrolls; `.sidebar-footer` holds the text-size controls and
 Usage and is always visible, with a `.has-more` fade above it while items are still hidden below. Do not move
 these two blocks back into the scrolling list — that is defect 37 (the A−/A/A+ row was clipped at the default
 size in a 1280×800 window). `Sidebar.jsx` sets `has-more`. The menu's width comes from `--sidebar-width` in
-`src/styles/layout.css`: 220 px at the default 16 px text, growing to 275 px at the 28 px maximum (formula
-`clamp(220px, calc(220px + 73.4px * (var(--ui-scale) - 1)), 280px)`), so no label has to wrap mid-phrase.
-`.sidebar`, `#statsPanel` and `.main` all read that variable — change them together, or the two columns drift
-apart (defects 38 and 39). The Manage Categories button shows “📋 Manage” and keeps the full name in `aria-label`
-and `title`; do not lengthen the visible text without checking the 28 px case, or the last line breaks again.
+`src/styles/layout.css`: 220 px at the default 16 px text, 385 px at 28 px, floored at 220 px and capped at
+40vw (formula `clamp(220px, calc(220px * var(--ui-scale)), 40vw)`). `.sidebar`, `#statsPanel` and `.main`
+all read that variable — change them together, or the two columns drift apart (defects 38 and 39); `.main`'s
+20 px gap also follows `--ui-scale`. The Manage Categories button shows “📋 Manage” and keeps the full name in
+`aria-label` and `title`; long labels still use `overflow-wrap: anywhere` as a safety net.
+
+**Statistics bar:** `#statsPanel` and `.stat-box` in `src/styles/layout.css` read a token block on `:root` next
+to `--sidebar-width`: `--stats-value` (28 px at 16 px text), `--stats-label` (14 px), `--stats-pad-y/x`,
+`--stats-gap`, `--stats-label-gap` and `--stats-line: 1.15`. Every size follows `--ui-scale`, and each has a
+fluid cap relative to `--stats-available` (viewport minus the desktop sidebar; `100vw` where the sidebar is a
+drawer in `responsive.css`) so the four counters stay on one line without clipping in narrow windows or at high
+zoom. Do not reintroduce fixed pixel overrides for `.stat-box span/small` in `responsive.css` — the old 22/13
+and 20/12 breakpoint rules were not scaled and caused downward jumps. `--stats-height` mirrors the rendered bar
+height from those tokens, and `--content-top` (`--stats-height + 6px`) drives `body { padding-top }` and the
+fixed sidebar's `top`/`height`; change the tokens together, not the numbers in `body` or `.sidebar`. In Vision
+Mode the 3 px underline + 2 px padding makes the bar 5 px taller; the 6 px gap still leaves it above
+`--content-top`. `.header-controls` wraps and `h1` has `overflow-wrap: anywhere` so narrow desktop widths at
+large text do not scroll sideways (defect 46).
 
 **Dialog layout — one design system:** every dialog renders through `src/components/Modal.jsx` and the token
 block at the top of `src/styles/modals.css`. `.modal` is 720 × 640 at the default text size
-(`width: min(92vw, 720px)`, `min-height: min(82vh, 640px)`), growing to `90vh` and scrolling when the content
-needs more. All type is `em` against one base, `font-size: calc(18px * var(--ui-scale))`, so a single A−/A/A+
-step scales headings (1.45em), labels (0.95em), fields (1em), hints (0.9em) and actions (1em) together. Do not
-add a per-dialog pixel font size or give one dialog its own width/height — that is what defects 40–41 were
-about. Spacing comes from `--dlg-space-1…5` and `--dlg-pad` (36 px; 22 px on mobile); use those instead of new
-numbers. `.modal-buttons` is sticky at the bottom edge (`bottom: 0`, card background + hairline, bottom half of
+(`width: min(92vw, calc(720px * var(--ui-scale)))`, `min-height: min(82vh, calc(640px * var(--ui-scale)))`),
+growing to `90vh` and scrolling when the content needs more; the width, minimum height, radius and shadow
+follow `--ui-scale` as well. All type is `em` against one base, `font-size: calc(18px * var(--ui-scale))`, so
+a single A−/A/A+ step scales headings (1.45em), labels (0.95em), fields (1em), hints (0.9em) and actions (1em)
+together. Do not add a per-dialog pixel font size or give one dialog its own width/height — that is what
+defects 40–41 were about. Spacing comes from `--dlg-space-1…5` and `--dlg-pad` (36 px; 22 px on mobile, all
+multiplied by `--ui-scale`); use those instead of new numbers. `.modal-buttons` is sticky at the bottom edge (`bottom: 0`, card background + hairline, bottom half of
 `--dlg-pad`), so Reset and Usage keep their actions visible while scrolling; `.modal`'s `scroll-padding-bottom`
 keeps keyboard focus out from behind that bar. `.modal-buttons` wraps and `.modal-buttons .modal-btn` uses
 `flex: 1 1 auto`: each button asks for its own label width and the row grows, and when the two labels do not
@@ -220,6 +247,14 @@ get `flex: 1`, because in a column it stretches in height. Dialog inner lists (`
 the only scroll region. `.modal .reset-item` wraps (`flex-wrap: wrap`) so the long danger row never makes the
 dialog scroll sideways on a narrow screen at 28 px. The mobile rule in `responsive.css` (`width: 95%`,
 `--dlg-pad: 22px`) stays.
+
+**Social Media dialog:** `src/components/SocialMediaModal.jsx` renders through the shared frame (it has no size of its own) and lists `SOCIAL_LINKS` from `src/data/socialLinks.js`: fifteen platforms with name, official URL and an inline SVG brand path (Simple Icons CC0; LinkedIn from Font Awesome Free 6.7.2, CC BY 4.0). Inline SVG keeps the single-file build offline and adds no request, image file or dependency — do not swap these for remote image URLs. Every tile is an `<a target="_blank" rel="noopener noreferrer">` with the icon (`aria-hidden`) *and* the platform name visible, never icon-only, plus a `.sr-only` "(opens in a new tab)" hint; the existing `setWindowOpenHandler` opens the page in the user's browser in Electron. The grid's minimum tile width is in `em` (`minmax(min(100%, 6.65em), 1fr)`), so the columns thin out as the text grows (five at 16 px, two at 28 px); a fixed px minimum broke names mid-word at 28 px.
+
+**Category colors:** an optional `color` (`#rrggbb`) lives on the custom category object in `yt-customCategories` (`{ key, name, emoji, color? }`), not in its own storage key — rename keeps it, delete drops it, export/import and Reset All carry it. `setCategoryColor(key, colorOrNull)` in `DashboardContext.jsx` validates and writes it, `isCategory` rejects a malformed value on import, and `useCategories.js` exposes it on `allCategories`. `CategoryColorModal.jsx` (opened from the swatch in `ManageCategoriesModal.jsx`) gives 10 presets plus `<input type="color">` and applies immediately; a WCAG 3:1 contrast hint is advisory only — never block a color choice (see the vision rules). `CategorySection.jsx` sets `--category-accent` on the title only; channel cards keep `--accent`, and `vision-mode.css` forces every title's border and underline to the blue `--accent` with `!important` / an overridden gradient. Built-in test categories have no swatch, same as Delete.
+
+**Add Channel plus:** `src/components/AddPlusIcon.jsx` is one inline SVG plus (`aria-hidden`, `focusable="false"`, `currentColor`) coloured by `.add-plus-icon` (`#ffd84d` dark, `#b07d00` light), sized in `em` so it follows the text size. It is used in all five Add Channel labels (Sidebar, App welcome, empty category in CategorySection, AddChannelModal heading, UsageModal section icon); do not swap it back to the purple ➕ emoji or to a remote image.
+
+**Welcome card:** `.first-run` in `src/styles/components.css` is the first screen of the empty release. Base sizes at 16 px: 700 px max width (`calc(700px * var(--ui-scale))`), 26 px heading, 17 px body and button, 14 px one-time note; padding 48 px top/bottom, side padding `clamp(20px, calc(32px * var(--ui-scale)), 8vw)`, 40 px top margin. Type, padding, spacing, width and radius all follow `--ui-scale` linearly. `.first-run h2` has `overflow-wrap: anywhere`; `.first-run-btn` has `max-width: 100%` and `overflow-wrap: anywhere` so the label cannot leave the card at 28 px in a very narrow window. The informational `.first-run-note` (14 px → 24.5 px at 28 px) and the legal `.first-run-copy` (11 px → 19.25 px at 28 px) lines both follow `--ui-scale` linearly; the copyright stays the smallest line in the card at 0.45 opacity. `.first-run-btn` is shared with the error screen, so button sizing applies there too.
 
 **Scrollbars:** `:root` sets `scrollbar-color: #6f6f6f transparent` (inherited by every scroll area) and
 `html, .modal, .sidebar-scroll, .emoji-picker-panel` set `scrollbar-width: thin` (not inherited). Chromium on

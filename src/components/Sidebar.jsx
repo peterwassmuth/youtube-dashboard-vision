@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDashboard } from '../context/DashboardContext';
 import useFontSize from '../hooks/useFontSize';
+import AddPlusIcon from './AddPlusIcon';
 
 export default function Sidebar() {
   const ctx = useDashboard();
@@ -48,7 +49,7 @@ export default function Sidebar() {
           <button className="nav-item" onClick={nav(() => { ctx.setFilter('recent'); ctx.setSearchQuery(''); })}><span aria-hidden="true">🕒</span> Recent</button>
           <button className="nav-item nav-reset" onClick={nav(() => ctx.setModalReset(true))}><span aria-hidden="true">🔄</span> Reset All</button>
           <div className="sidebar-section">
-            <button className="nav-item" onClick={nav(() => ctx.setModalAdd(true))}><span aria-hidden="true">➕</span> Add Channel</button>
+            <button className="nav-item" onClick={nav(() => ctx.setModalAdd(true))}><AddPlusIcon /> Add Channel</button>
             <button className="nav-item" onClick={nav(() => ctx.setModalNewCat(true))}><span aria-hidden="true">📋</span> New Category</button>
             {/* The visible label is "Manage" because "Manage Categories" needed more width than the
                 menu has at large text sizes (see the --sidebar-width note in layout.css). The full
@@ -69,6 +70,9 @@ export default function Sidebar() {
             onClick={nav(() => ctx.setVisionMode(prev => !prev))}
           >
             <span aria-hidden="true">👁</span> Vision {ctx.visionMode ? 'ON' : 'OFF'}
+          </button>
+          <button className="nav-item nav-social" onClick={nav(() => ctx.setModalSocial(true))}>
+            <span aria-hidden="true">🌐</span> Social Media
           </button>
         </div>
         <div className={`sidebar-footer ${moreBelow ? 'has-more' : ''}`}>

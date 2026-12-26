@@ -4,7 +4,7 @@ import useFontSize from '../hooks/useFontSize';
 import Modal from './Modal';
 
 export default function ManageCategoriesModal() {
-  const { modalManageCats, setModalManageCats, allCategories, allChannels, renameCategory, deleteCategory } = useDashboard();
+  const { modalManageCats, setModalManageCats, setModalCategoryColor, allCategories, allChannels, renameCategory, deleteCategory } = useDashboard();
   // Type sizes come from the shared dialog scale in modals.css; only the actions live here.
   const { increaseFont, decreaseFont, resetFont } = useFontSize();
 
@@ -74,6 +74,16 @@ export default function ManageCategoriesModal() {
                     {cat.name} ({count}){!isCustom ? ' [built-in]' : ''}
                   </span>
                   <div className="cat-actions">
+                    {isCustom && (
+                      <button
+                        type="button"
+                        className="cat-color-btn"
+                        style={{ background: cat.color || 'var(--accent)' }}
+                        title={`Category color for ${cat.name}`}
+                        aria-label={`Change color for ${cat.name}`}
+                        onClick={() => { setModalManageCats(false); setModalCategoryColor(cat.key); }}
+                      />
+                    )}
                     <button className="cat-action-btn" onClick={() => startRename(cat)}>Rename</button>
                     {isCustom && (
                       <button className="cat-action-btn danger" onClick={() => deleteCategory(cat, count)}>Delete</button>

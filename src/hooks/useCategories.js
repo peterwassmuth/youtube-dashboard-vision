@@ -8,7 +8,7 @@ export function useCategories() {
 
   const allCategories = useMemo(() => [
     ...DEFAULT_CATEGORIES,
-    ...customCategories.map(c => ({ id: c.key, name: c.emoji ? `${c.emoji} ${c.name}` : c.name, key: c.key, custom: true })),
+    ...customCategories.map(c => ({ id: c.key, name: c.emoji ? `${c.emoji} ${c.name}` : c.name, key: c.key, custom: true, color: c.color })),
   ], [customCategories]);
 
   const addCategory = useCallback((cat) => {

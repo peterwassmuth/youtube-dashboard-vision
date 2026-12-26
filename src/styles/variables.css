@@ -47,6 +47,6 @@ body {
   color: var(--text);
   display: flex;
   transition: background 0.3s, color 0.3s;
-  padding-top: 86px;
-  padding-bottom: 20px;
+  padding-top: var(--content-top);
+  padding-bottom: calc(20px * var(--ui-scale));
 }

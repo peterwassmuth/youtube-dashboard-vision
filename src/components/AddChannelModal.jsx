@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useDashboard, categoryKeyFromName } from '../context/DashboardContext';
 import useFontSize from '../hooks/useFontSize';
 import Modal from './Modal';
+import AddPlusIcon from './AddPlusIcon';
 
 // The three proxies are tried in turn. One attempt may take PROXY_TIMEOUT_MS, and the whole search
 // is capped by FETCH_BUDGET_MS so that a dead proxy cannot keep the user waiting 8 s three times
@@ -164,7 +165,7 @@ export default function AddChannelModal() {
   return (
     <Modal open={modalAdd} onClose={() => setModalAdd(false)} label="Add YouTube Channel">
       <div className="usage-header">
-        <h3>➕ Add YouTube Channel</h3>
+        <h3><AddPlusIcon /> Add YouTube Channel</h3>
         <div className="usage-font-controls">
           <button className="font-btn" onClick={decreaseFont} title="Decrease text size" aria-label="Decrease text size">A−</button>
           <button className="font-btn font-btn-reset" onClick={resetFont} title="Reset text size" aria-label="Reset text size">A</button>

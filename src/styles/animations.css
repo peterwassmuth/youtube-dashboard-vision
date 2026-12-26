@@ -67,16 +67,16 @@
 
 /* Gradient accent underline on category titles */
 .category-title {
-  background: linear-gradient(90deg, var(--accent), transparent);
-  background-size: 0% 2px;
+  background: linear-gradient(90deg, var(--category-accent, var(--accent)), transparent);
+  background-size: 0% calc(2px * var(--ui-scale));
   background-repeat: no-repeat;
   background-position: left bottom;
-  padding-bottom: 4px;
+  padding-bottom: calc(4px * var(--ui-scale));
   transition: background-size 0.4s ease;
 }
 
 .category-title:hover {
-  background-size: 100% 2px;
+  background-size: 100% calc(2px * var(--ui-scale));
 }
 
 /* Enhanced modal backdrop blur */
@@ -99,12 +99,12 @@
 /* Toast notification */
 .toast-container {
   position: fixed;
-  bottom: 70px;
-  right: 20px;
+  bottom: calc(70px * var(--ui-scale));
+  right: calc(20px * var(--ui-scale));
   z-index: 300;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: calc(8px * var(--ui-scale));
   pointer-events: none;
 }
 
@@ -121,19 +121,19 @@
 .toast {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 20px;
+  gap: calc(10px * var(--ui-scale));
+  padding: calc(12px * var(--ui-scale)) calc(20px * var(--ui-scale));
   background: var(--card);
   border: 1px solid #333;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--ui-scale));
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
   animation: toastIn 0.3s ease;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale));
   pointer-events: auto;
 }
 
 .toast-icon {
-  font-size: 18px;
+  font-size: calc(18px * var(--ui-scale));
 }
 
 .toast-message {

@@ -28,21 +28,33 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 const isStringArray = (value) => Array.isArray(value) && value.every(item => typeof item === 'string');
 const isChannel = (value) => isObject(value) &&
   typeof value.id === 'string' && typeof value.name === 'string' && typeof value.category === 'string';
-const isCategory = (value) => isObject(value) && typeof value.key === 'string' && typeof value.name === 'string';
+const isCategory = (value) => isObject(value) && typeof value.key === 'string' && typeof value.name === 'string' &&
+  (!('color' in value) || (typeof value.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.color)));
 const isNote = (value) => isObject(value) && typeof value.id === 'string';
 const isOrderMap = (value) => isObject(value) && Object.values(value).every(isStringArray);
 
+const BACKUP_FIELDS = [
+  ['favs', isStringArray],
+  ['recent', isStringArray],
+  ['removedChannels', isStringArray],
+  ['customChannels', (value) => Array.isArray(value) && value.every(isChannel)],
+  ['customCategories', (value) => Array.isArray(value) && value.every(isCategory)],
+  ['notes', (value) => Array.isArray(value) && value.every(isNote)],
+  ['channelOrder', isOrderMap],
+];
+
+// Every top-level field exportDashboard writes. At least one of them has to be present for the
+// file to count as a backup at all: a JSON document with none of these keys (or an old file whose
+// keys were all renamed) used to pass the check below without testing anything, so the app said
+// "Dashboard imported!" and changed nothing.
+const BACKUP_KEYS = [...BACKUP_FIELDS.map(([field]) => field), 'theme', 'accentColor', 'fontSize', 'visionMode'];
+
 function isBackupData(data) {
-  const fields = [
-    ['favs', isStringArray],
-    ['recent', isStringArray],
-    ['removedChannels', isStringArray],
-    ['customChannels', (value) => Array.isArray(value) && value.every(isChannel)],
-    ['customCategories', (value) => Array.isArray(value) && value.every(isCategory)],
-    ['notes', (value) => Array.isArray(value) && value.every(isNote)],
-    ['channelOrder', isOrderMap],
-  ];
-  return fields.every(([field, isValid]) => !(field in data) || isValid(data[field]));
+  return BACKUP_FIELDS.every(([field, isValid]) => !(field in data) || isValid(data[field]));
+}
+
+function hasBackupFields(data) {
+  return BACKUP_KEYS.some(key => key in data);
 }
 
 export function categoryKeyFromName(name) {
@@ -80,9 +92,11 @@ export function DashboardProvider({ children }) {
   const [modalColor, setModalColor] = useState(false);
   const [modalNewCat, setModalNewCat] = useState(false);
   const [modalManageCats, setModalManageCats] = useState(false);
+  const [modalCategoryColor, setModalCategoryColor] = useState(null);
   const [modalNotes, setModalNotes] = useState(false);
   const [modalUsage, setModalUsage] = useState(false);
   const [modalReset, setModalReset] = useState(false);
+  const [modalSocial, setModalSocial] = useState(false);
 
   // Cross-domain: rename category
   // Returns 'ok', 'exists' (name already taken) or 'builtin' (the category is not stored here).
@@ -128,6 +142,21 @@ export function DashboardProvider({ children }) {
     });
     return 'ok';
   }, [categoriesState.allCategories, setCustomCategories, setCustomChannels, setChannelOrder]);
+
+  // Cross-domain: optional per-category title color. Stored on the category object itself, so a
+  // rename keeps it, delete drops it, and export/import/Reset All already carry it without new
+  // keys. An empty value removes the field and the title falls back to the accent.
+  const setCategoryColor = useCallback((key, color) => {
+    if (color && !/^#[0-9a-fA-F]{6}$/.test(color)) return;
+    setCustomCategories(prev => prev.map(c => {
+      if (c.key !== key) return c;
+      if (!color) {
+        const { color: _removed, ...rest } = c;
+        return rest;
+      }
+      return { ...c, color };
+    }));
+  }, [setCustomCategories]);
 
   // Cross-domain: delete category
   const deleteCategory = useCallback((cat, count) => {
@@ -246,6 +275,12 @@ export function DashboardProvider({ children }) {
           showToast('Backup is from a newer version', '⚠️');
           return;
         }
+        // A file with none of this app's fields is refused before validation, with a message
+        // that says it was not recognised instead of claiming a successful import.
+        if (!hasBackupFields(data)) {
+          showToast('Not a YouTube Dashboard backup — nothing was changed', '⚠️');
+          return;
+        }
         // Refuse the whole file rather than applying the fields that happen to be valid: a
         // half-restored dashboard is harder to recover from than an untouched one.
         if (!isBackupData(data)) {
@@ -312,9 +347,11 @@ export function DashboardProvider({ children }) {
     // Modals
     modalAdd, setModalAdd, modalColor, setModalColor,
     modalNewCat, setModalNewCat, modalManageCats, setModalManageCats,
+    modalCategoryColor, setModalCategoryColor,
     modalNotes, setModalNotes, modalUsage, setModalUsage, modalReset, setModalReset,
+    modalSocial, setModalSocial,
     // Cross-domain
-    renameCategory, deleteCategory,
+    renameCategory, deleteCategory, setCategoryColor,
     // Drag & drop
     handleDrop, getOrderedChannels,
     // Filtered

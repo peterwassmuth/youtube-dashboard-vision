@@ -7,10 +7,13 @@ import AddChannelModal from './components/AddChannelModal';
 import ColorPickerModal from './components/ColorPickerModal';
 import NewCategoryModal from './components/NewCategoryModal';
 import ManageCategoriesModal from './components/ManageCategoriesModal';
+import CategoryColorModal from './components/CategoryColorModal';
 import NotesModal from './components/NotesModal';
 import UsageModal from './components/UsageModal';
 import ResetModal from './components/ResetModal';
+import SocialMediaModal from './components/SocialMediaModal';
 import ToastContainer from './components/Toast';
+import AddPlusIcon from './components/AddPlusIcon';
 
 // The text-size buttons exist both in the sidebar and in every dialog's header. One always-mounted
 // live region outside the inert background announces the new size (or the limit) whichever
@@ -33,7 +36,7 @@ export default function App() {
   // the Windows UI Automation tree still listed the search field and the sidebar behind it.
   const dialogOpen = Boolean(
     ctx.modalAdd || ctx.modalColor || ctx.modalNewCat || ctx.modalManageCats ||
-    ctx.modalNotes || ctx.modalUsage || ctx.modalReset
+    ctx.modalCategoryColor || ctx.modalNotes || ctx.modalUsage || ctx.modalReset || ctx.modalSocial
   );
 
   return (
@@ -81,11 +84,14 @@ export default function App() {
               <h2>👋 Welcome to YouTube Dashboard Vision</h2>
               <p>
                 Start by creating a category for the channels you want to follow — then click
-                <strong> ➕ Add Channel</strong> to put your YouTube channels in it.
+                <strong> <AddPlusIcon /> Add Channel</strong> to put your YouTube channels in it.
               </p>
               <button className="first-run-btn" onClick={() => ctx.setModalNewCat(true)}>
                 📋 Create your first category
               </button>
+              <p className="first-run-note">
+                This welcome message is shown only while your dashboard is empty.
+              </p>
               <p className="first-run-copy">&lt;&lt; © &gt;&gt; 2026 Peter Wassmuth: MIT License</p>
             </div>
           ) : (
@@ -102,9 +108,11 @@ export default function App() {
       <ColorPickerModal />
       <NewCategoryModal />
       <ManageCategoriesModal />
+      <CategoryColorModal />
       <NotesModal />
       <UsageModal />
       <ResetModal />
+      <SocialMediaModal />
       <ToastContainer />
     </>
   );

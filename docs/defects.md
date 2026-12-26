@@ -534,3 +534,48 @@ Rules for agents, the current behaviour and the open defects are in [`AGENTS.md`
     installed, and the UIA `LiveSetting` query is unsupported on this Windows build), the mobile drawer's focus
     order, and a full keyboard-only pass through every card action after the changes.
 
+
+45. **Importing a JSON file with no dashboard fields said "Dashboard imported!" and changed nothing — fixed
+    2026-12-26.**
+    The owner imported an older JSON backup, saw the success toast, and the dashboard was unchanged.
+    `isBackupData` in `src/context/DashboardContext.jsx` checked only the fields that were present, so a file
+    containing none of the app's fields (a different export format, renamed keys, or another JSON document)
+    passed the check without testing anything; `importDashboard` then applied nothing and still showed
+    "Dashboard imported!". Now `hasBackupFields` requires at least one of the fields `exportDashboard` writes
+    (`favs`, `recent`, `removedChannels`, `customChannels`, `customCategories`, `notes`, `channelOrder`,
+    `theme`, `accentColor`, `fontSize`, `visionMode`); a file without any of them is refused before validation
+    with "Not a YouTube Dashboard backup — nothing was changed", while a file with a recognised field of the
+    wrong shape still gives "Backup file is damaged — nothing was changed". No state is written in either case.
+    The export format itself was not changed: backups from v0.1.0 through v0.1.4.0 use the same field names.
+    Verified: `npm run build` exit 0 and the built bundle contains the new message. Not verified: an import
+    round-trip in a browser or in the exe, and the owner's older file itself (its keys were never supplied, so
+    whether it is a damaged backup or a different format is not known).
+
+46. **The top statistics ignored the text size and could overflow at high zoom — fixed 2026-12-26.**
+    `#statsPanel` kept fixed font sizes (`28px` numbers, `14px` labels; `22/13` at ≤600 px and `20/12` at
+    ≤380 px) while the rest of the dashboard followed `--ui-scale`, and `body { padding-top: 86px }` plus
+    `.sidebar { top: 86px; height: calc(100vh - 86px) }` hard-coded the bar's height. A user who enlarged the
+    text got counters that stayed small, and at narrow windows or high zoom the fixed sizes could overflow the
+    bar; the fixed 86 px also could not follow a taller bar. The bar now uses tokens on `:root` in
+    `src/styles/layout.css`: `--stats-value`, `--stats-label`, `--stats-pad-y/x`, `--stats-gap`,
+    `--stats-label-gap` and `--stats-line: 1.15`, all scaled from `--ui-scale` and capped fluidly against
+    `--stats-available` (viewport minus the sidebar; `100vw` when the sidebar is a drawer in `responsive.css`).
+    `--stats-height` mirrors the rendered height and `--content-top` (`--stats-height + 6px`) drives both
+    `body { padding-top }` (`src/styles/variables.css`) and the fixed sidebar's `top`/`height`. The old
+    responsive pixel overrides for `.stat-box` were removed, so the counters no longer jump down at the 600/380
+    breakpoints. Measured in Chrome 160 headless via CDP against `vite preview` of the product build (0 exceptions,
+    0 console errors): 4 text sizes (12/16/20/28 px) × 11 viewports (1280×800, 1024×700, 901×700, 601×780,
+    600×780, 480×780, 380×780, 360×780, 320×700, 253×700, 253×152) = 44/44 states with no clipping, no bar
+    overflow and no page horizontal scroll. At 1280 px: 12 px text → 21/10.5 px, bar 68.2, content top 74.23;
+    16 px → 28/14, bar 80.28, top 86.3; 28 px → 49/24.5, bar 132.52, top 138.53. At 28 px the fluid caps give
+    39.6/20.4 at 600 px, 23.76/12.24 at 360 px, 21.51/11.08 at 601 px desktop and 16.7/8.6 at 253 px, all on one
+    line without touching the bar edges. A live A+ click changed the panel from 28/14 to 31.5/15.75 and the
+    content top/sidebar top from 86.3 to 96.34 px without a reload. Vision Mode adds its 5 px underline to the
+    bar (80.28 → 85.28), still below the content top (86.3) and the sidebar top. The measurement also found a
+    pre-existing overflow at 28 px / 601 px: "Dashboard" at 56 px is 292.5 px wide while the 275 px sidebar left
+    251 px, so the page was 7 px wider than the viewport; `.header-controls` now wraps and `h1` has
+    `overflow-wrap: anywhere`. Packaged check: built the temporary portable exe with
+    `npx electron-builder --win portable -c.directories.output=release-smoke-tmp` (93 699 848 bytes, 2026-12-26
+    04:35, sha256 `151769a4…`) and ran its `win-unpacked` app with an isolated profile and CDP: 3 sizes × 7
+    viewports = 21/21 states clean, live A+ and Vision Mode identical, 0 JS/console errors. `release/` was not
+    touched. Not verified: visual screenshot review, a real screen reader, or a physical high-DPI display.

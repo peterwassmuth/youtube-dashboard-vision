@@ -2,21 +2,20 @@
   .drag-handle { display: none; }
 }
 
-@media (max-width: 900px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 600px) {
+  /* The sidebar is a drawer here, so the stats bar spans the whole viewport and its fluid
+     caps should be measured against that width, not against the viewport minus the menu. */
+  :root { --stats-available: 100vw; }
+
   .menu-toggle { display: block; }
 
   .sidebar {
     position: fixed;
     top: 0;
     left: 0;
-    /* 260px is the drawer's own width at the default text size; above it the drawer follows
-       the desktop menu so its labels keep their single line, capped so the page stays visible
-       behind it on narrow screens. */
-    width: max(260px, min(var(--sidebar-width), calc(100vw - 40px)));
+    /* The drawer is 260px at the default text size and follows --ui-scale from there, capped
+       so the page stays visible behind it on narrow screens. */
+    width: min(calc(260px * var(--ui-scale)), calc(100vw - 40px));
     height: 100vh;
     z-index: 50;
     transform: translateX(-100%);
@@ -35,14 +34,12 @@
 
   /* The drawer starts at the top of the screen, so the extra room that lines "Home" up with
      the content on desktop only wastes space here: keep the plain 8px gap. */
-  .sidebar-scroll > .nav-item:first-child { margin-top: 8px; }
+  .sidebar-scroll > .nav-item:first-child { margin-top: calc(8px * var(--ui-scale)); }
 
   .sidebar-overlay.active { display: block; }
 
   #statsPanel {
     left: 0;
-    gap: 20px;
-    padding: 12px 14px;
     /* On desktop the stats bar (100) is meant to stay above everything. Here the drawer is a
        full-height panel that starts at the top of the screen (z-index: 50), so the bar's default
        100 would paint its 60-76px over the drawer header, hiding the title and the ✕ and leaving
@@ -51,62 +48,56 @@
     z-index: 40;
   }
 
-  .stat-box span { font-size: 22px; }
-  .stat-box small { font-size: 13px; }
-
   .main {
     margin-left: 0;
     width: 100%;
-    padding: 15px;
+    padding: calc(15px * var(--ui-scale));
   }
 
   .header {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
+    gap: calc(8px * var(--ui-scale));
   }
 
   .header-controls {
     flex-direction: column;
-    gap: 8px;
+    gap: calc(8px * var(--ui-scale));
   }
 
-  #search { width: 100%; box-sizing: border-box; padding: 12px; }
-  #themeToggle { width: 100%; padding: 12px; }
+  #search { width: 100%; box-sizing: border-box; padding: calc(12px * var(--ui-scale)); }
+  #themeToggle { width: 100%; padding: calc(12px * var(--ui-scale)); }
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .channel { padding: 20px; }
-  .channel img { width: 80px; height: 80px; }
+  .channel { padding: calc(20px * var(--ui-scale)); }
+  .channel img, .channel-avatar-fallback { width: calc(80px * var(--ui-scale)); height: calc(80px * var(--ui-scale)); }
   .channel-name { font-size: calc(15px * var(--ui-scale)); }
-  .star { font-size: 24px; padding: 8px; display: inline-block; }
+  .star { font-size: calc(24px * var(--ui-scale)); padding: calc(8px * var(--ui-scale)); display: inline-block; }
   .category-title { font-size: calc(16px * var(--ui-scale)); }
-  #recent { font-size: calc(14px * var(--ui-scale)); padding: 12px; }
+  #recent { font-size: calc(14px * var(--ui-scale)); padding: calc(12px * var(--ui-scale)); }
 }
 
 @media (max-width: 600px) {
-  .toast-container { right: 10px; bottom: 70px; left: 10px; }
-  .toast { font-size: 13px; padding: 10px 14px; }
+  .toast-container { right: calc(10px * var(--ui-scale)); bottom: calc(70px * var(--ui-scale)); left: calc(10px * var(--ui-scale)); }
+  .toast { font-size: calc(13px * var(--ui-scale)); padding: calc(10px * var(--ui-scale)) calc(14px * var(--ui-scale)); }
 }
 
 @media (max-width: 600px) {
   /* Same dialog frame, just less outer padding: the heading stays on the shared em scale. The
      action bar keeps half of that padding, as on desktop. */
-  .modal { --dlg-pad: 22px; padding: 22px 22px 0; width: 95%; }
-  .channel .remove-btn { opacity: 0.7; width: 26px; height: 26px; font-size: 16px; }
+  .modal { --dlg-pad: calc(22px * var(--ui-scale)); padding: calc(22px * var(--ui-scale)) calc(22px * var(--ui-scale)) 0; width: 95%; }
+  .channel .remove-btn { opacity: 0.7; width: max(26px, calc(26px * var(--ui-scale))); height: max(26px, calc(26px * var(--ui-scale))); font-size: calc(16px * var(--ui-scale)); }
   .category-manage-item { flex-wrap: wrap; }
   .category-manage-item .cat-actions { width: 100%; justify-content: flex-end; }
 }
 
 @media (max-width: 380px) {
-  #statsPanel { gap: 14px; padding: 10px 12px; }
-  .stat-box span { font-size: 20px; }
-  .stat-box small { font-size: 12px; }
   h1 { font-size: calc(18px * var(--ui-scale)) !important; }
-  .channel { padding: 15px; }
-  .channel img { width: 70px; height: 70px; }
+  .channel { padding: calc(15px * var(--ui-scale)); }
+  .channel img, .channel-avatar-fallback { width: calc(70px * var(--ui-scale)); height: calc(70px * var(--ui-scale)); }
 }
 
 @media (max-width: 600px) {
-  .usage-item { padding: 14px 16px; }
+  .usage-item { padding: calc(14px * var(--ui-scale)) calc(16px * var(--ui-scale)); }
   .usage-header { flex-direction: row; align-items: center; }
   .usage-header h3 { font-size: 1.25em; }
 }

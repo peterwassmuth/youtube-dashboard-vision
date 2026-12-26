@@ -1,11 +1,12 @@
 # YouTube Dashboard Vision
 
-A personal dashboard for YouTube channels: categories, favorites, recently watched, drag-and-drop ordering,
-themes and Vision Mode. React + Vite in Electron, packaged as a single portable `.exe`.
+A personal dashboard for YouTube channels: categories (with optional title colors), favorites, recently
+watched, drag-and-drop ordering, themes, Vision Mode and a Social Media launcher. React + Vite in Electron,
+packaged as a single portable `.exe`.
 
 ## Download
 
-**[Latest release: v0.1.4.0](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.4.0)**
+**[Latest release: v0.1.5.0](https://github.com/peterwassmuth/youtube-dashboard-vision/releases/tag/v0.1.5.0)**
 — `YouTube-Dashboard-Vision-portable.exe`, Windows, no installation (93.7 MB). What changed in each version is
 in the [changelog](docs/CHANGELOG.md).
 
@@ -22,8 +23,8 @@ certutil -hashfile "YouTube-Dashboard-Vision-portable.exe" SHA256
 sha256sum -c SHA256SUMS.txt      # Git Bash, with both files in the same folder
 ```
 
-SHA-256 for v0.1.4.0:
-`4c1ccc5b1cf35972aa722ceb71aa4f5a71987ebddf7f22de2b35fbb57da38324`.
+SHA-256 for v0.1.5.0:
+`3b1f0e6e48fc6005631aa11f9481cad5e75b871a2d33f2f50826313773622a49`.
 
 > [!IMPORTANT]
 > **Some steps belong to your browser, not to this app.**
@@ -60,12 +61,16 @@ other:
   type of color blindness, and signals differences with **patterns, stripes, outlines and icons** instead of
   color alone. The focus indicator becomes more prominent (dashed, 4 px).
 - **🎨 Accent Color**: choose the color you see best. The choice is free — nothing stops you, because different
-  eyes see differently. If the contrast is weak, a short note appears, but your choice still applies.
+  eyes see differently. If the contrast is weak, a short note appears, but your choice still applies. A custom
+  category can also get its own title color (Manage Categories → the round swatch); with Vision Mode on, every
+  category title uses the same blue accent, and the chosen color comes back when Vision Mode is turned off.
 - **A− / A / A+ in the sidebar** (and at the top of every modal) for size: the chosen size scales the
-  dashboard's text — the app title, category headings, channel names, the Recent line, the sidebar menu and
-  the welcome screen — as well as the modal contents. It is saved, travels with Export/Import and resets to
-  16 px with Reset. **Zoom (Ctrl + / − / 0)** scales the whole window; the zoom level is stored separately in
-  `yt-zoom` and is not part of Export/Import.
+  dashboard consistently — text, spacing, cards, avatars, icons, the sidebar, the statistics bar, the Recent
+  line, the welcome screen and the whole dialog frame and its contents — while accessibility targets such as
+  the A−/A/A+ buttons keep a fixed minimum size. Wider windows keep cards at a comfortable width and add
+  columns instead of stretching them. It is saved, travels with Export/Import and resets to 16 px with Reset.
+  **Zoom (Ctrl + / − / 0)** scales the whole window; the zoom level is stored separately in `yt-zoom` and is
+  not part of Export/Import.
 
 ## Requirements
 
@@ -143,10 +148,12 @@ Empty release: `npm run build` produced 0 channels, 0 categories and the welcome
 `npm run electron:build:test` built the test version without touching the approved release.
 
 The empty exe is written to `release/YouTube Dashboard Vision-portable.exe`, and a release build overwrites it.
-The current one is the v0.1.4.0 release built on 2026-12-10 (93 692 652 bytes, sha256 `4c1ccc5b…`): every
-dialog rebuilt as one design system (720 × 640 frame, 18 px base, 52 px text-size buttons, action bar pinned to
-the bottom) and a menu whose text-size row and Usage stay reachable, on top of the sidebar text-size scaling and
-the separate test-build profile; the exe released as v0.1.1 on 2026-12-05
+The current one is the v0.1.5.0 release built on 2026-12-26 (93 701 411 bytes, sha256 `3b1f0e6e…`): consistent
+scaling across the whole dashboard (cards keep a comfortable width and wider windows add columns), per-category
+title colors, the Social Media dialog, the yellow SVG Add Channel plus, the larger welcome card, the statistics
+bar following the text size, stricter backup validation and the 0.1.4.0 dialog design system (720 × 640 frame,
+18 px base, 52 px text-size buttons, action bar pinned to the bottom) with the menu footer, on top of the sidebar
+text-size scaling and the separate test-build profile; the exe released as v0.1.1 on 2026-12-05
 (93 689 632 bytes, sha256 `435fd652…`) is kept beside it as `release/YouTube-Dashboard-Vision-portable.exe` (see
 `docs/verification.md`). Apart from the version number that one is the 2026-12-04 11:11 build, which contains the
 backup routine (dated file names, `yt-last-export`, import protection) and the error boundary with the modal
@@ -178,9 +185,10 @@ Zoom: Ctrl +/−/0 changes the zoom level by +20 % per press (dpr 1 → 1.2 → 
 `yt-zoom` and restored on the next start; Ctrl+0 resets it to 100 %. Text size: A−/A/A+ in the sidebar
 (between Vision and Usage) and at the top of every modal share one saved size (`yt-font-size`). It scales
 the dashboard's text — the app title, category headings, channel names, the Recent line, the sidebar menu
-and the welcome screen — and the modal contents, while the stats bar, search field and modal frame keep
-their fixed sizes. Long menu labels wrap and the menu scrolls when it no longer fits. It survives a
-restart, is included in Export/Import and is reset by Reset All.
+the welcome screen and the whole dialog frame and its contents — with fixed minimums only for accessibility
+targets. Cards keep a comfortable minimum width and add columns on wider windows. Long menu labels wrap and
+the menu scrolls when it no longer fits. It survives a restart, is included in Export/Import and is reset by
+Reset All.
 
 Duplicate names: renaming a category to a name that already exists is rejected with "This category already
 exists!", and new categories cannot be created with the same name (not even with a different emoji prefix or
@@ -235,6 +243,49 @@ three custom channels (broken URL, empty `img`, valid image → two letter circl
 tall). Reviewed in a screenshot (dark theme and light theme + Vision Mode) after the adjustments. Both are in
 the exe built 2026-11-30 23:46.
 
+## Category colors, Social Media and the new Add Channel icon (v0.1.5.0)
+
+**Consistent scaling.** A−/A/A+ now scales the dashboard as one piece: text, padding, margins, gaps, radii,
+icons, avatars, cards, the sidebar, search and theme controls, the Recent line, the statistics bar, the welcome
+card and the whole dialog frame and its contents follow the same setting. Only accessibility targets keep fixed
+minimum sizes (for example the 52 × 52 px A−/A/A+ buttons, 52 px dialog actions and 48 px fields), and the
+viewport guards for narrow windows and high zoom remain. Cards keep a comfortable minimum width, so a wider
+window adds columns instead of stretching them; a narrower window or larger text shows fewer columns. The
+layout and design at the default 16 px text are unchanged.
+
+**Per-category title color.** In Manage Categories, every custom category has a round color swatch beside
+Rename. It opens the Category Color dialog with ten presets and a custom color picker; changes apply
+immediately, and "Use default color" returns the title to the dashboard accent. Only the category heading is
+tinted (its left border and the underline on hover) — the channel cards keep the dashboard accent. A weak
+contrast shows a short advisory note, but the color is always applied. The color is stored on the category
+itself, so Rename keeps it, Delete drops it, and Export/Import and Reset All carry it without a new storage
+key. With 👁 Vision Mode on, every category title uses the blue accent; the chosen color is saved and returns
+when Vision Mode is turned off. Built-in test categories have no swatch (they exist only in the test/dev
+build and are not stored).
+
+**Social Media.** A new sidebar button below Vision opens a dialog with 15 shortcuts: Facebook, X (Twitter),
+Instagram, TikTok, YouTube, Rumble, Odysee, Vimeo, Twitch, Dailymotion, Reddit, Discord, Threads, LinkedIn and
+Bluesky. Each tile is a link with an inline SVG icon and the platform name as visible text, so it never
+relies on the icon alone; the page opens in your default browser outside the app, and the dashboard stays
+open. The icons are shipped inside the single-file build, so they work offline and add no request, image
+file or dependency. The grid thins out its columns as the text size grows (five at 16 px, two at 28 px).
+
+**Add Channel plus icon.** The ➕ emoji is replaced by an inline yellow SVG plus in all five places (sidebar
+button, welcome screen, empty category, Add Channel dialog heading and Usage section): `#ffd84d` on dark,
+`#b07d00` on light for contrast, sized in `em` so it follows the A−/A/A+ setting. It is decorative
+(`aria-hidden`) and always sits next to the visible "Add Channel" label.
+
+**Welcome screen.** The card is a little larger and warmer for a clear first impression: wider (700 px), with a
+26 px heading, 17 px body text and button, more padding and spacing, and a 14 px note. Everything follows
+A−/A/A+ together with the card's padding, spacing, width and radius; on narrow windows the side padding shrinks
+so the text keeps its room. A small note under "Create your first category"
+says "This welcome message is shown only while your dashboard is empty." — accurate, because the screen also
+comes back after Reset All deletes all content.
+
+**Usage guide.** The sections now follow the sidebar top to bottom (the two header controls, Theme Toggle
+and Search, sit at the end and say they are in the header), and the guide has entries for Social Media,
+Text size and the category colors; Add Channel shows the new plus icon.
+
 ## Data and storage
 
 Everything is stored in `localStorage` in the browser/Electron profile. The React app only reads keys prefixed
@@ -262,6 +313,7 @@ src/
   components/           ChannelCard, CategorySection, modals
   hooks/                useLocalStorage, useChannels, useCategories, useTheme, useFontSize, useNotes, lastExport
   data/channels.js      default channels and built-in categories
+  data/socialLinks.js   platforms, URLs and SVG paths for the Social Media dialog
   styles/               CSS split by responsibility
 electron/main.cjs       Electron main process, loads dist/index.html
 public/                 app-icon.png, manifest.json and sw.js, copied into dist/ as they are
