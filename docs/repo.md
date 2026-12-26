@@ -152,7 +152,9 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   `win-unpacked/resources/app.asar`, which a running Visual Studio Code process (PID 7776, confirmed with Windows
   Restart Manager) holds open; the editor was not closed or killed without the owner's permission. The folders
   are untracked, are not part of the release, and can be removed with `rm -rf release-smoke-tmp release-test-tmp
-  release-test` once VS Code is closed.
+  release-test` once VS Code is closed. Checked again on 2026-12-26 after the release: the same VS Code process
+  (PID 7776) was still running and the `rm -rf` attempt failed with `Device or resource busy` for all three
+  files, so the cleanup stays pending until the editor is closed.
 - The release commit `24837d2` ("chore: release 0.1.5.0 with consistent scaling, category colors and Social
   Media") was pushed to `main`. The annotated tag `v0.1.5.0` (object
   `548ff07067ee1994a266c503033cd00dd3497960`, peeling to `24837d2`) marks that commit and was pushed.
@@ -165,3 +167,10 @@ How the repository and the GitHub remote are set up and versioned. Instructions 
   prerelease) with both assets, both download URLs answered `HTTP 200` (93 701 411 and 104 bytes), and
   `sha256sum -c SHA256SUMS.txt` printed `YouTube-Dashboard-Vision-portable.exe: OK`; the release page answered
   `HTTP 200`. The measurements for the exe are in [`docs/verification.md`](verification.md).
+- The v0.1.5.0 release was announced on 2026-12-26 in Discussions → Announcements:
+  [discussions/7](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/7), created through the
+  GraphQL `createDiscussion` mutation (category `DIC_kwDOV68wbM4DMtw7`). The post explains why consistent scaling
+  matters, lists the category colors, Social Media dialog, Add Channel plus, welcome card, scaled statistics
+  bar, Usage-guide updates and stricter backup validation, and states the known limits. It follows the form of
+  discussions/2, discussions/5 and discussions/6. Read back through the API: right category, matching title and
+  body, and the page answered `HTTP 200` as a signed-out visitor.

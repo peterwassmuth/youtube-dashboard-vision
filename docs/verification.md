@@ -1580,5 +1580,17 @@ from Simple Icons (CC0) like the rest, so the build still has no extra asset, re
   both assets; both download URLs answered `HTTP 200` (93 701 411 and 104 bytes); `sha256sum -c SHA256SUMS.txt`
   printed `YouTube-Dashboard-Vision-portable.exe: OK`; release page `HTTP 200`. Release metadata recorded in a
   follow-up docs commit after publication, as for v0.1.4.0.
+- Final follow-up pass on 2026-12-26: cleanup retried with `rm -rf release-smoke-tmp release-test-tmp
+  release-test`, which still failed with `Device or resource busy` for the three `win-unpacked/resources/app.asar`
+  files; VS Code (PID 7776) was still running, so the folders remain pending until the editor is closed. Release
+  reviewed once more through the API: tag `v0.1.5.0` peeling to `24837d2`, published (not draft or prerelease)
+  with both assets uploaded and matching digests; signed-out downloads answered `HTTP 200` (93 701 411 and 104
+  bytes) and `SHA256SUMS.txt` carries the same SHA-256 as the exe; release page `HTTP 200`.
+- Announced in Discussions → Announcements on 2026-12-26:
+  [discussions/7](https://github.com/peterwassmuth/youtube-dashboard-vision/discussions/7), "YouTube Dashboard
+  Vision 0.1.5.0 — everything scales together, with category colors and Social Media", created through the
+  GraphQL `createDiscussion` mutation with category `DIC_kwDOV68wbM4DMtw7`. Read back through the API: right
+  category, title and body match the prepared text (5 148 characters), and the page answered `HTTP 200` as a
+  signed-out visitor. Not verified: the announcement as rendered in a browser.
 - Not verified in this release pass: a visual screenshot review of the final exe, a real screen reader, mouse
   drag, or long-term use. The owner tested the scaling model side by side in the trial exe and approved it.
